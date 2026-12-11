@@ -1,244 +1,260 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { MessageCircle, X, Send } from "lucide-react";
+import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { ArrowUpRight, Clock, MessageCircle, Send, X } from "lucide-react";
 import { BallIcon } from "@/components/brand-logo";
-import { VENUE_CONFIG } from "@/config/venue";
+import { CHAT_COPY, CHAT_LIMIT, CHAT_LINKS, getVenueReply, type ChatLanguage, type ChatReply } from "@/lib/venue-chat";
+import { venueClock } from "@/lib/venue-time";
 
-type Lang = "en" | "tl" | "taglish";
-
-interface ChatMessage {
-  id: string;
+interface ChatMessage extends ChatReply {
   sender: "assistant" | "user";
-  text: string;
-  includeBookingCta?: boolean;
 }
 
-const GREETINGS: Record<Lang, string> = {
-  en: "Hi! I can help with rates, schedules, and booking. What would you like to know?",
-  tl: "Hello po! Pwede ko pong tulungan kayo sa rates, schedule, at booking. Ano po ang maitutulong ko?",
-  taglish:
-    "Hi po! Pwede kitang tulungan sa rates, schedule, at booking. Ano'ng gusto mong malaman?",
-};
+const languages = [
+  { id: "en", label: "English" },
+  { id: "tl", label: "Tagalog" },
+  { id: "taglish", label: "Taglish" },
+] as const;
 
-function getReply(input: string, lang: Lang): { text: string; includeBookingCta?: boolean } {
-  const q = input.toLowerCase();
-
-  if (q.includes("rate") || q.includes("price") || q.includes("magkano") || q.includes("bayad")) {
-    return {
-      text: `Rates are being finalized. Please check back soon or contact us: ${VENUE_CONFIG.contact.phone} (${VENUE_CONFIG.contact.email}).`,
-    };
-  }
-
-  if (q.includes("hour") || q.includes("open") || q.includes("time") || q.includes("oras") || q.includes("schedule")) {
-    return {
-      text:
-        lang === "en"
-          ? `Both covered courts (MARTA and NILA) are open ${VENUE_CONFIG.operatingHours} in 2-hour blocks.`
-          : `Bukas po ang covered courts (MARTA at NILA) ${VENUE_CONFIG.operatingHours} sa 2-hour blocks.`,
-      includeBookingCta: true,
-    };
-  }
-
-  if (q.includes("book") || q.includes("reserve") || q.includes("slot")) {
-    return {
-      text: "You can reserve a slot directly in the Booking Hub — no account needed.",
-      includeBookingCta: true,
-    };
-  }
-
-  if (q.includes("refund") || q.includes("cancel")) {
-    return {
-      text: VENUE_CONFIG.policyStatement,
-    };
-  }
-
-  return {
-    text: `I don't have that information yet. Please contact us here: ${VENUE_CONFIG.contact.phone} or ${VENUE_CONFIG.contact.email}.`,
-  };
-}
-
-export function ChatWidget() {
+export function ChatWidget({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const panelId = useId();
+  const reduceMotion = useShouldReduceMotion();
+  const transition = useTempoTransition({ duration: reduceMotion ? 0 : 0.2, ease: [0.2, 0, 0, 1] });
   const [open, setOpen] = useState(false);
-  const [lang, setLang] = useState<Lang>("en");
+  const [language, setLanguage] = useState<ChatLanguage>("en");
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: "init", sender: "assistant", text: GREETINGS.en },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [pending, setPending] = useState(false);
+  const requestInFlight = useRef(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const copy = CHAT_COPY[language];
+  const hasMessages = messages.length > 0;
 
-  const handleLangChange = (nextLang: Lang) => {
-    setLang(nextLang);
-    setMessages((prev) => [
-      ...prev,
-      { id: `greet-${Date.now()}`, sender: "assistant", text: GREETINGS[nextLang] },
-    ]);
-  };
+  useEffect(() => {
+    if (open) closeRef.current?.focus();
+  }, [open]);
 
-  const handleSend = (textToSend: string) => {
-    const trimmed = textToSend.trim();
-    if (!trimmed) return;
-    const reply = getReply(trimmed, lang);
+  useEffect(() => {
+    const log = logRef.current;
+    if (open && log) log.scrollTop = log.scrollHeight;
+  }, [open, messages, pending]);
 
-    setMessages((prev) => [
-      ...prev,
-      { id: `u-${Date.now()}`, sender: "user", text: trimmed },
-      {
-        id: `a-${Date.now() + 1}`,
-        sender: "assistant",
-        text: reply.text,
-        includeBookingCta: reply.includeBookingCta,
-      },
-    ]);
+  function closeChat(restoreFocus = true) {
+    setOpen(false);
+    if (restoreFocus) triggerRef.current?.focus();
+  }
+
+  async function sendMessage(question: string) {
+    const text = question.trim();
+    if (!text || requestInFlight.current) return;
+
     setInput("");
-  };
+    setMessages((current) => [...current, { sender: "user", text }]);
 
-  return (
-    <div className="fixed bottom-20 md:bottom-24 right-5 z-50">
-      <AnimatePresence>
+    const knownReply = getVenueReply(text, language);
+    if (knownReply) {
+      setMessages((current) => [...current, { sender: "assistant", ...knownReply }]);
+      return;
+    }
+
+    requestInFlight.current = true;
+    setPending(true);
+    let reply: ChatReply = { text: copy.unknown };
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: text,
+          language,
+          context: messages.filter((message) => message.sender === "user").slice(-3).map((message) => message.text),
+        }),
+        signal: AbortSignal.timeout(9_000),
+      });
+      if (response.ok) reply = await response.json() as ChatReply;
+    } catch {
+      // Keep the conversation usable when the connection drops.
+    } finally {
+      requestInFlight.current = false;
+      setPending(false);
+      setMessages((current) => [...current, { sender: "assistant", ...reply }]);
+    }
+  }
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return children;
+
+  const widget = (
+    <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-[min(23rem,calc(100vw-2rem))] flex-col items-end gap-2.5 sm:right-6">
+      <AnimatePresence initial={false}>
         {open && (
           <motion.section
+            id={panelId}
             aria-label="Court assistant chat"
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="mb-3 w-[340px] max-w-[calc(100vw-2.5rem)] rounded-[var(--radius-card)] border border-concrete-200 bg-surface shadow-lg overflow-hidden flex flex-col"
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 6 }}
+            transition={transition}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeChat();
+              }
+            }}
+            className="pointer-events-auto flex max-h-[calc(100dvh-6.5rem)] w-full min-w-0 flex-col overflow-hidden rounded-card border border-concrete-200 bg-surface shadow-xl"
           >
-            {/* navy header with ball icon (Section 7.2) */}
-            <div className="bg-[#021B4E] text-white px-4 py-3 flex items-center justify-between gap-2">
+            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-concrete-200 bg-surface px-4 py-2 text-navy-900">
               <div className="flex items-center gap-2.5">
-                <BallIcon className="w-5 h-5 shrink-0" />
-                <div>
-                  <p className="text-sm font-medium leading-tight">
-                    Martila&apos;s Court Host
-                  </p>
-                  <p className="text-[11px] text-white/75">
-                    English · Tagalog · Taglish
-                  </p>
-                </div>
+                <BallIcon className="size-6 shrink-0" />
+                <p className="text-sm font-semibold">Martila&apos;s Court Host</p>
               </div>
               <button
+                ref={closeRef}
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => closeChat()}
                 aria-label="Close chat"
-                className="p-1.5 rounded-[var(--radius-control)] text-white/80 hover:text-white hover:bg-surface/10 cursor-pointer"
+                className="text-action size-11 px-0"
               >
-                <X className="w-4 h-4 stroke-[1.75]" />
+                <X className="size-5 stroke-[1.75]" aria-hidden="true" />
               </button>
-            </div>
+            </header>
 
-            {/* Language quick toggle */}
-            <div className="px-3 py-2 bg-paper-50 border-b border-concrete-200 flex items-center gap-1.5">
-              {(
-                [
-                  { id: "en", label: "English" },
-                  { id: "tl", label: "Tagalog" },
-                  { id: "taglish", label: "Taglish" },
-                ] as const
-              ).map((item) => (
+            <div aria-label="Chat language" role="group" className="flex shrink-0 items-center gap-1.5 border-b border-concrete-200 bg-paper-50 px-3 py-2">
+              {languages.map(({ id, label }) => (
                 <button
-                  key={item.id}
+                  key={id}
                   type="button"
-                  onClick={() => handleLangChange(item.id)}
-                  className={`px-2.5 py-1 rounded-[var(--radius-control)] text-xs font-medium cursor-pointer transition-colors ${
-                    lang === item.id
-                      ? "bg-navy-900 text-white"
-                      : "bg-surface text-slate-600 border border-concrete-200 hover:text-navy-900"
-                  }`}
+                  aria-pressed={language === id}
+                  onClick={() => setLanguage(id)}
+                  className="outline-action min-h-9 px-2.5 text-xs"
                 >
-                  {item.label}
+                  {label}
                 </button>
               ))}
             </div>
 
-            {/* Messages */}
-            <div className="p-3 h-64 overflow-y-auto flex flex-col gap-2.5 bg-surface">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col gap-1.5 max-w-[85%] ${
-                    msg.sender === "user" ? "self-end items-end" : "self-start items-start"
-                  }`}
-                >
-                  <div
-                    className={`px-3 py-2 rounded-[var(--radius-control)] text-sm leading-relaxed ${
-                      msg.sender === "user"
-                        ? "bg-blue-700/10 text-ink-900 border border-blue-700/20"
-                        : "bg-surface text-ink-900 border border-concrete-200"
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                  {msg.includeBookingCta && (
+            <div ref={logRef} role="log" aria-label="Messages" className="flex min-h-12 flex-col gap-2.5 overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]">
+              <p className="max-w-[90%] self-start rounded-control border border-concrete-200 px-3 py-2 text-sm leading-relaxed">{copy.greeting}</p>
+              {messages.map((message, index) => (
+                <div key={index} className={`flex max-w-[91%] flex-col gap-1.5 ${message.sender === "user" ? "items-end self-end" : "items-start self-start"}`}>
+                  <p className={`whitespace-pre-wrap [overflow-wrap:anywhere] rounded-control border px-3 py-2 text-sm leading-relaxed ${
+                    message.sender === "user" ? "border-blue-700/20 bg-blue-700/10 text-ink-900" : "border-concrete-200 text-ink-900"
+                  }`}>
+                    {message.text}
+                  </p>
+                  {message.link && (
                     <Link
-                      href="/hub"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex items-center justify-center rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink font-medium text-xs px-3 py-1.5 transition-colors"
+                      href={CHAT_LINKS[message.link].href}
+                      onClick={() => closeChat(false)}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-1 text-xs font-semibold text-blue-700 underline-offset-4 hover:underline"
                     >
-                      Book a court
+                      {CHAT_LINKS[message.link].label}
+                      <ArrowUpRight className="size-4 stroke-[1.75]" aria-hidden="true" />
                     </Link>
                   )}
                 </div>
               ))}
+              {pending && <p className="px-1 text-xs text-slate-600">{copy.pending}</p>}
             </div>
 
-            {/* Quick prompts */}
-            <div className="px-3 pb-2 flex flex-wrap gap-1.5 bg-surface">
-              {["Hours?", "Rates?", "No-refund rule?"].map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => handleSend(prompt)}
-                  className="text-xs px-2.5 py-1 rounded-full border border-concrete-200 text-slate-600 hover:border-navy-900 hover:text-navy-900 cursor-pointer"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+            {!hasMessages && (
+              <div className="flex shrink-0 flex-wrap gap-1.5 px-3 pb-3">
+                {copy.prompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => void sendMessage(prompt)}
+                    className="outline-action min-h-9 px-2.5 text-xs"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
 
-            {/* Input */}
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSend(input);
+              onSubmit={(event) => {
+                event.preventDefault();
+                void sendMessage(input);
               }}
-              className="p-2.5 border-t border-concrete-200 bg-paper-50 flex items-center gap-2"
+              className="shrink-0 border-t border-concrete-200 bg-paper-50 px-3 py-2.5"
             >
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask a question..."
-                aria-label="Ask a question"
-                className="flex-1 min-w-0 bg-surface border border-concrete-200 rounded-[var(--radius-control)] px-3 py-2 text-sm text-ink-900 placeholder:text-slate-600"
-              />
-              <button
-                type="submit"
-                aria-label="Send message"
-                className="p-2 min-h-[38px] min-w-[38px] rounded-[var(--radius-control)] bg-navy-900 text-white hover:bg-blue-700 flex items-center justify-center cursor-pointer"
-              >
-                <Send className="w-4 h-4 stroke-[1.75]" />
-              </button>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  maxLength={CHAT_LIMIT}
+                  autoComplete="off"
+                  placeholder={copy.placeholder}
+                  aria-label="Ask a question"
+                  className="min-h-11 min-w-0 flex-1 rounded-control border border-concrete-200 bg-surface px-3 text-base text-ink-900 placeholder:text-slate-600 sm:text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={pending || !input.trim()}
+                  aria-label="Send message"
+                  className="outline-action size-11 shrink-0 px-0"
+                >
+                  <Send className="size-4 stroke-[1.75]" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] leading-snug text-slate-600">Answers may use AI. Keep personal and payment details out of chat.</p>
             </form>
           </motion.section>
         )}
       </AnimatePresence>
 
-      {/* Trigger button */}
-      <motion.button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        whileTap={{ scale: 0.97 }}
-        transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
-        aria-expanded={open}
-        aria-label={open ? "Close court assistant" : "Open court assistant"}
-        className="inline-flex items-center gap-2 rounded-full bg-[#021B4E] text-white px-4 py-3 min-h-[48px] shadow-md hover:bg-[#0E427A] transition-colors cursor-pointer"
-      >
-        <MessageCircle className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
-        <span className="text-sm font-medium hidden sm:inline">Ask a question</span>
-      </motion.button>
+      <div className="flex items-center gap-2">
+        {pathname === "/hub" && <ManilaClock />}
+        <motion.button
+          ref={triggerRef}
+          type="button"
+          onClick={() => open ? closeChat() : setOpen(true)}
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          transition={transition}
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          className="outline-action pointer-events-auto whitespace-nowrap [--action-background:var(--surface-card)]"
+        >
+          {open ? <X size={17} strokeWidth={1.75} aria-hidden="true" /> : <MessageCircle size={17} strokeWidth={1.75} aria-hidden="true" />}
+          {open ? "Close chat" : "Ask a question"}
+        </motion.button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {children}
+      {widget}
+    </>
+  );
+}
+
+function ManilaClock() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const update = () => setNow(new Date());
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-concrete-200 bg-surface px-2.5 text-xs text-slate-600">
+      <Clock size={14} aria-hidden="true" />
+      <span className="sr-only">Manila time</span>
+      <time className="whitespace-nowrap tabular-nums text-navy-900" dateTime={now?.toISOString()}>
+        {now ? venueClock.format(now) : "—"}
+      </time>
     </div>
   );
 }

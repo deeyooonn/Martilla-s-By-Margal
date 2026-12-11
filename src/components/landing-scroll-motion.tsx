@@ -1,77 +1,59 @@
-"use client";
+﻿"use client";
 
 import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-/**
- * LandingScrollMotion (brand_book_v1_2.md Section 15.1)
- * - Lenis smooth scrolling on `/` ONLY.
- * - GSAP + ScrollTrigger reveals on `/` ONLY (24px, 0.7-0.8s ease-out).
- * - Strict one-owner rule: never attach GSAP to elements controlled by Motion.
- * - Honors prefers-reduced-motion.
- */
 export function LandingScrollMotion() {
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) return;
-
     gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
 
-    const lenis = new Lenis({
-      duration: 1.05,
-      smoothWheel: true,
-    });
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const lenis = new Lenis({
+        duration: 0.85,
+        smoothWheel: true,
+        anchors: true,
+        stopInertiaOnNavigate: true,
+      });
 
-    const onScroll = () => ScrollTrigger.update();
-    lenis.on("scroll", onScroll);
+      lenis.on("scroll", ScrollTrigger.update);
+      const tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    const ctx = gsap.context(() => {
+      // Keep the headline and hero photo visible while the page loads.
       gsap.from(".hero-reveal", {
-        y: 18,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.08,
+        y: 16,
+        duration: 0.72,
+        stagger: 0.055,
         ease: "power2.out",
-        clearProps: "transform,opacity",
+        clearProps: "transform",
       });
 
-      gsap.utils.toArray<HTMLElement>(".reveal-section").forEach((section) => {
-        gsap.fromTo(
-          section,
-          { y: 24, opacity: 0.15 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.75,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 86%",
-              once: true,
-            },
-          }
-        );
+      gsap.utils.toArray<HTMLElement>(".reveal-on-scroll").forEach((heading) => {
+        gsap.from(heading, {
+          y: 24,
+          opacity: 0.45,
+          duration: 0.74,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: heading,
+            start: "top 92%",
+            once: true,
+          },
+        });
       });
+
+      return () => {
+        gsap.ticker.remove(tick);
+        lenis.off("scroll", ScrollTrigger.update);
+        lenis.destroy();
+      };
     });
 
-    return () => {
-      ctx.revert();
-      gsap.ticker.remove(tick);
-      lenis.off("scroll", onScroll);
-      lenis.destroy();
-    };
+    return () => media.revert();
   }, []);
 
   return null;

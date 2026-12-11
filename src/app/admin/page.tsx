@@ -14,24 +14,26 @@ import {
   ArrowLeftRight,
   X,
 } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
+import { BrandHomeLink } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VENUE_CONFIG } from "@/config/venue";
 import {
   INITIAL_BOOKINGS,
   INITIAL_TOURNAMENT_MATCHES,
-  SCHEDULE_DAYS,
   type BookingRecord,
   type TournamentMatch,
 } from "@/data/mock-schedule";
 import type { VenueSettingsState } from "@/lib/store";
+import { formatVenueDay, getVenueDays } from "@/lib/venue-time";
 
 type AdminTab = "schedule" | "verifications" | "bracket" | "settings";
 
 export default function AdminPage() {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>("schedule");
-  const [selectedDay, setSelectedDay] = useState<string>(SCHEDULE_DAYS[0]);
+  const [days, setDays] = useState<string[]>([]);
+  const [dayChoice, setSelectedDay] = useState("");
+  const selectedDay = days.includes(dayChoice) ? dayChoice : days[0] ?? "";
   const [blockedDays, setBlockedDays] = useState<Record<string, boolean>>({});
   const [bookings, setBookings] = useState<BookingRecord[]>(INITIAL_BOOKINGS);
   const [matches, setMatches] = useState<TournamentMatch[]>(
@@ -75,7 +77,14 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    loadSchedule(selectedDay);
+    const updateDays = () => setDays(getVenueDays(new Date()));
+    updateDays();
+    const timer = window.setInterval(updateDays, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (selectedDay) loadSchedule(selectedDay);
   }, [selectedDay, loadSchedule]);
 
   useEffect(() => {
@@ -212,21 +221,10 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-ink-900">
-      {/* Desktop Sidebar with subtle court backdrop */}
-      <aside className="print:hidden relative overflow-hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-surface border-r border-concrete-200 p-6 shrink-0">
-        <img
-          src="/images/courts/court-night-fence.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[60%_48%] opacity-25"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/80 via-surface/50 to-surface/85"
-          aria-hidden="true"
-        />
+      <aside className="print:hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-paper-50 border-r border-concrete-200 p-6 shrink-0">
         <div className="relative z-10 flex flex-col gap-8">
-          <div className="flex items-center justify-between gap-2">
-            <BrandLogo href="/" />
+          <div className="flex flex-col items-center">
+            <BrandHomeLink />
             <span className="rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20 px-2 py-0.5 font-accent italic font-bold uppercase text-xs">
               Staff
             </span>
@@ -251,7 +249,7 @@ export default function AdminPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className="relative w-full flex items-center justify-between gap-2 rounded-md px-3.5 py-2.5 min-h-[44px] text-left cursor-pointer"
+                  className="text-action relative w-full justify-between py-2.5 text-left"
                 >
                   {active && (
                     <motion.span
@@ -274,7 +272,7 @@ export default function AdminPage() {
                     </span>
                   </span>
                   {typeof item.badge === "number" && item.badge > 0 && (
-                    <span className="relative z-10 rounded-full bg-held-bg text-ink-900 px-2 py-0.5 text-xs font-mono tabular-nums">
+                    <span className="relative z-10 rounded-full bg-held-bg text-ink-900 px-2 py-0.5 text-xs font-body tabular-nums">
                       {item.badge}
                     </span>
                   )}
@@ -291,7 +289,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="text-left text-slate-600 hover:text-red-600 py-1 cursor-pointer"
+            className="text-action justify-start px-0 text-left text-sm text-slate-600"
           >
             Sign out
           </button>
@@ -301,15 +299,15 @@ export default function AdminPage() {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Header */}
-        <header className="print:hidden lg:hidden bg-surface border-b border-concrete-200 p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <BrandLogo href="/" size="sm" />
-            <div className="flex items-center gap-2">
+        <header className="stitch-header print:hidden lg:hidden bg-surface border-b border-concrete-200 p-4 flex flex-col gap-3">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div className="justify-self-start">
               <ThemeToggle />
-              <Link href="/hub" className="text-xs font-medium text-blue-700">
-                Player Hub
-              </Link>
             </div>
+            <BrandHomeLink />
+            <Link href="/hub" className="justify-self-end text-xs font-medium text-blue-700">
+              Player Hub
+            </Link>
           </div>
           <div className="grid grid-cols-4 gap-1">
             {(
@@ -324,10 +322,8 @@ export default function AdminPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`py-2 px-1.5 min-h-[44px] rounded-md text-xs font-medium ${tab === item.id
-                  ? "bg-blue-700/10 text-blue-700 border border-blue-700/25"
-                  : "bg-paper-50 text-ink-900 border border-concrete-200"
-                  }`}
+                aria-pressed={tab === item.id}
+                className="outline-action px-1.5 text-xs"
               >
                 {item.label}
               </button>
@@ -335,7 +331,7 @@ export default function AdminPage() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto flex flex-col gap-6">
+        <main className="min-w-0 flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto flex flex-col gap-6">
           {/* Page Header */}
           <div className="print:hidden flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-concrete-200 pb-5">
             <div>
@@ -351,7 +347,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setWalkInOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 shadow-sm hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 font-medium text-sm px-5 py-2.5 min-h-[44px] active:scale-[0.97] transition-all cursor-pointer"
+                className="workspace-action"
               >
                 <Plus className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                 <span>Log Walk-in</span>
@@ -364,21 +360,21 @@ export default function AdminPage() {
             aria-label="Operations summary"
             className="print:hidden grid grid-cols-1 md:grid-cols-3 gap-4"
           >
-            <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-5">
+            <div className="surface-panel p-5">
               <p className="text-xs text-slate-600">Confirmed Bookings</p>
               <p className="font-accent italic font-bold text-3xl text-navy-900 tabular-nums mt-1">
                 {bookings.filter((b) => b.status === "Confirmed").length}
               </p>
             </div>
-            <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-5">
+            <div className="surface-panel p-5">
               <p className="text-xs text-slate-600">Pending Verification</p>
               <p className="font-accent italic font-bold text-3xl text-navy-900 tabular-nums mt-1">
                 {pendingBookings.length}
               </p>
             </div>
-            <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-5">
+            <div className="surface-panel p-5">
               <p className="text-xs text-slate-600">Operating Hours</p>
-              <p className="font-mono text-base font-medium text-navy-900 tabular-nums mt-2">
+              <p className="font-body text-base font-medium text-navy-900 tabular-nums mt-2">
                 8:00 AM – 12:00 AM
               </p>
             </div>
@@ -387,19 +383,17 @@ export default function AdminPage() {
           {/* TAB 1: SCHEDULE */}
           {tab === "schedule" && (
             <section className="flex flex-col gap-4">
-              <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="surface-panel p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
-                  {SCHEDULE_DAYS.slice(0, 3).map((day, idx) => (
+                  {days.map((day, idx) => (
                     <button
                       key={day}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className={`px-3.5 py-2 min-h-[44px] rounded-md border text-xs font-medium cursor-pointer ${selectedDay === day
-                        ? "bg-blue-700/10 text-blue-700 border-blue-700/35"
-                        : "bg-paper-50 text-ink-900 border-concrete-200"
-                        }`}
+                      aria-pressed={selectedDay === day}
+                      className="outline-action text-xs"
                     >
-                      {idx === 0 ? `Today · ${day}` : day}
+                      {idx === 0 ? `Today · ${formatVenueDay(day)}` : formatVenueDay(day)}
                     </button>
                   ))}
                 </div>
@@ -407,10 +401,7 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={handleToggleDayBlock}
-                  className={`px-3.5 py-2 min-h-[44px] rounded-md border text-xs font-medium cursor-pointer ${blockedDays[selectedDay]
-                    ? "bg-red-600 text-white border-red-600"
-                    : "bg-surface text-navy-900 border-concrete-200 hover:border-red-600 hover:text-red-600"
-                    }`}
+                  className={blockedDays[selectedDay] ? "outline-action" : "danger-action"}
                 >
                   {blockedDays[selectedDay]
                     ? "Day Blocked (Click to Reopen)"
@@ -418,7 +409,7 @@ export default function AdminPage() {
                 </button>
               </div>
 
-              <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm overflow-hidden">
+              <div className="surface-panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
@@ -463,7 +454,7 @@ export default function AdminPage() {
                                 </span>
                               ) : martaBooking ? (
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded bg-[#021B4E] text-white text-xs">
+                                  <span className="px-2 py-0.5 rounded-control border border-concrete-200 bg-surface text-navy-900 text-xs">
                                     {martaBooking.status}
                                   </span>
                                   <span className="text-xs font-medium text-navy-900">
@@ -474,7 +465,7 @@ export default function AdminPage() {
                                     onClick={() =>
                                       handleExtendBooking(martaBooking, "MARTA")
                                     }
-                                    className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink px-2 py-0.5 text-[11px] font-medium cursor-pointer"
+                                    className="outline-action min-h-9 px-2.5 text-xs"
                                   >
                                     Extend +2 hr
                                   </button>
@@ -492,7 +483,7 @@ export default function AdminPage() {
                                 </span>
                               ) : nilaBooking ? (
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded bg-[#021B4E] text-white text-xs">
+                                  <span className="px-2 py-0.5 rounded-control border border-concrete-200 bg-surface text-navy-900 text-xs">
                                     {nilaBooking.status}
                                   </span>
                                   <span className="text-xs font-medium text-navy-900">
@@ -503,7 +494,7 @@ export default function AdminPage() {
                                     onClick={() =>
                                       handleExtendBooking(nilaBooking, "NILA")
                                     }
-                                    className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink px-2 py-0.5 text-[11px] font-medium cursor-pointer"
+                                    className="outline-action min-h-9 px-2.5 text-xs"
                                   >
                                     Extend +2 hr
                                   </button>
@@ -526,7 +517,7 @@ export default function AdminPage() {
 
           {/* TAB 2: VERIFY PAYMENTS */}
           {tab === "verifications" && (
-            <section className="bg-surface border border-concrete-200 rounded-lg shadow-sm divide-y divide-concrete-200">
+            <section className="surface-panel divide-y divide-concrete-200">
               {bookings.map((b) => (
                 <div
                   key={b.reference}
@@ -534,7 +525,7 @@ export default function AdminPage() {
                 >
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-sm font-medium text-navy-900">
+                      <span className="font-body text-sm font-medium text-navy-900">
                         {b.reference}
                       </span>
                       <span
@@ -555,7 +546,7 @@ export default function AdminPage() {
                       </strong>
                     </p>
                     <p className="text-xs text-slate-600">
-                      {b.dateLabel} · {b.timeLabel} · {b.amountLabel}
+                      {formatVenueDay(b.dateLabel)} · {b.timeLabel} · {b.amountLabel}
                     </p>
                   </div>
 
@@ -564,7 +555,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => handleConfirmPayment(b.reference)}
-                        className="rounded-md bg-[#021B4E] text-white text-xs font-medium px-4 py-2 min-h-[40px] hover:bg-[#0E427A] cursor-pointer"
+                        className="outline-action"
                       >
                         Confirm Payment
                       </button>
@@ -573,7 +564,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => setCancelTarget(b)}
-                        className="rounded-md border border-red-600 text-red-600 text-xs font-medium px-4 py-2 min-h-[40px] hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                        className="danger-action"
                       >
                         Cancel
                       </button>
@@ -599,20 +590,20 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#021B4E] text-white text-sm font-medium px-4 py-2.5 min-h-[44px] hover:bg-[#0E427A] cursor-pointer"
+                  className="outline-action"
                 >
                   <Printer className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                   <span>Print Match Sheet (A4)</span>
                 </button>
               </div>
 
-              <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-6 print:border-0 print:p-0">
+              <div className="surface-panel p-6 flex flex-col gap-6 print:border-0 print:p-0">
                 <div className="flex items-center justify-between border-b-2 border-red-600 pb-3">
                   <span className="font-display italic text-xl text-navy-900">
                     Martila&apos;s Pickleball Court by Margal
                   </span>
                   <span className="font-accent italic font-bold uppercase text-sm text-navy-900">
-                    Tournament Match Sheet · {selectedDay}
+                    Tournament Match Sheet · {formatVenueDay(selectedDay)}
                   </span>
                 </div>
 
@@ -656,7 +647,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => handleSwapMatchCourt(m.id)}
-                        className="print:hidden mt-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-concrete-200 text-xs font-medium text-navy-900 py-2 hover:border-blue-700 cursor-pointer"
+                        className="outline-action mt-1 text-xs print:hidden"
                       >
                         <ArrowLeftRight className="w-3.5 h-3.5 stroke-[1.75]" />
                         <span>
@@ -678,7 +669,7 @@ export default function AdminPage() {
           {tab === "settings" && (
             <form
               onSubmit={handleSaveSettings}
-              className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-5 w-full max-w-2xl mx-auto"
+              className="surface-panel p-6 flex flex-col gap-5 w-full max-w-2xl mx-auto"
             >
               <div>
                 <h2 className="font-display text-2xl text-navy-900">
@@ -758,7 +749,7 @@ export default function AdminPage() {
               <div className="flex items-center gap-3">
                 <button
                   type="submit"
-                  className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink font-medium text-sm px-5 py-2.5 min-h-[44px] cursor-pointer transition-colors"
+                  className="workspace-action"
                 >
                   Save venue settings
                 </button>
@@ -782,7 +773,7 @@ export default function AdminPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setWalkInOpen(false)}
-              className="fixed inset-0 bg-[#021B4E]/40"
+              className="fixed inset-0 bg-brand-navy/40"
             />
             <motion.div
               role="dialog"
@@ -802,7 +793,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => setWalkInOpen(false)}
                   aria-label="Close modal"
-                  className="p-1.5 rounded text-slate-600 hover:bg-paper-50 cursor-pointer"
+                  className="text-action size-11 px-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -868,7 +859,7 @@ export default function AdminPage() {
                 </div>
                 <button
                   type="submit"
-                  className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 shadow-sm hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 font-medium text-sm py-2.5 min-h-[44px] transition-all cursor-pointer"
+                  className="workspace-action"
                 >
                   Save walk-in
                 </button>
@@ -887,7 +878,7 @@ export default function AdminPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setCancelTarget(null)}
-              className="fixed inset-0 bg-[#021B4E]/40"
+              className="fixed inset-0 bg-brand-navy/40"
             />
             <motion.div
               role="alertdialog"
@@ -904,21 +895,21 @@ export default function AdminPage() {
               </h2>
               <p className="text-sm text-slate-600">
                 This marks {cancelTarget.playerName}&apos;s slot ({cancelTarget.court} ·{" "}
-                {cancelTarget.dateLabel} {cancelTarget.timeLabel}) as cancelled
+                {formatVenueDay(cancelTarget.dateLabel)} {cancelTarget.timeLabel}) as cancelled
                 and reopens the slot.
               </p>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setCancelTarget(null)}
-                  className="rounded-md border border-concrete-200 text-navy-900 text-sm font-medium px-4 py-2 min-h-[40px] cursor-pointer"
+                  className="outline-action"
                 >
                   Keep booking
                 </button>
                 <button
                   type="button"
                   onClick={handleCancelBooking}
-                  className="rounded-md bg-red-600 text-white text-sm font-medium px-4 py-2 min-h-[40px] hover:brightness-95 cursor-pointer"
+                  className="danger-action bg-error-50"
                 >
                   Cancel booking
                 </button>

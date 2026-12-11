@@ -14,20 +14,23 @@
   --surface-success-bg: #F0FDF4;
   --surface-success-text: #14532D;
   --surface-error-bg: #FEF2F2;
+  --workspace-action: var(--color-brand-navy);
 }
 
 .dark {
+  color-scheme: dark;
   --surface-bg: #0B1220;
   --surface-card: #131A26;
   --surface-ink: #F3F4F6;
   --surface-navy: #F3F4F6;
   --surface-slate: #9CA3AF;
-  --surface-border: #1F2937;
+  --surface-border: #37435A;
   --surface-blue: #60A5FA;
   --surface-held: #422006;
   --surface-success-bg: #052E16;
   --surface-success-text: #BBF7D0;
   --surface-error-bg: #450A0A;
+  --workspace-action: #0E427A;
 }
 
 @theme inline {
@@ -48,6 +51,7 @@
   --color-wall-500: #8F8F8C;
   --color-rally-400: #F28C28;
   --color-cta-ink: #0B1220;
+  --color-brand-navy: #021B4E;
 
   /* Feedback & Status Tokens */
   --color-held-bg: var(--surface-held);
@@ -64,6 +68,105 @@
   /* Radii (Section 7 & 11) */
   --radius-card: 12px;
   --radius-control: 8px;
+}
+
+.landing-navy {
+  background-color: var(--color-brand-navy);
+  color: var(--color-white);
+}
+
+.landing-text-link {
+  color: var(--surface-navy);
+  text-underline-offset: 0.25em;
+  transition: color 180ms ease-out;
+}
+
+.landing-text-link:hover,
+.landing-text-link:focus-visible {
+  color: var(--surface-blue);
+  text-decoration: underline;
+}
+
+.surface-panel {
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-card);
+}
+
+@layer components {
+  :is(.primary-action, .workspace-action, .outline-action, .text-action, .danger-action) {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background-color: var(--action-background, transparent);
+    color: var(--surface-navy);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  }
+
+  .primary-action {
+    background-color: color-mix(in srgb, var(--color-rally-400) 88%, var(--color-white));
+    color: var(--color-cta-ink);
+  }
+
+  .primary-action:hover:not(:disabled) {
+    background-color: var(--color-rally-400);
+  }
+
+  :is(.primary-action, .workspace-action) {
+    letter-spacing: 0.025em;
+  }
+
+  .workspace-action {
+    background-color: var(--workspace-action);
+    color: var(--color-white);
+  }
+
+  .workspace-action:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--workspace-action) 82%, var(--color-white));
+  }
+
+  .outline-action {
+    border-color: var(--surface-border);
+  }
+
+  :is(.outline-action, .text-action):hover:not(:disabled),
+  .outline-action[aria-pressed="true"] {
+    background-color: color-mix(in srgb, var(--surface-blue) 8%, var(--surface-card));
+    color: var(--surface-blue);
+  }
+
+  .outline-action:hover:not(:disabled),
+  .outline-action[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--surface-blue) 28%, var(--surface-border));
+  }
+
+  .danger-action {
+    border-color: var(--surface-border);
+    color: var(--color-red-600);
+  }
+
+  .dark .danger-action {
+    color: var(--color-red-400);
+  }
+
+  .danger-action:hover:not(:disabled) {
+    background-color: var(--surface-error-bg);
+    border-color: currentColor;
+  }
+
+  :is(.primary-action, .workspace-action, .outline-action, .text-action, .danger-action):disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
 }
 
 @layer base {
@@ -110,4 +213,48 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.stitch-header,
+.stitch-footer {
+  background-color: var(--surface-bg);
+}
+
+.stitch-night-court {
+  background: var(--surface-card) url("/images/courts/court-night-fence.jpg") center 55% / cover no-repeat;
+}
+
+.stitch-sign-in {
+  background: var(--surface-bg) url("/images/courts/court-wide.jpg") center / cover no-repeat;
+}
+
+.stitch-sidebar {
+  --sidebar-photo: url("/images/courts/court-night-fence.jpg") 60% 48% / cover no-repeat;
+  background: var(--surface-card) var(--sidebar-photo);
+}
+
+.stitch-sidebar > div {
+  background-color: var(--surface-card);
+  border-radius: var(--radius-card);
+  padding: 0.875rem;
+}
+
+.booking-sidebar {
+  position: relative;
+  isolation: isolate;
+  background: var(--surface-card);
+}
+
+.booking-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sidebar-photo);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.booking-sidebar > div {
+  background-color: color-mix(in srgb, var(--surface-card) 94%, transparent);
 }

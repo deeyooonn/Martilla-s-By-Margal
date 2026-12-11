@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
+import { BrandHomeLink } from "@/components/brand-logo";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -46,15 +46,15 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen flex flex-col bg-paper-50 text-navy-900">
       {/* Minimal Blended Gradient Header (Stitch AdminLogin) */}
-      <header className="border-b border-concrete-200/40 bg-gradient-to-b from-navy-900/10 to-paper-50 sticky top-0 z-30">
+      <header className="stitch-header border-b border-concrete-200/40 bg-paper-50 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
-          <BrandLogo href="/" />
+          <BrandHomeLink />
 
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-md border border-blue-700/25 bg-blue-700/10 shadow-sm text-blue-700 px-4 py-2 min-h-[44px] text-sm font-medium hover:bg-blue-700/20 hover:border-blue-700/45 transition-colors"
+              className="outline-action"
             >
               <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
               <span>Back to home</span>
@@ -63,20 +63,8 @@ export default function AdminLoginPage() {
         </div>
       </header>
 
-      {/* Centered Auth Card with Court Photo Background */}
-      <main className="relative overflow-hidden flex-1 flex items-center justify-center px-6 py-14 md:py-24">
-        <img
-          src="/images/courts/court-wide.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-paper-50/90 via-paper-50/55 to-paper-50/90"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 w-full max-w-md bg-surface/95 border border-concrete-200/70 rounded-lg shadow-sm p-6 md:p-8 flex flex-col gap-6">
+      <main className="stitch-sign-in flex-1 flex items-center justify-center bg-paper-50 px-6 py-14 md:py-24">
+        <div className="w-full max-w-md surface-panel p-6 md:p-8 flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <div>
               <span className="inline-flex items-center rounded-full bg-blue-700/10 text-blue-700 border border-blue-700/25 px-3 py-1 font-accent italic font-bold uppercase text-xs tracking-wider">
@@ -131,7 +119,7 @@ export default function AdminLoginPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded text-slate-600 hover:text-navy-900 cursor-pointer"
+                  className="text-action absolute right-1 top-1/2 size-10 min-h-10 -translate-y-1/2 px-0"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4 stroke-[1.75]" />
@@ -153,7 +141,7 @@ export default function AdminLoginPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 shadow-sm hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-5 py-3 min-h-[44px] text-sm font-medium transition-all duration-150 active:scale-[0.97] cursor-pointer"
+              className="w-full workspace-action"
             >
               <span>Sign in to Admin</span>
               <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />

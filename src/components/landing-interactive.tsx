@@ -1,61 +1,39 @@
-"use client";
-
-import React from "react";
+﻿import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { VENUE_CONFIG } from "@/config/venue";
 
-export function LandingInteractiveCourts() {
+export function LandingCourts() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-      {/* MARTA */}
-      <Link
-        href="/hub?court=MARTA"
-        className="group bg-surface border border-concrete-200 hover:border-blue-700 rounded-lg shadow-sm overflow-hidden flex flex-col h-full transition-colors"
-      >
-        <div className="aspect-[16/10] lg:aspect-auto lg:h-32 xl:h-40 w-full overflow-hidden border-b border-concrete-200">
-          <img
-            src={VENUE_CONFIG.courts.MARTA.wallImage}
-            alt={VENUE_CONFIG.courts.MARTA.wallImageAlt}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] block"
+    <div className="grid gap-8 sm:grid-cols-2 lg:gap-10">
+      {Object.values(VENUE_CONFIG.courts).map((court) => (
+        <Link
+          key={court.id}
+          href={`/hub?court=${court.id}`}
+          aria-label={`Check ${court.name} availability`}
+          className="group block min-w-0 rounded-control"
+        >
+          <Image
+            src={court.wallImage}
+            alt={court.wallImageAlt}
+            width={960}
+            height={640}
+            sizes="(min-width: 1440px) 640px, (min-width: 640px) 50vw, 100vw"
+            className="aspect-[3/2] w-full rounded-control object-cover"
           />
-        </div>
-        <div className="p-4 lg:px-5 lg:py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20 px-3 py-1">
-              <span className="font-accent italic font-bold uppercase tracking-wider text-[13px]">
-                MARTA
+          <div className="mt-3 flex items-center justify-between gap-4 border-b border-concrete-200 pb-3">
+            <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span className={`font-accent text-3xl font-extrabold italic leading-none ${
+                court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"
+              }`}>
+                {court.name}
               </span>
+              <span className="text-sm text-slate-600">{court.secondaryLabel}</span>
             </span>
-            <span className="text-xs text-slate-600">Court 1</span>
+            <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0 text-navy-900 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
           </div>
-          <span className="font-mono text-xs text-slate-600">8 AM–12 AM</span>
-        </div>
-      </Link>
-
-      {/* NILA */}
-      <Link
-        href="/hub?court=NILA"
-        className="group bg-surface border border-concrete-200 hover:border-red-600 rounded-lg shadow-sm overflow-hidden flex flex-col h-full transition-colors"
-      >
-        <div className="aspect-[16/10] lg:aspect-auto lg:h-32 xl:h-40 w-full overflow-hidden border-b border-concrete-200">
-          <img
-            src={VENUE_CONFIG.courts.NILA.wallImage}
-            alt={VENUE_CONFIG.courts.NILA.wallImageAlt}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] block"
-          />
-        </div>
-        <div className="p-4 lg:px-5 lg:py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center rounded-md bg-red-600/10 text-red-600 border border-red-600/20 px-3 py-1">
-              <span className="font-accent italic font-bold uppercase tracking-wider text-[13px]">
-                NILA
-              </span>
-            </span>
-            <span className="text-xs text-slate-600">Court 2</span>
-          </div>
-          <span className="font-mono text-xs text-slate-600">8 AM–12 AM</span>
-        </div>
-      </Link>
+        </Link>
+      ))}
     </div>
   );
 }

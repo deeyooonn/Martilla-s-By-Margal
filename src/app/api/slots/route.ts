@@ -1,19 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb, SCHEDULE_DAYS } from "@/lib/store";
+import { getScheduleSlots, readDb } from "@/lib/store";
+import { getVenueDays } from "@/lib/venue-time";
 
 export async function GET(req: NextRequest) {
   const db = readDb();
-  const date = req.nextUrl.searchParams.get("date") || SCHEDULE_DAYS[0];
+  const days = getVenueDays(new Date());
+  const date = req.nextUrl.searchParams.get("date") || days[0];
   const isBlocked = Boolean(db.blockedDays[date]);
 
-  const slots = db.slots
-    .filter((s) => s.dateLabel === date)
-    .map((s) => (isBlocked ? { ...s, status: "Unavailable" as const } : s));
+  const slots = (days.includes(date) ? getScheduleSlots(db, date) : [])
+    .map(({ dateLabel, timeLabel, court, status }) => ({
+      dateLabel,
+      timeLabel,
+      court,
+      status: isBlocked ? "Unavailable" : status,
+    }));
 
   return NextResponse.json({
     date,
     blocked: isBlocked,
-    days: SCHEDULE_DAYS,
+    days,
     slots,
   });
 }

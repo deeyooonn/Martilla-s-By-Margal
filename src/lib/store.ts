@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { VENUE_CONFIG, type CourtId } from "@/config/venue";
+import { getBlockPhase, getVenueDays } from "@/lib/venue-time";
 import {
   INITIAL_BOOKINGS,
   INITIAL_TOURNAMENT_MATCHES,
@@ -95,6 +96,22 @@ export function generateReference(prefix = "MRT"): string {
   return `${prefix}-2026-${num}`;
 }
 
+export function getScheduleSlots(db: DatabaseState, day: string): ScheduleSlot[] {
+  const stored = db.slots.filter((slot) => slot.dateLabel === day);
+  const courts = ["MARTA", "NILA"] as const;
+  return VENUE_CONFIG.timeBlocks.flatMap((timeLabel, index) =>
+    courts.map((court) =>
+      stored.find((slot) => slot.court === court && slot.timeLabel === timeLabel) ?? {
+        id: `${day}-${court}-${index}`,
+        dateLabel: day,
+        timeLabel,
+        court,
+        status: "Available",
+      }
+    )
+  );
+}
+
 export function createBookingRecord(input: {
   court: CourtId;
   dateLabel: string;
@@ -106,6 +123,14 @@ export function createBookingRecord(input: {
   prefix?: string;
 }): { ok: true; booking: BookingRecord } | { ok: false; error: string } {
   const db = readDb();
+  const now = new Date();
+  const legacyDay = SCHEDULE_DAYS.some((day) => day === input.dateLabel);
+  const phase = getBlockPhase(input.dateLabel, input.timeLabel, now);
+  if (!legacyDay && (!getVenueDays(now).includes(input.dateLabel) ||
+      !VENUE_CONFIG.timeBlocks.includes(input.timeLabel) ||
+      phase === "past" || (phase === "current" && input.prefix !== "WLK"))) {
+    return { ok: false, error: "That time is no longer available. Choose another slot." };
+  }
 
   if (db.blockedDays[input.dateLabel]) {
     return { ok: false, error: "That day is currently blocked for play." };
@@ -113,9 +138,10 @@ export function createBookingRecord(input: {
 
   const targetCourts: Array<"MARTA" | "NILA"> =
     input.court === "BOTH" ? ["MARTA", "NILA"] : [input.court];
+  const daySlots = getScheduleSlots(db, input.dateLabel);
 
   for (const c of targetCourts) {
-    const slot = db.slots.find(
+    const slot = daySlots.find(
       (s) =>
         s.dateLabel === input.dateLabel &&
         s.timeLabel === input.timeLabel &&
@@ -148,7 +174,7 @@ export function createBookingRecord(input: {
   };
 
   db.bookings = [booking, ...db.bookings];
-  db.slots = db.slots.map((s) => {
+  const updatedDaySlots = daySlots.map((s): ScheduleSlot => {
     if (
       s.dateLabel === input.dateLabel &&
       s.timeLabel === input.timeLabel &&
@@ -163,9 +189,8 @@ export function createBookingRecord(input: {
     }
     return s;
   });
+  db.slots = [...db.slots.filter((slot) => slot.dateLabel !== input.dateLabel), ...updatedDaySlots];
 
   writeDb(db);
   return { ok: true, booking };
 }
-
-export { SCHEDULE_DAYS };

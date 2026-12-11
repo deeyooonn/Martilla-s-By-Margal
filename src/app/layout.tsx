@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion-provider";
+import { ThemeProvider } from "@/components/theme-toggle";
 import { ChatWidget } from "@/components/chat-widget";
 
 const fraunces = Fraunces({
@@ -45,8 +46,9 @@ export default function RootLayout({
     >
       <body className="bg-paper-50 text-ink-900 font-body antialiased min-h-screen flex flex-col">
         <MotionProvider>
-          {children}
-          <ChatWidget />
+          <ThemeProvider>
+            <ChatWidget>{children}</ChatWidget>
+          </ThemeProvider>
         </MotionProvider>
       </body>
     </html>

@@ -1,21 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { readDb } from "@/lib/store";
+import { toPublicBooking } from "@/lib/public-booking";
 
 export async function GET(req: NextRequest) {
-  const q = (req.nextUrl.searchParams.get("q") || "").trim().toLowerCase();
-  const db = readDb();
+  const query = req.nextUrl.searchParams.get("q")?.trim().toLowerCase();
+  if (!query) return NextResponse.json({ bookings: [] });
 
-  if (!q) {
-    return NextResponse.json({ bookings: db.bookings });
-  }
+  const digits = query.replace(/\D/g, "");
+  const phone = /^(?:\+?63|0)[\d\s()-]+$/.test(query)
+    ? digits.replace(/^63(?=9\d{9}$)/, "0")
+    : "";
+  const matches = readDb().bookings.filter(
+    (booking) =>
+      booking.reference.toLowerCase() === query ||
+      (/^09\d{9}$/.test(phone) && booking.phone.replace(/\D/g, "") === phone)
+  );
 
-  const digits = q.replace(/\D/g, "");
-  const matches = db.bookings.filter((b) => {
-    const refMatch = b.reference.toLowerCase().includes(q);
-    const phoneMatch =
-      digits.length >= 4 && b.phone.replace(/\D/g, "").includes(digits);
-    return refMatch || phoneMatch;
-  });
-
-  return NextResponse.json({ bookings: matches });
+  return NextResponse.json({ bookings: matches.map(toPublicBooking) });
 }

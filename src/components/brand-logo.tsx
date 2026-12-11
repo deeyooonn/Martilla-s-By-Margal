@@ -1,12 +1,6 @@
-import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 
-/**
- * PLACEHOLDER LOGO (brand_book_v1_2.md Section 3.5)
- * Temporary type-based placeholder until official SVG logo files arrive:
- * - Header: "Martila's" in Fraunces italic with a small solid red-600 circle before it.
- * - Never use raw wall/banner photos as the header logo.
- */
 export function BrandLogo({
   href = "/",
   inverted = false,
@@ -16,26 +10,28 @@ export function BrandLogo({
   inverted?: boolean;
   size?: "sm" | "md";
 }) {
-  const dotSize = size === "sm" ? "w-3 h-3" : "w-3.5 h-3.5";
-  const textSize = size === "sm" ? "text-lg" : "text-[22px]";
-  const textColor = inverted ? "text-white" : "text-navy-900";
-
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2 rounded-[var(--radius-control)] focus-visible:outline-none"
+      className={`inline-flex shrink-0 rounded-control ${inverted ? "bg-white" : "dark:bg-white"}`}
       aria-label="Martila's Pickleball Court by Margal home"
     >
-      {/* PLACEHOLDER LOGO ball icon */}
-      <span
-        className={`${dotSize} rounded-full bg-red-600 shrink-0 inline-block`}
-        aria-hidden="true"
+      <Image
+        src="/images/brand/martilas-logo.png"
+        alt=""
+        width={960}
+        height={640}
+        className={`block h-auto ${size === "sm" ? "w-32" : "w-32 sm:w-[150px]"}`}
       />
-      <span
-        className={`font-display italic font-medium leading-none ${textSize} ${textColor}`}
-      >
-        Martila&apos;s
-      </span>
+    </Link>
+  );
+}
+
+export function BrandHomeLink() {
+  return (
+    <Link href="/" aria-label="Martila's home" className="inline-flex min-h-11 w-fit items-center gap-2 font-display text-xl italic text-navy-900">
+      <span aria-hidden="true" className="size-2 rounded-full bg-red-600" />
+      Martila&apos;s
     </Link>
   );
 }
@@ -52,11 +48,11 @@ export function BallIcon({ className = "w-5 h-5" }: { className?: string }) {
       aria-hidden="true"
       fill="none"
     >
-      <circle cx="12" cy="12" r="10" fill="#C10213" />
-      <circle cx="8.5" cy="9" r="1.5" fill="#021B4E" />
-      <circle cx="14.5" cy="8.5" r="1.5" fill="#021B4E" />
-      <circle cx="11.5" cy="14" r="1.5" fill="#021B4E" />
-      <circle cx="16" cy="14.5" r="1.2" fill="#021B4E" />
+      <circle cx="12" cy="12" r="10" className="fill-red-600" />
+      <circle cx="8.5" cy="9" r="1.5" className="fill-brand-navy" />
+      <circle cx="14.5" cy="8.5" r="1.5" className="fill-brand-navy" />
+      <circle cx="11.5" cy="14" r="1.5" className="fill-brand-navy" />
+      <circle cx="16" cy="14.5" r="1.2" className="fill-brand-navy" />
     </svg>
   );
 }

@@ -1,24 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { readDb } from "@/lib/store";
+import { toPublicBooking } from "@/lib/public-booking";
 
 export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ ref: string }> }
 ) {
   const { ref } = await context.params;
-  const decoded = decodeURIComponent(ref).toLowerCase();
-  const db = readDb();
-
-  const booking = db.bookings.find(
-    (b) => b.reference.toLowerCase() === decoded
-  );
+  const reference = ref.toLowerCase();
+  const booking = readDb().bookings.find((entry) => entry.reference.toLowerCase() === reference);
 
   if (!booking) {
-    return NextResponse.json(
-      { error: "Booking reference not found." },
-      { status: 404 }
-    );
+    return NextResponse.json({ error: "Booking reference not found." }, { status: 404 });
   }
 
-  return NextResponse.json({ booking });
+  return NextResponse.json({ booking: toPublicBooking(booking) });
 }

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb, SCHEDULE_DAYS } from "@/lib/store";
+import { readDb } from "@/lib/store";
+import { getVenueDays } from "@/lib/venue-time";
 
 export async function GET(req: NextRequest) {
-  const date = req.nextUrl.searchParams.get("date") || SCHEDULE_DAYS[0];
+  const date = req.nextUrl.searchParams.get("date") || getVenueDays(new Date())[0];
   const db = readDb();
 
   return NextResponse.json({

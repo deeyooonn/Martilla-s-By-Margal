@@ -1,98 +1,71 @@
-import React from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SiteFooter } from "@/components/site-footer";
 import { LandingScrollMotion } from "@/components/landing-scroll-motion";
-import { LandingInteractiveCourts } from "@/components/landing-interactive";
+import { LandingCourts } from "@/components/landing-interactive";
+import { VENUE_CONFIG } from "@/config/venue";
+
+const quickActions = [
+  { href: "/hub", label: "Schedule & Calendar" },
+  { href: "/hub?view=rates", label: "Courts & Rates" },
+  { href: "/hub?view=lookup", label: "Find My Booking" },
+  { href: "#visit", label: "Plan your visit" },
+];
 
 export default function LandingPage() {
   return (
-    <div id="top" className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-paper-50 text-navy-900">
-      {/* Lenis + GSAP ScrollTrigger — strictly on `/` only */}
+    <div className="min-h-screen bg-paper-50 text-navy-900">
       <LandingScrollMotion />
 
-      {/* Minimal Blended Gradient Header (Stitch reference) */}
-      <header className="border-b border-concrete-200/40 bg-gradient-to-b from-navy-900/10 to-paper-50 backdrop-blur-md sticky top-0 z-30 shrink-0">
-        <div className="max-w-6xl mx-auto px-6 md:px-8 py-3 lg:py-2.5 flex items-center justify-between gap-4">
-          <BrandLogo href="#top" />
-
-          <div className="flex items-center gap-2.5">
+      <header className="stitch-header sticky top-0 z-30 border-b border-concrete-200">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-1.5 sm:px-8">
+          <BrandLogo />
+          <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link
-              href="/hub"
-              className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-5 py-2.5 min-h-[44px] text-[15px] font-medium transition-all duration-150 ease-out active:scale-[0.97]"
-            >
-              Book a court
+            <Link href="/hub" className="outline-action">
+              Booking hub
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col justify-between min-h-0">
-        {/* Minimal Two-Column Split Hero with Wall Mural Photo Background */}
-        <section className="relative overflow-hidden py-10 lg:py-3 lg:flex-1 lg:flex lg:items-center">
-          <img
-            src="/images/courts/wall-mural.jpg"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-b from-paper-50/90 via-paper-50/55 to-paper-50/90"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Column: Title + 1-line summary + Primary CTA */}
-              <div className="lg:col-span-6 flex flex-col gap-3">
-                <h1 className="hero-reveal font-display font-medium text-[36px] md:text-[52px] xl:text-[60px] leading-[1.03] tracking-[-0.015em] text-navy-900 text-balance">
-                  Play. <em className="italic text-red-600">Rally.</em> Connect.
-                </h1>
-
-                <p className="hero-reveal text-[15px] font-medium text-blue-700">
-                  Martila&apos;s Pickleball Court by Margal
-                </p>
-
-                <p className="hero-reveal text-base text-navy-900 max-w-md">
-                  Open daily · 8:00 AM – 12:00 AM
-                </p>
-
-                <div className="hero-reveal pt-1">
-                  <Link
-                    href="/hub"
-                    className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-6 py-3 min-h-[44px] text-[15px] font-medium transition-all duration-150 ease-out active:scale-[0.97]"
-                  >
-                    Open Booking Hub
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Column: Clean 4-Row Navigation List (Stitch reference) */}
-              <nav
-                aria-label="Quick actions"
-                className="hero-reveal lg:col-span-6 bg-surface/25 backdrop-blur-[2px] border border-navy-900/20 rounded-lg divide-y divide-navy-900/15 overflow-hidden"
+      <main>
+        <section aria-labelledby="landing-title" className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12 lg:py-14">
+          <div className="grid items-center gap-7 md:grid-cols-[0.88fr_1.12fr] md:gap-8 lg:gap-14">
+            <div className="min-w-0">
+              <h1
+                id="landing-title"
+                className="hero-reveal font-display text-[clamp(2.85rem,6.4vw,5.7rem)] leading-[1.06] tracking-[-0.035em] text-balance"
               >
-                {[
-                  { label: "Schedule & Calendar", href: "/hub" },
-                  { label: "Courts & Rates", href: "/hub?view=rates" },
-                  { label: "Find My Booking", href: "/hub?view=lookup" },
-                  { label: "Policies & Visit", href: "/policies" },
-                ].map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className="group py-3.5 lg:py-2.5 px-6 flex items-center justify-between gap-4 min-h-[48px] hover:bg-surface/55 transition-colors"
-                  >
-                    <span className="font-display text-[20px] text-navy-900">
-                      {item.label}
-                    </span>
-                    <ChevronRight
-                      className="w-4 h-4 stroke-[1.75] text-slate-600 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
+                Play. <em className="italic text-red-600 dark:text-red-400">Rally.</em>{" "}<span className="md:block">Connect.</span>
+              </h1>
+              <p className="hero-reveal mt-3 text-sm font-semibold text-blue-700 sm:text-base">
+                Covered pickleball at {VENUE_CONFIG.locationLabel}
+              </p>
+              <p className="hero-reveal mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+                {VENUE_CONFIG.locationLabel} · {VENUE_CONFIG.operatingHours}
+              </p>
+              <div className="hero-reveal mt-5 sm:mt-6">
+                <Link href="/hub" className="primary-action">
+                  Book a court <ArrowRight aria-hidden="true" size={18} strokeWidth={1.75} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <div
+                role="img"
+                aria-label="MARTA covered court and the painted venue logo under the evening lights"
+                className="stitch-night-court aspect-[4/3] w-full rounded-card border border-concrete-200"
+              />
+
+              <nav aria-label="Quick actions" className="mx-auto mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-control border border-concrete-200 bg-concrete-200">
+                {quickActions.map(({ href, label }) => (
+                  <Link key={href} href={href} className="group flex min-h-14 items-center justify-center gap-1.5 bg-surface px-2.5 py-2.5 text-center text-sm font-semibold leading-tight text-navy-900 transition-colors hover:bg-paper-50 hover:text-blue-700 focus-visible:outline-offset-[-3px] sm:gap-2">
+                    {label}
+                    <ChevronRight aria-hidden="true" size={17} strokeWidth={1.75} className="shrink-0 text-slate-600 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
                   </Link>
                 ))}
               </nav>
@@ -100,32 +73,40 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 01 THE COURTS (Clean 2-Up Cards) */}
-        <section
-          id="courts"
-          className="reveal-section py-10 lg:py-3 border-t border-concrete-200 shrink-0"
-        >
-          <div className="max-w-6xl mx-auto px-6 md:px-8 flex flex-col gap-3">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-              <h2 className="font-display text-[26px] md:text-[32px] leading-[1.15] text-navy-900">
-                Two distinct courts.
+        <section id="courts" aria-labelledby="courts-title" className="scroll-mt-24 border-y border-concrete-200 bg-surface">
+          <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-9">
+              <h2 id="courts-title" className="reveal-on-scroll font-display text-[clamp(1.85rem,3.5vw,2.5rem)] leading-none tracking-[-0.045em]">
+                The courts
               </h2>
-
-              <Link
-                href="/hub"
-                className="inline-flex items-center gap-1.5 rounded-md border border-blue-700/25 shadow-sm bg-blue-700/10 text-blue-700 px-4 py-2.5 min-h-[44px] shrink-0 text-[15px] font-medium hover:bg-blue-700/20 hover:border-blue-700/45 active:scale-[0.97] transition-all duration-150"
-              >
-                <span>See schedule</span>
-                <span aria-hidden="true">↗</span>
+              <Link href="/hub?view=rates" className="landing-text-link inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                View rates <ArrowUpRight aria-hidden="true" size={17} strokeWidth={1.75} />
               </Link>
             </div>
+            <LandingCourts />
+            <Link href="/hub?court=BOTH" className="landing-text-link mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+              Book both courts <ArrowRight aria-hidden="true" size={17} strokeWidth={1.75} />
+            </Link>
+          </div>
+        </section>
 
-            <LandingInteractiveCourts />
+        <section id="visit" aria-labelledby="visit-title" className="scroll-mt-28 bg-paper-50">
+          <div className="mx-auto grid max-w-6xl items-center gap-5 px-5 py-8 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-8">
+            <div>
+              <h2 id="visit-title" className="font-display text-2xl leading-tight tracking-tight sm:text-3xl">
+                Plan your visit
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">{VENUE_CONFIG.locationLabel}</p>
+            </div>
+            <p className="text-sm leading-relaxed">
+              <span className="block font-semibold">{VENUE_CONFIG.operatingHours}</span>
+              <span className="block text-slate-600">{VENUE_CONFIG.facilityType} in {VENUE_CONFIG.slotDurationHours}-hour blocks</span>
+            </p>
           </div>
         </section>
       </main>
 
-      <SiteFooter />
+      <SiteFooter reserveChatSpace />
     </div>
   );
 }

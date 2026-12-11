@@ -32,7 +32,16 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section aria-labelledby="landing-title" className="px-5 py-8 sm:px-8 sm:py-12 lg:py-14 2xl:px-12">
+        <section aria-labelledby="landing-title" className="relative isolate bg-paper-50 px-5 py-8 sm:px-8 sm:py-12 lg:py-14 2xl:px-12">
+          <Image
+            src={VENUE_CONFIG.courts.MARTA.image}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            loading="eager"
+            className="pointer-events-none -z-10 object-cover opacity-[0.28] dark:opacity-20"
+          />
           <div className="grid items-center gap-7 md:grid-cols-[0.88fr_1.12fr] md:gap-8 lg:gap-16 xl:gap-20">
             <div className="min-w-0">
               <h1
@@ -41,10 +50,10 @@ export default function LandingPage() {
               >
                 Play. <em className="italic text-red-600 dark:text-red-400">Rally.</em>{" "}<span className="md:block">Connect.</span>
               </h1>
-              <p className="hero-reveal mt-3 text-sm font-semibold text-blue-700 sm:text-base">
+              <p className="hero-reveal mt-3 text-sm font-semibold text-navy-900 sm:text-base">
                 Two covered courts at {VENUE_CONFIG.locationLabel}
               </p>
-              <p className="hero-reveal mt-1 text-sm leading-relaxed text-slate-600 tabular-nums sm:text-base">
+              <p className="hero-reveal mt-1 text-sm leading-relaxed text-ink-900 tabular-nums sm:text-base">
                 {VENUE_CONFIG.operatingHours}
               </p>
               <div className="hero-reveal mt-5 sm:mt-6">
@@ -54,16 +63,16 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="group/court min-w-0">
+            <div className="group/court w-full min-w-0 md:max-w-[29rem] md:justify-self-end">
               <Image
-                src={VENUE_CONFIG.courts.MARTA.image}
-                alt={VENUE_CONFIG.courts.MARTA.imageAlt}
-                width={1326}
-                height={1096}
-                sizes="(min-width: 768px) 56vw, 100vw"
+                src="/images/courts/court-night-fence.jpg"
+                alt="The MARTA court and Martila's painted logo seen through the fence at night"
+                width={1536}
+                height={2048}
+                sizes="(min-width: 1024px) 464px, (min-width: 768px) 50vw, 100vw"
                 loading="eager"
                 fetchPriority="high"
-                className="aspect-[4/3] w-full rounded-card border border-concrete-200 object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:pointer-fine:group-hover/court:-translate-y-2 lg:aspect-[3/2] lg:max-h-[32rem]"
+                className="aspect-[4/3] w-full rounded-card border border-concrete-200 object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:pointer-fine:group-hover/court:-translate-y-2 md:aspect-square lg:aspect-[4/5] lg:max-h-[32rem]"
               />
             </div>
           </div>

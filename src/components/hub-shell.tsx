@@ -53,13 +53,24 @@ const NAV_ITEMS: Array<{
 
 export function HubShell({ activeView, onSelectView, children }: HubShellProps) {
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-ink-900">
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-white border-r border-concrete-200 p-6 shrink-0">
-        <div className="flex flex-col gap-8">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-navy-900">
+      {/* Desktop Left Sidebar with subtle court backdrop (Stitch layout) */}
+      <aside className="relative overflow-hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-white border-r border-concrete-200 p-6 shrink-0">
+        <img
+          src="/images/courts/court-night-fence.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[60%_48%] opacity-25"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/80 via-white/50 to-white/85"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 flex flex-col gap-8">
           <BrandLogo href="/" />
 
-          <nav aria-label="Booking Hub views" className="flex flex-col gap-1.5">
+          <nav aria-label="Booking Hub views" className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeView === item.id;
@@ -71,19 +82,19 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
                     <motion.span
                       layoutId="hub-nav-pill"
                       transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-                      className="absolute inset-0 rounded-[var(--radius-control)] bg-navy-900"
+                      className="absolute inset-0 rounded-md bg-blue-700/10 border border-blue-700/25"
                       aria-hidden="true"
                     />
                   )}
                   <Icon
                     className={`relative z-10 w-4 h-4 stroke-[1.75] shrink-0 ${
-                      isActive ? "text-white" : "text-slate-600"
+                      isActive ? "text-blue-700" : "text-slate-600"
                     }`}
                     aria-hidden="true"
                   />
                   <span
-                    className={`relative z-10 text-sm font-medium ${
-                      isActive ? "text-white" : "text-ink-900"
+                    className={`relative z-10 text-[13px] font-medium ${
+                      isActive ? "text-blue-700" : "text-slate-600"
                     }`}
                   >
                     {item.label}
@@ -98,7 +109,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
                     type="button"
                     onClick={() => onSelectView(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className="relative w-full flex items-center gap-2.5 rounded-[var(--radius-control)] px-3.5 py-2.5 min-h-[44px] text-left hover:bg-paper-50 transition-colors cursor-pointer"
+                    className="relative w-full flex items-center gap-2.5 rounded-md px-3.5 py-2.5 min-h-[44px] text-left hover:bg-paper-50/70 transition-colors cursor-pointer"
                   >
                     {content}
                   </button>
@@ -110,7 +121,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
                   key={item.id}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className="relative w-full flex items-center gap-2.5 rounded-[var(--radius-control)] px-3.5 py-2.5 min-h-[44px] hover:bg-paper-50 transition-colors"
+                  className="relative w-full flex items-center gap-2.5 rounded-md px-3.5 py-2.5 min-h-[44px] hover:bg-paper-50/70 transition-colors"
                 >
                   {content}
                 </Link>
@@ -119,14 +130,18 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
           </nav>
         </div>
 
-        <div className="flex flex-col gap-4 pt-6 border-t border-concrete-200">
-          <div className="rounded-[var(--radius-control)] border border-concrete-200 bg-paper-50 p-3">
-            <p className="text-xs font-medium text-navy-900">Guest checkout only</p>
-            <p className="text-xs text-slate-600">No player account needed.</p>
+        <div className="relative z-10 flex flex-col gap-4 pt-6 border-t border-concrete-200">
+          <div className="rounded border border-concrete-200 bg-paper-50 p-3">
+            <span className="text-xs font-medium text-navy-900 block">
+              Guest checkout only
+            </span>
+            <span className="text-xs text-slate-600 block">
+              No player account needed.
+            </span>
           </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-blue-700 hover:underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 text-sm text-blue-700 hover:underline"
           >
             <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
             <span>Back to home</span>
@@ -136,23 +151,23 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
 
       {/* Mobile Header + Segmented View Bar */}
       <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-concrete-200">
-        <div className="px-4 py-3 flex items-center justify-between gap-2">
+        <div className="px-6 py-2.5 flex items-center justify-between gap-2">
           <BrandLogo href="/" size="sm" />
-          <Link href="/" className="text-xs font-medium text-blue-700 hover:underline">
+          <Link href="/" className="text-xs font-medium text-blue-700">
             Home
           </Link>
         </div>
         <nav
           aria-label="Mobile Booking Hub views"
-          className="px-4 pb-3 grid grid-cols-4 gap-1"
+          className="px-6 pb-2.5 grid grid-cols-4 gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeView === item.id;
             const useClientSwitch = Boolean(onSelectView) && item.id !== "policies";
-            const cls = `rounded-[var(--radius-control)] px-2 py-2 min-h-[44px] text-xs font-medium flex items-center justify-center text-center transition-colors ${
+            const cls = `rounded px-2 py-2 min-h-[44px] text-xs text-center flex items-center justify-center transition-colors ${
               isActive
-                ? "bg-navy-900 text-white"
-                : "text-slate-600 bg-paper-50 border border-concrete-200"
+                ? "bg-blue-700/10 text-blue-700 border border-blue-700/25 font-medium"
+                : "text-slate-600"
             }`;
 
             if (useClientSwitch && onSelectView) {
@@ -179,21 +194,36 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="hidden lg:flex items-center justify-between px-8 py-3.5 border-b border-concrete-200 bg-white">
-          <span className="text-xs font-medium text-slate-600">
-            Martila&apos;s Pickleball Court by Margal · Booking Hub
+        <header className="hidden lg:flex items-center justify-between px-8 py-3 border-b border-concrete-200/40 bg-gradient-to-b from-navy-900/10 to-paper-50">
+          <span className="text-xs text-navy-900">
+            Martila&apos;s · Booking Hub
           </span>
           <Link
             href="/"
-            className="text-xs font-medium text-navy-900 hover:text-blue-700 hover:underline underline-offset-4"
+            className="text-xs text-navy-900 hover:text-blue-700"
           >
-            Back to home
+            ← Back to home
           </Link>
         </header>
 
-        <main className="flex-1 min-w-0 p-4 md:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 min-w-0 p-6 md:p-8 max-w-6xl w-full mx-auto">
           {children}
         </main>
+
+        <footer className="bg-gradient-to-t from-navy-900/10 to-paper-50 text-navy-900 border-t border-concrete-200/40 px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0" aria-hidden="true" />
+            <span className="font-display italic text-xs text-navy-900">
+              Martila&apos;s by Margal
+            </span>
+          </div>
+          <Link
+            href="/admin/login"
+            className="text-xs text-blue-700 hover:underline underline-offset-4"
+          >
+            Admin Sign In
+          </Link>
+        </footer>
       </div>
     </div>
   );

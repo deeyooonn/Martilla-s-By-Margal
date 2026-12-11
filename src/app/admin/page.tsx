@@ -100,9 +100,19 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-ink-900">
-      {/* Desktop Sidebar (hidden on print) */}
-      <aside className="print:hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-white border-r border-concrete-200 p-6 shrink-0">
-        <div className="flex flex-col gap-8">
+      {/* Desktop Sidebar with subtle court backdrop (Stitch AdminDashboard) */}
+      <aside className="print:hidden relative overflow-hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-white border-r border-concrete-200 p-6 shrink-0">
+        <img
+          src="/images/courts/court-night-fence.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[60%_48%] opacity-25"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/80 via-white/50 to-white/85"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col gap-8">
           <div className="flex items-center justify-between gap-2">
             <BrandLogo href="/" />
             <span className="rounded-[var(--radius-control)] bg-blue-700/10 text-blue-700 border border-blue-700/20 px-2 py-0.5 font-accent italic font-bold uppercase text-xs">
@@ -164,12 +174,12 @@ export default function AdminPage() {
           </nav>
         </div>
 
-        <div className="pt-6 border-t border-concrete-200 flex flex-col gap-2 text-sm">
+        <div className="relative z-10 pt-6 border-t border-concrete-200 flex flex-col gap-2 text-sm">
           <Link href="/hub" className="text-blue-700 hover:underline py-1">
             Player Booking Hub
           </Link>
-          <Link href="/" className="text-slate-600 hover:text-navy-900 py-1">
-            Back to Landing Page
+          <Link href="/admin/login" className="text-slate-600 hover:text-red-600 py-1">
+            Sign out
           </Link>
         </div>
       </aside>

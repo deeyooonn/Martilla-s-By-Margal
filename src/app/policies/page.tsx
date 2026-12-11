@@ -155,8 +155,8 @@ export default function PoliciesPage() {
             Open Booking Hub
           </Link>
           <Link
-            href="/admin"
-            className="inline-flex items-center justify-center rounded-[var(--radius-control)] border border-navy-900 text-navy-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:bg-navy-900/5 transition-colors"
+            href="/admin/login"
+            className="inline-flex items-center justify-center rounded-md border border-blue-700/25 bg-blue-700/10 text-blue-700 hover:bg-blue-700/20 font-medium text-sm px-5 py-2.5 min-h-[44px] transition-colors"
           >
             Admin Portal
           </Link>

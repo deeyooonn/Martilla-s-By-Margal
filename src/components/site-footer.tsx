@@ -1,59 +1,54 @@
 import React from "react";
 import Link from "next/link";
 import { VENUE_CONFIG } from "@/config/venue";
-import { BrandLogo } from "@/components/brand-logo";
 
 /**
- * Footer (brand_book_v1_2.md Section 7.2)
- * - navy-900 background, white text, red-600 top accent rule
- * - Tagline in Barlow Condensed italic
+ * Blended Gradient Footer matching the Stitch design system
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-navy-900 text-white border-t-4 border-red-600">
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <BrandLogo inverted size="sm" />
-            <span className="text-white/75 text-sm">
-              by Margal · {VENUE_CONFIG.locationLabel}
-            </span>
-          </div>
-          <p className="font-accent italic font-bold tracking-wider text-base text-white/90">
-            {VENUE_CONFIG.tagline}
-          </p>
-          <p className="text-xs text-white/70">
-            {VENUE_CONFIG.facilityType} · {VENUE_CONFIG.operatingHours}
-          </p>
+    <footer className="bg-gradient-to-t from-navy-900/10 to-paper-50 text-navy-900 border-t border-concrete-200/40">
+      <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pr-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className="w-3 h-3 rounded-full bg-red-600 shrink-0"
+            aria-hidden="true"
+          />
+          <span className="font-display italic text-[15px] text-navy-900">
+            Martila&apos;s by Margal
+          </span>
+          <span className="text-slate-600 text-xs">
+            · {VENUE_CONFIG.locationLabel} · {VENUE_CONFIG.operatingHours}
+          </span>
         </div>
 
         <nav
-          aria-label="Footer navigation"
-          className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
+          aria-label="Footer links"
+          className="flex flex-wrap items-center gap-4 text-xs"
         >
           <Link
             href="/hub"
-            className="text-white hover:underline underline-offset-4 py-1"
+            className="text-navy-900 hover:text-blue-700 underline underline-offset-4"
           >
             Booking Hub
           </Link>
           <Link
             href="/hub?view=rates"
-            className="text-white hover:underline underline-offset-4 py-1"
+            className="text-navy-900 hover:text-blue-700 underline underline-offset-4"
           >
             Courts &amp; Rates
           </Link>
           <Link
             href="/policies"
-            className="text-white hover:underline underline-offset-4 py-1"
+            className="text-navy-900 hover:text-blue-700 underline underline-offset-4"
           >
             Policies
           </Link>
           <Link
-            href="/admin"
-            className="text-white/80 hover:text-white hover:underline underline-offset-4 py-1"
+            href="/admin/login"
+            className="text-blue-700 hover:text-navy-900 underline underline-offset-4"
           >
-            Admin
+            Admin Sign In
           </Link>
         </nav>
       </div>

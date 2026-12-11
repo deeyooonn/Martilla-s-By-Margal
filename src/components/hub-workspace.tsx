@@ -232,7 +232,7 @@ export function HubWorkspace() {
           </div>
 
           {/* 7-Day Week Selector */}
-          <div className="bg-surface border border-concrete-200/70 rounded-lg shadow-sm p-4 flex flex-col gap-3">
+          <div className="bg-surface border border-concrete-200/70 rounded-lg shadow-sm p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-slate-600">
                 Select a day (7-day window)
@@ -253,7 +253,7 @@ export function HubWorkspace() {
                     key={day}
                     type="button"
                     onClick={() => setSelectedDay(day)}
-                    className={`rounded-md py-2.5 px-1 min-h-[44px] flex flex-col items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer ${active
+                    className={`rounded-md py-1.5 px-1 min-h-[38px] flex flex-col items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer ${active
                       ? "bg-blue-700/10 text-blue-700 border border-blue-700/35 shadow-sm"
                       : "border border-concrete-200 bg-paper-50 text-navy-900 hover:border-blue-700"
                       }`}
@@ -268,9 +268,9 @@ export function HubWorkspace() {
 
           {/* Side-by-Side Schedule Table */}
           <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
-            <div className="p-5 border-b border-concrete-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-2.5 border-b border-concrete-200 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-[22px] text-navy-900">
+                <h2 className="font-display text-[19px] text-navy-900">
                   8 two-hour blocks (8 AM–12 AM)
                 </h2>
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -297,11 +297,11 @@ export function HubWorkspace() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-concrete-200 bg-paper-50">
-                    <th className="py-3 px-4 font-accent italic uppercase tracking-wider text-xs text-slate-600">
+                    <th className="py-2 px-4 font-accent italic uppercase tracking-wider text-xs text-slate-600">
                       Time
                     </th>
                     {showMarta && (
-                      <th className="py-3 px-4 text-center font-accent italic uppercase tracking-wider text-xs text-blue-700">
+                      <th className="py-2 px-4 text-center font-accent italic uppercase tracking-wider text-xs text-blue-700">
                         <span className="inline-flex items-center gap-1.5">
                           <span
                             className="w-2 h-2 rounded-full bg-blue-700"
@@ -346,12 +346,12 @@ export function HubWorkspace() {
                         key={timeLabel}
                         className="hover:bg-paper-50/70 transition-colors"
                       >
-                        <td className="py-3 px-4 font-mono text-xs text-navy-900 tabular-nums whitespace-nowrap">
+                        <td className="py-2 lg:py-1 px-4 font-mono text-xs text-navy-900 tabular-nums whitespace-nowrap">
                           {timeLabel}
                         </td>
 
                         {showMarta && (
-                          <td className="py-3 px-4 text-center">
+                          <td className="py-2 lg:py-1 px-4 text-center">
                             <SlotCell
                               status={martaSlot?.status ?? "Unavailable"}
                               variant="marta"
@@ -363,7 +363,7 @@ export function HubWorkspace() {
                         )}
 
                         {showNila && (
-                          <td className="py-3 px-4 text-center">
+                          <td className="py-2 lg:py-1 px-4 text-center">
                             <SlotCell
                               status={nilaSlot?.status ?? "Unavailable"}
                               variant="nila"
@@ -375,19 +375,19 @@ export function HubWorkspace() {
                         )}
 
                         {selectedCourt === "BOTH" && (
-                          <td className="py-3 px-4 text-center">
+                          <td className="py-2 lg:py-1 px-4 text-center">
                             {bothAvailable ? (
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleOpenBooking(timeLabel, "BOTH")
                                 }
-                                className="inline-flex items-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 px-4 py-1.5 min-h-[44px] hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 shadow-sm active:scale-[0.97] transition-all duration-150 text-xs font-medium cursor-pointer"
+                                className="inline-flex items-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 px-3.5 py-1 min-h-[30px] hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 shadow-sm active:scale-[0.97] transition-all duration-150 text-xs font-medium cursor-pointer"
                               >
                                 Book both
                               </button>
                             ) : (
-                              <span className="inline-flex items-center rounded-md bg-concrete-200/55 text-slate-600 border border-concrete-200 px-3 py-1 text-xs">
+                              <span className="inline-flex items-center rounded-md bg-concrete-200/55 text-slate-600 border border-concrete-200 px-3 py-0.5 text-xs">
                                 Unavailable
                               </span>
                             )}
@@ -786,7 +786,7 @@ function SlotCell({
       <button
         type="button"
         onClick={onSelect}
-        className={`inline-flex items-center gap-2 rounded-md border px-4 py-1.5 min-h-[44px] shadow-sm active:scale-[0.97] transition-all duration-150 text-xs font-medium cursor-pointer ${cls}`}
+        className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1 min-h-[30px] shadow-sm active:scale-[0.97] transition-all duration-150 text-xs font-medium cursor-pointer ${cls}`}
       >
         Available
       </button>

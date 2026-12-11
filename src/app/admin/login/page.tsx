@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { SiteFooter } from "@/components/site-footer";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -31,13 +32,16 @@ export default function AdminLoginPage() {
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
           <BrandLogo href="/" />
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-md border border-blue-700/25 bg-blue-700/10 shadow-sm text-blue-700 px-4 py-2 min-h-[44px] text-sm font-medium hover:bg-blue-700/20 hover:border-blue-700/45 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-            <span>Back to home</span>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-md border border-blue-700/25 bg-blue-700/10 shadow-sm text-blue-700 px-4 py-2 min-h-[44px] text-sm font-medium hover:bg-blue-700/20 hover:border-blue-700/45 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+              <span>Back to home</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -131,7 +135,7 @@ export default function AdminLoginPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 shadow-sm hover:bg-rally-400 hover:border-rally-400 px-5 py-3 min-h-[44px] text-sm font-medium transition-all duration-150 active:scale-[0.97] cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 shadow-sm hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-5 py-3 min-h-[44px] text-sm font-medium transition-all duration-150 active:scale-[0.97] cursor-pointer"
             >
               <span>Sign in to Admin</span>
               <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />

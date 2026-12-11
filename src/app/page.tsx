@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SiteFooter } from "@/components/site-footer";
 import { LandingScrollMotion } from "@/components/landing-scroll-motion";
 import { LandingInteractiveCourts } from "@/components/landing-interactive";
@@ -17,23 +18,26 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
           <BrandLogo href="#top" />
 
-          <Link
-            href="/hub"
-            className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:border-rally-400 px-5 py-2.5 min-h-[44px] text-[15px] font-medium transition-all duration-150 ease-out active:scale-[0.97]"
-          >
-            Book a court
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Link
+              href="/hub"
+              className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-5 py-2.5 min-h-[44px] text-[15px] font-medium transition-all duration-150 ease-out active:scale-[0.97]"
+            >
+              Book a court
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="flex-1">
-        {/* Minimal Two-Column Split Hero with Night Court Photo Background (Stitch reference) */}
+        {/* Minimal Two-Column Split Hero with Wall Mural Photo Background */}
         <section className="relative overflow-hidden py-14 md:py-24">
           <img
-            src="/images/courts/court-wide.jpg"
+            src="/images/courts/wall-mural.jpg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
           />
           <div
             className="absolute inset-0 bg-gradient-to-b from-paper-50/90 via-paper-50/55 to-paper-50/90"
@@ -53,13 +57,13 @@ export default function LandingPage() {
                 </p>
 
                 <p className="hero-reveal text-base text-navy-900 max-w-md">
-                  Open daily · 8:00 AM – 12:00 AM · Covered pickleball courts
+                  Open daily · 8:00 AM – 12:00 AM
                 </p>
 
                 <div className="hero-reveal pt-1">
                   <Link
                     href="/hub"
-                    className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:border-rally-400 px-6 py-3 min-h-[44px] text-[15px] font-medium transition-all duration-150 ease-out active:scale-[0.97]"
+                    className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-6 py-3 min-h-[44px] text-[15px] font-medium transition-all duration-150 ease-out active:scale-[0.97]"
                   >
                     Open Booking Hub
                   </Link>
@@ -112,6 +116,7 @@ export default function LandingPage() {
                 className="inline-flex items-center gap-1.5 rounded-md border border-blue-700/25 shadow-sm bg-blue-700/10 text-blue-700 px-4 py-2.5 min-h-[44px] shrink-0 text-[15px] font-medium hover:bg-blue-700/20 hover:border-blue-700/45 active:scale-[0.97] transition-all duration-150"
               >
                 <span>See schedule</span>
+                <span aria-hidden="true">↗</span>
               </Link>
             </div>
 

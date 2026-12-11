@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { VENUE_CONFIG } from "@/config/venue";
 import {
   INITIAL_BOOKINGS,
@@ -190,9 +191,12 @@ export default function AdminPage() {
         <header className="print:hidden lg:hidden bg-white border-b border-concrete-200 p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <BrandLogo href="/" size="sm" />
-            <Link href="/hub" className="text-xs font-medium text-blue-700">
-              Player Hub
-            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Link href="/hub" className="text-xs font-medium text-blue-700">
+                Player Hub
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-4 gap-1">
             {(
@@ -230,14 +234,17 @@ export default function AdminPage() {
                 Court Operations
               </h1>
             </div>
-            <button
-              type="button"
-              onClick={() => setWalkInOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] bg-rally-400 text-ink-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:brightness-95 active:scale-[0.97] cursor-pointer"
-            >
-              <Plus className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-              <span>Log Walk-in</span>
-            </button>
+            <div className="flex items-center gap-2.5">
+              <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => setWalkInOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] bg-rally-400 text-cta-ink font-medium text-sm px-5 py-2.5 min-h-[44px] hover:brightness-95 active:scale-[0.97] cursor-pointer"
+              >
+                <Plus className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+                <span>Log Walk-in</span>
+              </button>
+            </div>
           </div>
 
           {/* 3 Summary Cards (hidden on print) */}

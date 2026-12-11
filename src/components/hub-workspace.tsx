@@ -351,7 +351,7 @@ export function HubWorkspace() {
                                 onClick={() =>
                                   handleOpenBooking(timeLabel, "BOTH")
                                 }
-                                className="inline-flex items-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 px-4 py-1.5 min-h-[44px] hover:bg-rally-400 hover:border-rally-400 shadow-sm active:scale-[0.97] transition-all duration-150 text-xs font-medium cursor-pointer"
+                                className="inline-flex items-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 px-4 py-1.5 min-h-[44px] hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 shadow-sm active:scale-[0.97] transition-all duration-150 text-xs font-medium cursor-pointer"
                               >
                                 Book both
                               </button>
@@ -429,7 +429,7 @@ export function HubWorkspace() {
                           setSelectedCourt(courtKey);
                           setView("schedule");
                         }}
-                        className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 text-xs font-medium px-3.5 py-2 min-h-[40px] cursor-pointer transition-colors"
+                        className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink text-xs font-medium px-3.5 py-2 min-h-[40px] cursor-pointer transition-colors"
                       >
                         Book {court.name}
                       </button>
@@ -502,7 +502,7 @@ export function HubWorkspace() {
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 font-medium text-sm px-5 py-2.5 min-h-[44px] cursor-pointer transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink font-medium text-sm px-5 py-2.5 min-h-[44px] cursor-pointer transition-colors"
               >
                 <Search className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                 <span>Find booking</span>
@@ -718,7 +718,7 @@ export function HubWorkspace() {
                 <button
                   type="submit"
                   form="guest-booking-form"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:border-rally-400 font-medium text-base px-5 py-3 min-h-[48px] active:scale-[0.98] transition-all cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 font-medium text-base px-5 py-3 min-h-[48px] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <CheckCircle2
                     className="w-4 h-4 stroke-[1.75]"

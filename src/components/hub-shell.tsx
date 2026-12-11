@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { Calendar, LayoutGrid, Search, ShieldCheck, ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export type HubView = "schedule" | "rates" | "lookup" | "policies";
 
@@ -153,9 +154,12 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
       <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-concrete-200">
         <div className="px-6 py-2.5 flex items-center justify-between gap-2">
           <BrandLogo href="/" size="sm" />
-          <Link href="/" className="text-xs font-medium text-blue-700">
-            Home
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/" className="text-xs font-medium text-blue-700">
+              Home
+            </Link>
+          </div>
         </div>
         <nav
           aria-label="Mobile Booking Hub views"
@@ -198,12 +202,15 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
           <span className="text-xs text-navy-900">
             Martila&apos;s · Booking Hub
           </span>
-          <Link
-            href="/"
-            className="text-xs text-navy-900 hover:text-blue-700"
-          >
-            ← Back to home
-          </Link>
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="text-xs text-navy-900 hover:text-blue-700"
+            >
+              ← Back to home
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 min-w-0 p-6 md:p-8 max-w-6xl w-full mx-auto">

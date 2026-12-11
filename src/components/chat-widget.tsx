@@ -95,7 +95,7 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50">
+    <div className="fixed bottom-20 md:bottom-24 right-5 z-50">
       <AnimatePresence>
         {open && (
           <motion.section
@@ -106,8 +106,8 @@ export function ChatWidget() {
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
             className="mb-3 w-[340px] max-w-[calc(100vw-2.5rem)] rounded-[var(--radius-card)] border border-concrete-200 bg-white shadow-lg overflow-hidden flex flex-col"
           >
-            {/* navy-900 header with ball icon (Section 7.2) */}
-            <div className="bg-navy-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+            {/* navy header with ball icon (Section 7.2) */}
+            <div className="bg-[#021B4E] text-white px-4 py-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <BallIcon className="w-5 h-5 shrink-0" />
                 <div>
@@ -234,7 +234,7 @@ export function ChatWidget() {
         transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
         aria-expanded={open}
         aria-label={open ? "Close court assistant" : "Open court assistant"}
-        className="inline-flex items-center gap-2 rounded-full bg-navy-900 text-white px-4 py-3 min-h-[48px] shadow-md hover:bg-blue-700 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-2 rounded-full bg-[#021B4E] text-white px-4 py-3 min-h-[48px] shadow-md hover:bg-[#0E427A] transition-colors cursor-pointer"
       >
         <MessageCircle className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
         <span className="text-sm font-medium hidden sm:inline">Ask a question</span>

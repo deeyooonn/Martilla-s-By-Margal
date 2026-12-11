@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface-bg: #F6F4EF;
+  --surface-card: #FFFFFF;
+  --surface-ink: #0B1220;
+  --surface-navy: #021B4E;
+  --surface-slate: #5B6475;
+  --surface-border: #D9D8D3;
+  --surface-blue: #0E427A;
+  --surface-held: #FDE4C8;
+  --surface-success-bg: #F0FDF4;
+  --surface-success-text: #14532D;
+  --surface-error-bg: #FEF2F2;
+}
+
+.dark {
+  --surface-bg: #0B1220;
+  --surface-card: #131A26;
+  --surface-ink: #F3F4F6;
+  --surface-navy: #F3F4F6;
+  --surface-slate: #9CA3AF;
+  --surface-border: #1F2937;
+  --surface-blue: #60A5FA;
+  --surface-held: #422006;
+  --surface-success-bg: #052E16;
+  --surface-success-text: #BBF7D0;
+  --surface-error-bg: #450A0A;
+}
+
 @theme inline {
-  /* Brand & Core Palette (brand_book_v1_2.md Section 4.2) */
-  --color-navy-900: #021B4E;
-  --color-blue-700: #0E427A;
+  /* Theme-adaptive surface & text tokens */
+  --color-paper-50: var(--surface-bg);
+  --color-white: var(--surface-card);
+  --color-ink-900: var(--surface-ink);
+  --color-navy-900: var(--surface-navy);
+  --color-slate-600: var(--surface-slate);
+  --color-concrete-200: var(--surface-border);
+  --color-blue-700: var(--surface-blue);
+
+  /* Fixed brand accents */
   --color-blue-500: #3C65A1;
   --color-red-600: #C10213;
   --color-red-400: #D75950;
-  --color-white: #FFFFFF;
-  --color-paper-50: #F6F4EF;
-  --color-ink-900: #0B1220;
-  --color-slate-600: #5B6475;
   --color-wall-500: #8F8F8C;
-  --color-concrete-200: #D9D8D3;
   --color-rally-400: #F28C28;
+  --color-cta-ink: #0B1220;
 
-  /* Feedback & Status Tokens (Section 4.5 & 4.6) */
-  --color-held-bg: #FDE4C8;
-  --color-success-900: #14532D;
-  --color-success-50: #F0FDF4;
+  /* Feedback & Status Tokens */
+  --color-held-bg: var(--surface-held);
+  --color-success-900: var(--surface-success-text);
+  --color-success-50: var(--surface-success-bg);
   --color-error-600: #C10213;
-  --color-error-50: #FEF2F2;
+  --color-error-50: var(--surface-error-bg);
 
   /* Typography (Section 5.1) */
   --font-display: var(--font-fraunces), Georgia, serif;
@@ -34,36 +67,35 @@
 
 @layer base {
   html {
-    background-color: var(--color-paper-50);
-    color: var(--color-ink-900);
+    background-color: var(--surface-bg);
+    color: var(--surface-ink);
     font-family: var(--font-body);
   }
 
   body {
-    background-color: var(--color-paper-50);
-    color: var(--color-ink-900);
+    background-color: var(--surface-bg);
+    color: var(--surface-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Focus ring: 2px blue-700 with 2px offset on every interactive element (Section 7) */
+  /* Focus ring: 2px blue-700 with 2px offset on every interactive element */
   :focus-visible {
-    outline: 2px solid var(--color-blue-700);
+    outline: 2px solid var(--surface-blue);
     outline-offset: 2px;
   }
 }
 
-/* Signature painted-wall offset shadow lettering (Section 6.3):
-   Use ONLY for MARTA, NILA, and at most one large numeral per page. */
+/* Signature painted-wall offset shadow lettering (Section 6.3) */
 .court-offset-shadow {
-  color: var(--color-white);
-  -webkit-text-stroke: 1.5px var(--color-blue-700);
-  text-shadow: 2px 2px 0 var(--color-red-600);
+  color: #FFFFFF;
+  -webkit-text-stroke: 1.5px #0E427A;
+  text-shadow: 2px 2px 0 #C10213;
 }
 
-/* Subtle ball-dot pattern for confirmation cards / dividers (Section 6.3 & 15.2) */
+/* Subtle ball-dot pattern */
 .bg-ball-dots {
-  background-image: radial-gradient(var(--color-concrete-200) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(var(--surface-border) 1.5px, transparent 1.5px);
   background-size: 16px 16px;
 }
 

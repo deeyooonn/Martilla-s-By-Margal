@@ -11,7 +11,6 @@ const quickActions = [
   { href: "/hub", label: "Schedule & Calendar" },
   { href: "/hub?view=rates", label: "Courts & Rates" },
   { href: "/hub?view=lookup", label: "Find My Booking" },
-  { href: "#visit", label: "Plan your visit" },
 ];
 
 export default function LandingPage() {
@@ -60,17 +59,17 @@ export default function LandingPage() {
                 aria-label="MARTA covered court and the painted venue logo under the evening lights"
                 className="stitch-night-court aspect-[4/3] w-full rounded-card border border-concrete-200"
               />
-
-              <nav aria-label="Quick actions" className="mx-auto mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-control border border-concrete-200 bg-concrete-200">
-                {quickActions.map(({ href, label }) => (
-                  <Link key={href} href={href} className="group flex min-h-14 items-center justify-center gap-1.5 bg-surface px-2.5 py-2.5 text-center text-sm font-semibold leading-tight text-navy-900 transition-colors hover:bg-paper-50 hover:text-blue-700 focus-visible:outline-offset-[-3px] sm:gap-2">
-                    {label}
-                    <ChevronRight aria-hidden="true" size={17} strokeWidth={1.75} className="shrink-0 text-slate-600 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
-                  </Link>
-                ))}
-              </nav>
             </div>
           </div>
+
+          <nav aria-label="Quick actions" className="mx-auto mt-5 grid w-full max-w-3xl grid-cols-3 gap-px overflow-hidden rounded-control border border-concrete-200 bg-concrete-200 sm:mt-6">
+            {quickActions.map(({ href, label }) => (
+              <Link key={href} href={href} className="group flex min-h-14 items-center justify-center gap-1.5 bg-surface px-1.5 py-2.5 text-center text-xs font-semibold leading-tight text-navy-900 transition-colors hover:bg-paper-50 hover:text-blue-700 focus-visible:outline-offset-[-3px] sm:gap-2 sm:px-2.5 sm:text-sm">
+                {label}
+                <ChevronRight aria-hidden="true" size={17} strokeWidth={1.75} className="hidden shrink-0 sm:block text-slate-600 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
+              </Link>
+            ))}
+          </nav>
         </section>
 
         <section id="courts" aria-labelledby="courts-title" className="scroll-mt-24 border-y border-concrete-200 bg-surface">

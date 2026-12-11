@@ -47,7 +47,7 @@ export default function LandingPage() {
                 {VENUE_CONFIG.locationLabel} · {VENUE_CONFIG.operatingHours}
               </p>
               <div className="hero-reveal mt-5 sm:mt-6">
-                <Link href="/hub" className="primary-action">
+                <Link href="/hub" className="primary-action border-rally-400/30 bg-held-bg text-ink-900 hover:border-rally-400/60 hover:bg-held-bg">
                   Book a court <ArrowRight aria-hidden="true" size={18} strokeWidth={1.75} />
                 </Link>
               </div>

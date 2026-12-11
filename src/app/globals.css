@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Brand & Core Palette (brand_book_v1_2.md Section 4.2) */
+  --color-navy-900: #021B4E;
+  --color-blue-700: #0E427A;
+  --color-blue-500: #3C65A1;
+  --color-red-600: #C10213;
+  --color-red-400: #D75950;
+  --color-white: #FFFFFF;
+  --color-paper-50: #F6F4EF;
+  --color-ink-900: #0B1220;
+  --color-slate-600: #5B6475;
+  --color-wall-500: #8F8F8C;
+  --color-concrete-200: #D9D8D3;
+  --color-rally-400: #F28C28;
+
+  /* Feedback & Status Tokens (Section 4.5 & 4.6) */
+  --color-held-bg: #FDE4C8;
+  --color-success-900: #14532D;
+  --color-success-50: #F0FDF4;
+  --color-error-600: #C10213;
+  --color-error-50: #FEF2F2;
+
+  /* Typography (Section 5.1) */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-accent: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  /* Radii (Section 7 & 11) */
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-body);
+  }
+
+  body {
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Focus ring: 2px blue-700 with 2px offset on every interactive element (Section 7) */
+  :focus-visible {
+    outline: 2px solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature painted-wall offset shadow lettering (Section 6.3):
+   Use ONLY for MARTA, NILA, and at most one large numeral per page. */
+.court-offset-shadow {
+  color: var(--color-white);
+  -webkit-text-stroke: 1.5px var(--color-blue-700);
+  text-shadow: 2px 2px 0 var(--color-red-600);
+}
+
+/* Subtle ball-dot pattern for confirmation cards / dividers (Section 6.3 & 15.2) */
+.bg-ball-dots {
+  background-image: radial-gradient(var(--color-concrete-200) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

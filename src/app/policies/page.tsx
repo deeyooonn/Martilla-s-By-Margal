@@ -1,0 +1,167 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import { AlertCircle, ChevronDown } from "lucide-react";
+import { HubShell } from "@/components/hub-shell";
+import { VENUE_CONFIG } from "@/config/venue";
+
+const FAQS = [
+  {
+    q: "Are the courts covered if it rains?",
+    a: "Yes. Both MARTA and NILA are covered pickleball courts under a steel-truss roof with overhead lighting for evening play.",
+  },
+  {
+    q: "Do I need an account to book?",
+    a: "No. Martila's uses guest checkout only. Enter your name and mobile number, pay the downpayment, and save your reference code.",
+  },
+  {
+    q: "Can I cancel or refund my downpayment?",
+    a: VENUE_CONFIG.policyStatement,
+  },
+  {
+    q: "Do you offer paddle rentals?",
+    a: "Please bring your own paddle and non-marking court shoes. Contact us ahead of time if you need equipment availability checked.",
+  },
+];
+
+export default function PoliciesPage() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <HubShell activeView="policies">
+      <div className="max-w-3xl mx-auto flex flex-col gap-6">
+        <div className="border-b border-concrete-200 pb-4">
+          <p className="font-accent italic font-bold uppercase tracking-wider text-sm text-blue-700">
+            {VENUE_CONFIG.locationLabel}
+          </p>
+          <h1 className="font-display text-3xl md:text-4xl text-navy-900 mt-1">
+            Policies &amp; Visit
+          </h1>
+        </div>
+
+        {/* Non-Refundable Policy Highlight */}
+        <div className="bg-held-bg border border-rally-400/60 rounded-[var(--radius-card)] p-4 flex items-start gap-3">
+          <AlertCircle
+            className="w-5 h-5 stroke-[1.75] text-ink-900 shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
+          <p className="text-sm text-ink-900 leading-relaxed">
+            {VENUE_CONFIG.policyStatement}
+          </p>
+        </div>
+
+        {/* Key Venue Facts */}
+        <section
+          aria-label="Venue and court rules"
+          className="bg-white border border-concrete-200 rounded-[var(--radius-card)] divide-y divide-concrete-200"
+        >
+          {[
+            {
+              label: "Hours & Slots",
+              value: `${VENUE_CONFIG.operatingHours} · 2-hour blocks`,
+            },
+            {
+              label: "Courts",
+              value: "MARTA (Court 1) & NILA (Court 2) · Covered pickleball courts",
+            },
+            {
+              label: "Court Rules",
+              value: "Arrive 10 mins early · Non-marking court shoes",
+            },
+            {
+              label: "Privacy",
+              value: "Guest checkout only · No player account needed",
+            },
+            {
+              label: "Rates",
+              value: VENUE_CONFIG.rates.martaPerBlock,
+            },
+            {
+              label: "Address",
+              value: VENUE_CONFIG.contact.address,
+            },
+            {
+              label: "Contact",
+              value: `${VENUE_CONFIG.contact.phone} · ${VENUE_CONFIG.contact.email}`,
+            },
+          ].map((row) => (
+            <div
+              key={row.label}
+              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm"
+            >
+              <span className="text-slate-600">{row.label}</span>
+              <span className="font-medium text-navy-900">{row.value}</span>
+            </div>
+          ))}
+        </section>
+
+        {/* Animated FAQ Accordion (200ms ease-out, no overshoot) */}
+        <section aria-label="Frequently asked questions" className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl text-navy-900">
+            Frequently asked questions
+          </h2>
+
+          <div className="bg-white border border-concrete-200 rounded-[var(--radius-card)] divide-y divide-concrete-200 overflow-hidden">
+            {FAQS.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div key={item.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 min-h-[52px] flex items-center justify-between gap-4 text-left hover:bg-paper-50 transition-colors cursor-pointer"
+                  >
+                    <span className="text-sm font-medium text-navy-900">
+                      {item.q}
+                    </span>
+                    <motion.span
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                      className="shrink-0 text-slate-600"
+                    >
+                      <ChevronDown className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
+                    </motion.span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+                          {item.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <Link
+            href="/hub"
+            className="inline-flex items-center justify-center rounded-[var(--radius-control)] bg-rally-400 text-ink-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:brightness-95 active:scale-[0.97] transition-all"
+          >
+            Open Booking Hub
+          </Link>
+          <Link
+            href="/admin"
+            className="inline-flex items-center justify-center rounded-[var(--radius-control)] border border-navy-900 text-navy-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:bg-navy-900/5 transition-colors"
+          >
+            Admin Portal
+          </Link>
+        </div>
+      </div>
+    </HubShell>
+  );
+}

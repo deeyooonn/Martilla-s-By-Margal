@@ -41,7 +41,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={dark}
-      className="inline-flex items-center gap-1.5 rounded-md border border-concrete-200 bg-white text-navy-900 px-3 py-2 min-h-[44px] text-xs font-medium hover:border-blue-700 transition-colors cursor-pointer"
+      className="inline-flex items-center gap-1.5 rounded-md border border-concrete-200 bg-surface text-navy-900 px-3 py-2 min-h-[44px] text-xs font-medium hover:border-blue-700 transition-colors cursor-pointer"
     >
       {mounted && dark ? (
         <>

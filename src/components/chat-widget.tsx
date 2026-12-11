@@ -104,7 +104,7 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="mb-3 w-[340px] max-w-[calc(100vw-2.5rem)] rounded-[var(--radius-card)] border border-concrete-200 bg-white shadow-lg overflow-hidden flex flex-col"
+            className="mb-3 w-[340px] max-w-[calc(100vw-2.5rem)] rounded-[var(--radius-card)] border border-concrete-200 bg-surface shadow-lg overflow-hidden flex flex-col"
           >
             {/* navy header with ball icon (Section 7.2) */}
             <div className="bg-[#021B4E] text-white px-4 py-3 flex items-center justify-between gap-2">
@@ -123,7 +123,7 @@ export function ChatWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close chat"
-                className="p-1.5 rounded-[var(--radius-control)] text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="p-1.5 rounded-[var(--radius-control)] text-white/80 hover:text-white hover:bg-surface/10 cursor-pointer"
               >
                 <X className="w-4 h-4 stroke-[1.75]" />
               </button>
@@ -145,7 +145,7 @@ export function ChatWidget() {
                   className={`px-2.5 py-1 rounded-[var(--radius-control)] text-xs font-medium cursor-pointer transition-colors ${
                     lang === item.id
                       ? "bg-navy-900 text-white"
-                      : "bg-white text-slate-600 border border-concrete-200 hover:text-navy-900"
+                      : "bg-surface text-slate-600 border border-concrete-200 hover:text-navy-900"
                   }`}
                 >
                   {item.label}
@@ -154,7 +154,7 @@ export function ChatWidget() {
             </div>
 
             {/* Messages */}
-            <div className="p-3 h-64 overflow-y-auto flex flex-col gap-2.5 bg-white">
+            <div className="p-3 h-64 overflow-y-auto flex flex-col gap-2.5 bg-surface">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -166,7 +166,7 @@ export function ChatWidget() {
                     className={`px-3 py-2 rounded-[var(--radius-control)] text-sm leading-relaxed ${
                       msg.sender === "user"
                         ? "bg-blue-700/10 text-ink-900 border border-blue-700/20"
-                        : "bg-white text-ink-900 border border-concrete-200"
+                        : "bg-surface text-ink-900 border border-concrete-200"
                     }`}
                   >
                     {msg.text}
@@ -175,7 +175,7 @@ export function ChatWidget() {
                     <Link
                       href="/hub"
                       onClick={() => setOpen(false)}
-                      className="inline-flex items-center justify-center rounded-[var(--radius-control)] bg-rally-400 text-ink-900 font-medium text-xs px-3 py-1.5 hover:brightness-95"
+                      className="inline-flex items-center justify-center rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink font-medium text-xs px-3 py-1.5 transition-colors"
                     >
                       Book a court
                     </Link>
@@ -185,7 +185,7 @@ export function ChatWidget() {
             </div>
 
             {/* Quick prompts */}
-            <div className="px-3 pb-2 flex flex-wrap gap-1.5 bg-white">
+            <div className="px-3 pb-2 flex flex-wrap gap-1.5 bg-surface">
               {["Hours?", "Rates?", "No-refund rule?"].map((prompt) => (
                 <button
                   key={prompt}
@@ -212,7 +212,7 @@ export function ChatWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask a question..."
                 aria-label="Ask a question"
-                className="flex-1 min-w-0 bg-white border border-concrete-200 rounded-[var(--radius-control)] px-3 py-2 text-sm text-ink-900 placeholder:text-slate-600"
+                className="flex-1 min-w-0 bg-surface border border-concrete-200 rounded-[var(--radius-control)] px-3 py-2 text-sm text-ink-900 placeholder:text-slate-600"
               />
               <button
                 type="submit"

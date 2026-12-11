@@ -15,14 +15,32 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError(true);
       return;
     }
     setError(false);
-    router.push("/admin");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (res.ok) {
+        router.push("/admin");
+      } else {
+        setError(true);
+      }
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -58,7 +76,7 @@ export default function AdminLoginPage() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 w-full max-w-md bg-white/95 border border-concrete-200/70 rounded-lg shadow-sm p-6 md:p-8 flex flex-col gap-6">
+        <div className="relative z-10 w-full max-w-md bg-surface/95 border border-concrete-200/70 rounded-lg shadow-sm p-6 md:p-8 flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <div>
               <span className="inline-flex items-center rounded-full bg-blue-700/10 text-blue-700 border border-blue-700/25 px-3 py-1 font-accent italic font-bold uppercase text-xs tracking-wider">
@@ -84,7 +102,7 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-concrete-200 bg-white shadow-sm px-3.5 py-2.5 min-h-[44px] text-sm text-navy-900"
+                className="w-full rounded-md border border-concrete-200 bg-surface shadow-sm px-3.5 py-2.5 min-h-[44px] text-sm text-navy-900"
               />
             </div>
 
@@ -107,7 +125,7 @@ export default function AdminLoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-md border border-concrete-200 bg-white shadow-sm pl-3.5 pr-12 py-2.5 min-h-[44px] text-sm text-navy-900"
+                  className="w-full rounded-md border border-concrete-200 bg-surface shadow-sm pl-3.5 pr-12 py-2.5 min-h-[44px] text-sm text-navy-900"
                 />
                 <button
                   type="button"

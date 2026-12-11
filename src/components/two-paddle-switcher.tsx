@@ -9,6 +9,7 @@ interface TwoPaddleSwitcherProps {
   onChange: (court: CourtId) => void;
   showBothOption?: boolean;
   compact?: boolean;
+  showButtons?: boolean;
 }
 
 /**
@@ -23,6 +24,7 @@ export function TwoPaddleSwitcher({
   onChange,
   showBothOption = true,
   compact = false,
+  showButtons = true,
 }: TwoPaddleSwitcherProps) {
   const martaActive = value === "MARTA" || value === "BOTH";
   const nilaActive = value === "NILA" || value === "BOTH";
@@ -32,22 +34,22 @@ export function TwoPaddleSwitcher({
       {/* Visual Two-Paddle Motif */}
       <div
         className={`flex items-center justify-center gap-4 ${
-          compact ? "py-2" : "py-4"
+          compact ? "py-1" : "py-4"
         }`}
-        aria-hidden="true"
       >
         {/* Left Paddle — MARTA (blue-700) */}
         <motion.button
           type="button"
-          tabIndex={-1}
-          onClick={() => onChange("MARTA")}
+          aria-label="Filter MARTA (Court 1)"
+          aria-pressed={value === "MARTA"}
+          onClick={() => onChange(value === "MARTA" ? "BOTH" : "MARTA")}
           animate={{
             rotate: martaActive ? -10 : -4,
             scale: martaActive ? 1.05 : 0.96,
             opacity: martaActive ? 1 : 0.48,
           }}
           transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-          className="cursor-pointer focus:outline-none"
+          className="cursor-pointer focus-visible:outline-none rounded"
         >
           <svg
             width={compact ? 48 : 64}
@@ -79,32 +81,41 @@ export function TwoPaddleSwitcher({
         </motion.button>
 
         {/* Center Pickleball */}
-        <svg
-          width={compact ? 22 : 28}
-          height={compact ? 22 : 28}
-          viewBox="0 0 28 28"
-          fill="none"
-          stroke="#021B4E"
-          strokeWidth="1.75"
+        <button
+          type="button"
+          aria-label="Show both courts (MARTA + NILA)"
+          aria-pressed={value === "BOTH"}
+          onClick={() => onChange("BOTH")}
+          className="cursor-pointer rounded-full focus-visible:outline-none"
         >
-          <circle cx="14" cy="14" r="11" fill="#FFFFFF" />
-          <circle cx="10.5" cy="11" r="1.3" fill="#0E427A" stroke="none" />
-          <circle cx="17.5" cy="11" r="1.3" fill="#C10213" stroke="none" />
-          <circle cx="14" cy="16.5" r="1.3" fill="#021B4E" stroke="none" />
-        </svg>
+          <svg
+            width={compact ? 22 : 28}
+            height={compact ? 22 : 28}
+            viewBox="0 0 28 28"
+            fill="none"
+            stroke="#021B4E"
+            strokeWidth="1.75"
+          >
+            <circle cx="14" cy="14" r="11" fill="#FFFFFF" />
+            <circle cx="10.5" cy="11" r="1.3" fill="#0E427A" stroke="none" />
+            <circle cx="17.5" cy="11" r="1.3" fill="#C10213" stroke="none" />
+            <circle cx="14" cy="16.5" r="1.3" fill="#021B4E" stroke="none" />
+          </svg>
+        </button>
 
         {/* Right Paddle — NILA (red-600) */}
         <motion.button
           type="button"
-          tabIndex={-1}
-          onClick={() => onChange("NILA")}
+          aria-label="Filter NILA (Court 2)"
+          aria-pressed={value === "NILA"}
+          onClick={() => onChange(value === "NILA" ? "BOTH" : "NILA")}
           animate={{
             rotate: nilaActive ? 10 : 4,
             scale: nilaActive ? 1.05 : 0.96,
             opacity: nilaActive ? 1 : 0.48,
           }}
           transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-          className="cursor-pointer focus:outline-none"
+          className="cursor-pointer focus-visible:outline-none rounded"
         >
           <svg
             width={compact ? 48 : 64}
@@ -136,40 +147,42 @@ export function TwoPaddleSwitcher({
         </motion.button>
       </div>
 
-      {/* Accessible Court Selector Buttons with Shared Sliding Pill */}
-      <div
-        role="group"
-        aria-label="Select court"
-        className="inline-flex flex-wrap items-center justify-center gap-2"
-      >
-        <CourtToggleButton
-          active={value === "MARTA"}
-          onClick={() => onChange("MARTA")}
-          dotClass="bg-blue-700"
-          activeBorder="border-blue-700 bg-blue-700/10 text-blue-700"
-          label="MARTA"
-          subLabel="Court 1"
-        />
-        <CourtToggleButton
-          active={value === "NILA"}
-          onClick={() => onChange("NILA")}
-          dotClass="bg-red-600"
-          activeBorder="border-red-600 bg-red-600/10 text-red-600"
-          label="NILA"
-          subLabel="Court 2"
-        />
-        {showBothOption && (
+      {/* Accessible Court Selector Buttons */}
+      {showButtons && (
+        <div
+          role="group"
+          aria-label="Select court"
+          className="inline-flex flex-wrap items-center justify-center gap-2"
+        >
           <CourtToggleButton
-            active={value === "BOTH"}
-            onClick={() => onChange("BOTH")}
-            dotClass="bg-navy-900"
-            activeBorder="border-navy-900 bg-navy-900 text-white"
-            label="MARTA + NILA"
-            subLabel="Both courts"
-            isBoth
+            active={value === "MARTA"}
+            onClick={() => onChange("MARTA")}
+            dotClass="bg-blue-700"
+            activeBorder="border-blue-700 bg-blue-700/10 text-blue-700"
+            label="MARTA"
+            subLabel="Court 1"
           />
-        )}
-      </div>
+          <CourtToggleButton
+            active={value === "NILA"}
+            onClick={() => onChange("NILA")}
+            dotClass="bg-red-600"
+            activeBorder="border-red-600 bg-red-600/10 text-red-600"
+            label="NILA"
+            subLabel="Court 2"
+          />
+          {showBothOption && (
+            <CourtToggleButton
+              active={value === "BOTH"}
+              onClick={() => onChange("BOTH")}
+              dotClass="bg-navy-900"
+              activeBorder="border-navy-900 bg-[#021B4E] text-white"
+              label="MARTA + NILA"
+              subLabel="Both courts"
+              isBoth
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -201,7 +214,7 @@ function CourtToggleButton({
       className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-[var(--radius-control)] border text-sm font-medium transition-colors duration-150 cursor-pointer ${
         active
           ? activeBorder
-          : "border-concrete-200 bg-white text-ink-900 hover:border-navy-900"
+          : "border-concrete-200 bg-surface text-ink-900 hover:border-navy-900"
       }`}
     >
       {isBoth ? (

@@ -17,6 +17,7 @@ next-env.d.ts
 # Reference exports & archives
 *.zip
 _stitch-reference/
+data/
 
 # OS / Editor
 .DS_Store

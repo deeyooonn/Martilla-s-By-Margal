@@ -33,7 +33,8 @@
 @theme inline {
   /* Theme-adaptive surface & text tokens */
   --color-paper-50: var(--surface-bg);
-  --color-white: var(--surface-card);
+  --color-surface: var(--surface-card);
+  --color-white: #FFFFFF;
   --color-ink-900: var(--surface-ink);
   --color-navy-900: var(--surface-navy);
   --color-slate-600: var(--surface-slate);

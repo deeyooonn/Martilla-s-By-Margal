@@ -7,55 +7,54 @@ import { motion } from "motion/react";
 import { ArrowLeft, HeartHandshake } from "lucide-react";
 import { HubShell } from "@/components/hub-shell";
 import { VENUE_CONFIG } from "@/config/venue";
-import { INITIAL_BOOKINGS, type BookingRecord } from "@/data/mock-schedule";
-
-const STORAGE_KEY = "martilas_demo_bookings";
+import type { BookingRecord } from "@/data/mock-schedule";
 
 export default function BookingConfirmationPage() {
   const params = useParams<{ reference: string }>();
   const refCode = decodeURIComponent(params.reference || "MRT-2026-0419");
 
-  const [booking, setBooking] = useState<BookingRecord>(() => {
-    const found = INITIAL_BOOKINGS.find(
-      (b) => b.reference.toLowerCase() === refCode.toLowerCase()
-    );
-    return (
-      found ?? {
-        reference: refCode,
-        court: "MARTA",
-        dateLabel: "Sat, Mar 14",
-        timeLabel: "2:00 PM to 4:00 PM",
-        playerName: "Guest Player",
-        phone: "0917 123 4567",
-        status: "Confirmed",
-        paymentMethod: "GCash",
-        amountLabel: "TBD (GCash / Maya / Card)",
-        createdAt: "Today",
-      }
-    );
-  });
+  const [booking, setBooking] = useState<BookingRecord | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as BookingRecord[];
-        const match = parsed.find(
-          (b) => b.reference.toLowerCase() === refCode.toLowerCase()
-        );
-        if (match) setBooking(match);
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    let active = true;
+    fetch(`/api/bookings/${encodeURIComponent(refCode)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { booking?: BookingRecord } | null) => {
+        if (!active) return;
+        if (data?.booking) {
+          setBooking(data.booking);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [refCode]);
 
-  const courtLabel =
-    booking.court === "BOTH"
-      ? "MARTA + NILA (Both courts)"
-      : `${booking.court} (${VENUE_CONFIG.courts[booking.court].secondaryLabel})`;
+  const displayBooking: BookingRecord = booking ?? {
+    reference: refCode,
+    court: "MARTA",
+    dateLabel: "Sat, Mar 14",
+    timeLabel: "2:00 PM to 4:00 PM",
+    playerName: "Guest Player",
+    phone: "0917 123 4567",
+    status: "Confirmed",
+    paymentMethod: "GCash",
+    amountLabel: "TBD (GCash / Maya / Card)",
+    createdAt: "Today",
+  };
 
-  const isNila = booking.court === "NILA";
+  const courtLabel =
+    displayBooking.court === "BOTH"
+      ? "MARTA + NILA (Both courts)"
+      : `${displayBooking.court} (${VENUE_CONFIG.courts[displayBooking.court].secondaryLabel})`;
+
+  const isNila = displayBooking.court === "NILA";
 
   return (
     <HubShell activeView="lookup">
@@ -70,11 +69,9 @@ export default function BookingConfirmationPage() {
           </Link>
         </div>
 
-        <article className="bg-white border border-concrete-200 rounded-[var(--radius-card)] overflow-hidden">
-          {/* Subtle ball-dot texture header (Section 6.3) */}
+        <article className="bg-surface border border-concrete-200 rounded-lg shadow-sm overflow-hidden">
           <div className="bg-ball-dots px-6 md:px-8 py-6 border-b border-concrete-200 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              {/* One-time check-mark draw (400ms ease-out, no confetti) */}
               <div
                 className="w-11 h-11 rounded-full bg-success-50 text-success-900 border border-success-900/20 flex items-center justify-center shrink-0"
                 aria-hidden="true"
@@ -99,38 +96,44 @@ export default function BookingConfirmationPage() {
               <div>
                 <p className="text-xs text-slate-600">Booking reference</p>
                 <p className="font-mono text-base font-medium text-navy-900">
-                  {booking.reference}
+                  {displayBooking.reference}
                 </p>
               </div>
             </div>
 
             <span
-              className={`rounded-[var(--radius-control)] px-3.5 py-1 text-xs font-medium ${
-                booking.status === "Confirmed"
+              className={`rounded-md px-3.5 py-1 text-xs font-medium ${
+                displayBooking.status === "Confirmed"
                   ? "bg-success-50 text-success-900 border border-success-900/20"
-                  : booking.status === "Pending Verification"
+                  : displayBooking.status === "Pending Verification"
                   ? "bg-held-bg text-ink-900 border border-rally-400/50"
                   : "bg-error-50 text-red-600 border border-red-600/20"
               }`}
             >
-              {booking.status}
+              {loading ? "Loading..." : displayBooking.status}
             </span>
           </div>
 
           <div className="p-6 md:p-8 flex flex-col gap-6">
-            <div className="rounded-[var(--radius-control)] bg-success-50 text-success-900 border border-success-900/15 px-4 py-3 flex items-center gap-2.5 text-sm">
+            <div className="rounded-md bg-success-50 text-success-900 border border-success-900/15 px-4 py-3 flex items-center gap-2.5 text-sm">
               <HeartHandshake className="w-4 h-4 stroke-[1.75] shrink-0" aria-hidden="true" />
               <span>
                 You&apos;re in! Your booking is confirmed. Reference:{" "}
-                <strong className="font-mono">{booking.reference}</strong>
+                <strong className="font-mono">{displayBooking.reference}</strong>
               </span>
             </div>
 
             <h1 className="font-display text-3xl text-navy-900">
-              See you on the court, {booking.playerName}.
+              Thank you, your court is reserved.
             </h1>
 
             <dl className="divide-y divide-concrete-200 border-y border-concrete-200 text-sm">
+              <div className="py-3 flex items-center justify-between gap-4">
+                <dt className="text-slate-600">Player</dt>
+                <dd className="font-medium text-navy-900">
+                  {displayBooking.playerName}
+                </dd>
+              </div>
               <div className="py-3 flex items-center justify-between gap-4">
                 <dt className="text-slate-600">Court</dt>
                 <dd
@@ -144,7 +147,7 @@ export default function BookingConfirmationPage() {
               <div className="py-3 flex items-center justify-between gap-4">
                 <dt className="text-slate-600">Date &amp; time</dt>
                 <dd className="font-medium text-navy-900 tabular-nums">
-                  {booking.dateLabel} · {booking.timeLabel}
+                  {displayBooking.dateLabel} · {displayBooking.timeLabel}
                 </dd>
               </div>
               <div className="py-3 flex items-center justify-between gap-4">
@@ -153,7 +156,7 @@ export default function BookingConfirmationPage() {
               </div>
               <div className="py-3 flex items-center justify-between gap-4">
                 <dt className="text-slate-600">Downpayment</dt>
-                <dd className="text-slate-600">{booking.amountLabel}</dd>
+                <dd className="text-slate-600">{displayBooking.amountLabel}</dd>
               </div>
             </dl>
 
@@ -162,13 +165,13 @@ export default function BookingConfirmationPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/hub"
-                className="inline-flex items-center justify-center rounded-[var(--radius-control)] bg-rally-400 text-ink-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:brightness-95 active:scale-[0.97] transition-all"
+                className="inline-flex items-center justify-center rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink font-medium text-sm px-5 py-2.5 min-h-[44px] active:scale-[0.97] transition-all"
               >
                 Book another slot
               </Link>
               <Link
                 href="/"
-                className="inline-flex items-center justify-center rounded-[var(--radius-control)] border border-navy-900 text-navy-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:bg-navy-900/5 transition-colors"
+                className="inline-flex items-center justify-center rounded-md border border-blue-700/25 bg-blue-700/10 text-blue-700 hover:bg-blue-700/20 font-medium text-sm px-5 py-2.5 min-h-[44px] transition-colors"
               >
                 Back to home
               </Link>

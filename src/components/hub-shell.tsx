@@ -56,7 +56,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-navy-900">
       {/* Desktop Left Sidebar with subtle court backdrop (Stitch layout) */}
-      <aside className="relative overflow-hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-white border-r border-concrete-200 p-6 shrink-0">
+      <aside className="relative overflow-hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-surface border-r border-concrete-200 p-6 shrink-0">
         <img
           src="/images/courts/court-night-fence.jpg"
           alt=""
@@ -64,7 +64,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[60%_48%] opacity-25"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/80 via-white/50 to-white/85"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/80 via-surface/50 to-surface/85"
           aria-hidden="true"
         />
 
@@ -151,7 +151,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
       </aside>
 
       {/* Mobile Header + Segmented View Bar */}
-      <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-concrete-200">
+      <header className="lg:hidden sticky top-0 z-30 bg-surface border-b border-concrete-200">
         <div className="px-6 py-2.5 flex items-center justify-between gap-2">
           <BrandLogo href="/" size="sm" />
           <div className="flex items-center gap-2">

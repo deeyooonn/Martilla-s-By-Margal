@@ -10,7 +10,7 @@ export function LandingInteractiveCourts() {
       {/* MARTA */}
       <Link
         href="/hub?court=MARTA"
-        className="group bg-white border border-concrete-200 hover:border-blue-700 rounded-lg shadow-sm overflow-hidden flex flex-col h-full transition-colors"
+        className="group bg-surface border border-concrete-200 hover:border-blue-700 rounded-lg shadow-sm overflow-hidden flex flex-col h-full transition-colors"
       >
         <div className="aspect-[16/10] w-full overflow-hidden border-b border-concrete-200">
           <img
@@ -35,7 +35,7 @@ export function LandingInteractiveCourts() {
       {/* NILA */}
       <Link
         href="/hub?court=NILA"
-        className="group bg-white border border-concrete-200 hover:border-red-600 rounded-lg shadow-sm overflow-hidden flex flex-col h-full transition-colors"
+        className="group bg-surface border border-concrete-200 hover:border-red-600 rounded-lg shadow-sm overflow-hidden flex flex-col h-full transition-colors"
       >
         <div className="aspect-[16/10] w-full overflow-hidden border-b border-concrete-200">
           <img

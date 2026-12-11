@@ -55,7 +55,7 @@ export default function PoliciesPage() {
         {/* Key Venue Facts */}
         <section
           aria-label="Venue and court rules"
-          className="bg-white border border-concrete-200 rounded-[var(--radius-card)] divide-y divide-concrete-200"
+          className="bg-surface border border-concrete-200 rounded-[var(--radius-card)] divide-y divide-concrete-200"
         >
           {[
             {
@@ -103,7 +103,7 @@ export default function PoliciesPage() {
             Frequently asked questions
           </h2>
 
-          <div className="bg-white border border-concrete-200 rounded-[var(--radius-card)] divide-y divide-concrete-200 overflow-hidden">
+          <div className="bg-surface border border-concrete-200 rounded-[var(--radius-card)] divide-y divide-concrete-200 overflow-hidden">
             {FAQS.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
@@ -150,7 +150,7 @@ export default function PoliciesPage() {
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
             href="/hub"
-            className="inline-flex items-center justify-center rounded-[var(--radius-control)] bg-rally-400 text-ink-900 font-medium text-sm px-5 py-2.5 min-h-[44px] hover:brightness-95 active:scale-[0.97] transition-all"
+            className="inline-flex items-center justify-center rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 shadow-sm hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 font-medium text-sm px-5 py-2.5 min-h-[44px] active:scale-[0.97] transition-all"
           >
             Open Booking Hub
           </Link>

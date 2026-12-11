@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,20 +8,11 @@ import { Clock, Search, X, AlertCircle, CheckCircle2 } from "lucide-react";
 import { VENUE_CONFIG, type CourtId } from "@/config/venue";
 import {
   buildInitialSchedule,
-  INITIAL_BOOKINGS,
   SCHEDULE_DAYS,
   type BookingRecord,
   type ScheduleSlot,
 } from "@/data/mock-schedule";
 import { HubShell, type HubView } from "@/components/hub-shell";
-import { TwoPaddleSwitcher } from "@/components/two-paddle-switcher";
-
-const STORAGE_KEY = "martilas_demo_bookings";
-
-function isValidPhMobile(raw: string): boolean {
-  const digits = raw.replace(/\D/g, "");
-  return /^09\d{9}$/.test(digits);
-}
 
 export function HubWorkspace() {
   const router = useRouter();
@@ -44,9 +35,17 @@ export function HubWorkspace() {
   );
   const [selectedDay, setSelectedDay] = useState<string>(SCHEDULE_DAYS[0]);
   const [slots, setSlots] = useState<ScheduleSlot[]>(() =>
-    buildInitialSchedule(VENUE_CONFIG.timeBlocks)
+    buildInitialSchedule(VENUE_CONFIG.timeBlocks).filter(
+      (s) => s.dateLabel === SCHEDULE_DAYS[0]
+    )
   );
-  const [bookings, setBookings] = useState<BookingRecord[]>(INITIAL_BOOKINGS);
+  const [dayBlocked, setDayBlocked] = useState(false);
+  const [rates, setRates] = useState({
+    martaPerBlock: VENUE_CONFIG.rates.martaPerBlock,
+    nilaPerBlock: VENUE_CONFIG.rates.nilaPerBlock,
+    bothCourtsPerBlock: VENUE_CONFIG.rates.bothCourtsPerBlock,
+    downpaymentNote: VENUE_CONFIG.rates.downpaymentNote,
+  });
 
   // Slide-over booking sheet state
   const [activeSlot, setActiveSlot] = useState<{
@@ -59,21 +58,36 @@ export function HubWorkspace() {
   const [paymentMethod, setPaymentMethod] = useState<"GCash" | "Maya" | "Card">("GCash");
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Lookup state
   const [lookupQuery, setLookupQuery] = useState("");
   const [lookupSubmitted, setLookupSubmitted] = useState(false);
+  const [lookupResults, setLookupResults] = useState<BookingRecord[]>([]);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as BookingRecord[];
-        setBookings([...parsed, ...INITIAL_BOOKINGS]);
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    let active = true;
+    fetch(`/api/slots?date=${encodeURIComponent(selectedDay)}`)
+      .then((res) => res.json())
+      .then((data: { slots?: ScheduleSlot[]; blocked?: boolean }) => {
+        if (!active) return;
+        if (data.slots) setSlots(data.slots);
+        setDayBlocked(Boolean(data.blocked));
+      })
+      .catch(() => { });
+    return () => {
+      active = false;
+    };
+  }, [selectedDay]);
+
+  useEffect(() => {
+    fetch("/api/rates")
+      .then((res) => res.json())
+      .then((data: { rates?: typeof rates }) => {
+        if (data.rates) setRates(data.rates);
+      })
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -83,10 +97,6 @@ export function HubWorkspace() {
       setView("schedule");
     }
   }, [initialViewParam]);
-
-  const daySlots = useMemo(() => {
-    return slots.filter((s) => s.dateLabel === selectedDay);
-  }, [slots, selectedDay]);
 
   const showMarta = selectedCourt === "MARTA" || selectedCourt === "BOTH";
   const showNila = selectedCourt === "NILA" || selectedCourt === "BOTH";
@@ -101,113 +111,135 @@ export function HubWorkspace() {
     setPolicyAccepted(false);
   };
 
-  const handleConfirmBooking = (e: React.FormEvent) => {
+  const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeSlot) return;
+    if (!activeSlot || submitting) return;
 
-    if (!playerName.trim()) {
-      setFormError("Please enter your name so we know who is playing.");
-      return;
-    }
-
-    if (!isValidPhMobile(phone)) {
-      setFormError(
-        "That phone number doesn't look right. Use a number like 0917 123 4567."
-      );
-      return;
-    }
-
-    if (!policyAccepted) {
-      setFormError(
-        "Please confirm that you understand downpayments are non-refundable."
-      );
-      return;
-    }
-
-    const randomCode = Math.floor(1000 + Math.random() * 9000);
-    const reference = `MRT-2026-${randomCode}`;
-
-    const newRecord: BookingRecord = {
-      reference,
-      court: activeSlot.court,
-      dateLabel: activeSlot.dateLabel,
-      timeLabel: activeSlot.timeLabel,
-      playerName: playerName.trim(),
-      phone: phone.trim(),
-      status: "Confirmed",
-      paymentMethod,
-      amountLabel: `TBD (${paymentMethod})`,
-      createdAt: "Just now",
-    };
+    setSubmitting(true);
+    setFormError(null);
 
     try {
-      const existingRaw = sessionStorage.getItem(STORAGE_KEY);
-      const existing: BookingRecord[] = existingRaw ? JSON.parse(existingRaw) : [];
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify([newRecord, ...existing]));
+      const res = await fetch("/api/bookings/hold", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          court: activeSlot.court,
+          dateLabel: activeSlot.dateLabel,
+          timeLabel: activeSlot.timeLabel,
+          playerName,
+          phone,
+          paymentMethod,
+          policyAccepted,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        booking?: BookingRecord;
+        error?: string;
+      };
+
+      if (!res.ok || !data.booking) {
+        setFormError(data.error || "Unable to complete booking.");
+        setSubmitting(false);
+        return;
+      }
+
+      setActiveSlot(null);
+      router.push(`/booking/${data.booking.reference}`);
     } catch {
-      // Ignore storage errors
+      setFormError("Network error while reserving your slot. Please try again.");
+      setSubmitting(false);
     }
-
-    setSlots((prev) =>
-      prev.map((s) => {
-        if (
-          s.dateLabel === activeSlot.dateLabel &&
-          s.timeLabel === activeSlot.timeLabel &&
-          (activeSlot.court === "BOTH" || s.court === activeSlot.court)
-        ) {
-          return { ...s, status: "Booked", reference };
-        }
-        return s;
-      })
-    );
-
-    setActiveSlot(null);
-    router.push(`/booking/${reference}`);
   };
 
-  const lookupResults = useMemo(() => {
-    const q = lookupQuery.trim().toLowerCase();
-    if (!q) return [];
-    const digits = q.replace(/\D/g, "");
-    return bookings.filter((b) => {
-      const refMatch = b.reference.toLowerCase().includes(q);
-      const phoneMatch =
-        digits.length >= 4 && b.phone.replace(/\D/g, "").includes(digits);
-      return refMatch || phoneMatch;
-    });
-  }, [lookupQuery, bookings]);
+  const handleLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = lookupQuery.trim();
+    if (!q) {
+      setLookupResults([]);
+      setLookupSubmitted(true);
+      return;
+    }
+
+    setSearching(true);
+    try {
+      const res = await fetch(`/api/bookings?q=${encodeURIComponent(q)}`);
+      const data = (await res.json()) as { bookings?: BookingRecord[] };
+      setLookupResults(data.bookings ?? []);
+    } catch {
+      setLookupResults([]);
+    } finally {
+      setSearching(false);
+      setLookupSubmitted(true);
+    }
+  };
 
   return (
     <HubShell activeView={view} onSelectView={setView}>
       {view === "schedule" && (
-        <div className="flex flex-col gap-6">
-          {/* Header with Two-Paddle Switcher */}
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-3.5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-col gap-0.5">
               <span className="font-mono text-xs text-blue-700">
                 BOOKING HUB · ASIA/MANILA
               </span>
-              <h1 className="font-display text-[26px] md:text-[36px] leading-[1.15] text-navy-900">
+              <h1 className="font-display text-[26px] md:text-[30px] leading-[1.1] text-navy-900">
                 Schedule &amp; availability
               </h1>
             </div>
 
-            <TwoPaddleSwitcher
-              value={selectedCourt}
-              onChange={setSelectedCourt}
-              showBothOption
-              compact
-            />
+            {/* Stitch Two-Paddle Icons (clickable to filter MARTA / NILA / Both) */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Filter MARTA (Court 1)"
+                aria-pressed={selectedCourt === "MARTA"}
+                onClick={() =>
+                  setSelectedCourt(selectedCourt === "MARTA" ? "BOTH" : "MARTA")
+                }
+                className={`p-1 rounded transition-opacity cursor-pointer ${
+                  selectedCourt === "NILA" ? "opacity-40" : "opacity-100"
+                }`}
+              >
+                <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                  <rect x="7" y="3" width="14" height="17" rx="5" stroke="#0E427A" strokeWidth="1.75" />
+                  <path d="M14 20V28" stroke="#0E427A" strokeWidth="1.75" strokeLinecap="round" />
+                  <circle cx="11.5" cy="9.5" r="1" fill="#0E427A" />
+                  <circle cx="16.5" cy="9.5" r="1" fill="#0E427A" />
+                  <circle cx="14" cy="13.5" r="1" fill="#0E427A" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-label="Filter NILA (Court 2)"
+                aria-pressed={selectedCourt === "NILA"}
+                onClick={() =>
+                  setSelectedCourt(selectedCourt === "NILA" ? "BOTH" : "NILA")
+                }
+                className={`p-1 rounded transition-opacity cursor-pointer ${
+                  selectedCourt === "MARTA" ? "opacity-40" : "opacity-100"
+                }`}
+              >
+                <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                  <rect x="11" y="3" width="14" height="17" rx="5" stroke="#C10213" strokeWidth="1.75" />
+                  <path d="M18 20V28" stroke="#C10213" strokeWidth="1.75" strokeLinecap="round" />
+                  <circle cx="15.5" cy="9.5" r="1" fill="#C10213" />
+                  <circle cx="20.5" cy="9.5" r="1" fill="#C10213" />
+                  <circle cx="18" cy="13.5" r="1" fill="#C10213" />
+                </svg>
+              </button>
+            </div>
           </div>
 
-          {/* 7-Day Week Selector (Stitch grid-cols-7) */}
-          <div className="bg-white border border-concrete-200/70 rounded-lg shadow-sm p-4 flex flex-col gap-3">
+          {/* 7-Day Week Selector */}
+          <div className="bg-surface border border-concrete-200/70 rounded-lg shadow-sm p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-slate-600">
                 Select a day (7-day window)
               </span>
               <span className="font-mono text-xs text-navy-900">
                 {selectedDay}
+                {dayBlocked ? " · Blocked" : ""}
               </span>
             </div>
 
@@ -221,11 +253,10 @@ export function HubWorkspace() {
                     key={day}
                     type="button"
                     onClick={() => setSelectedDay(day)}
-                    className={`rounded-md py-2.5 px-1 min-h-[44px] flex flex-col items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer ${
-                      active
-                        ? "bg-blue-700/10 text-blue-700 border border-blue-700/35 shadow-sm"
-                        : "border border-concrete-200 bg-paper-50 text-navy-900 hover:border-blue-700"
-                    }`}
+                    className={`rounded-md py-2.5 px-1 min-h-[44px] flex flex-col items-center justify-center transition-all duration-150 active:scale-[0.97] cursor-pointer ${active
+                      ? "bg-blue-700/10 text-blue-700 border border-blue-700/35 shadow-sm"
+                      : "border border-concrete-200 bg-paper-50 text-navy-900 hover:border-blue-700"
+                      }`}
                   >
                     <span className="text-xs font-medium">{dow}</span>
                     <span className="font-mono text-xs">{num}</span>
@@ -235,8 +266,8 @@ export function HubWorkspace() {
             </div>
           </div>
 
-          {/* Side-by-Side Schedule Table matching Stitch BookingHub */}
-          <div className="bg-white border border-concrete-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
+          {/* Side-by-Side Schedule Table */}
+          <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
             <div className="p-5 border-b border-concrete-200 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="font-display text-[22px] text-navy-900">
@@ -249,7 +280,7 @@ export function HubWorkspace() {
                   <span className="rounded-md bg-held-bg text-ink-900 border border-rally-400/30 px-2.5 py-0.5">
                     Held
                   </span>
-                  <span className="rounded-md bg-navy-900 text-white px-2.5 py-0.5">
+                  <span className="rounded-md bg-[#021B4E] text-white px-2.5 py-0.5">
                     Booked
                   </span>
                   <span className="rounded-md bg-concrete-200/55 text-slate-600 border border-concrete-200 px-2.5 py-0.5">
@@ -300,10 +331,10 @@ export function HubWorkspace() {
                 </thead>
                 <tbody className="divide-y divide-concrete-200">
                   {VENUE_CONFIG.timeBlocks.map((timeLabel) => {
-                    const martaSlot = daySlots.find(
+                    const martaSlot = slots.find(
                       (s) => s.court === "MARTA" && s.timeLabel === timeLabel
                     );
-                    const nilaSlot = daySlots.find(
+                    const nilaSlot = slots.find(
                       (s) => s.court === "NILA" && s.timeLabel === timeLabel
                     );
                     const bothAvailable =
@@ -377,95 +408,93 @@ export function HubWorkspace() {
       )}
 
       {view === "rates" && (
-        <div className="flex flex-col gap-6">
-          <div className="border-b border-concrete-200 pb-4">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
             <span className="font-mono text-xs text-blue-700">
-              {VENUE_CONFIG.locationLabel.toUpperCase()}
+              COURTS &amp; RATES
             </span>
-            <h1 className="font-display text-[26px] md:text-[36px] text-navy-900 mt-1">
-              Courts &amp; Rates
+            <h1 className="font-display text-[26px] md:text-[34px] text-navy-900">
+              MARTA, NILA, and session rates
             </h1>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {(["MARTA", "NILA"] as const).map((courtKey) => {
-              const court = VENUE_CONFIG.courts[courtKey];
-              const isMarta = courtKey === "MARTA";
-              return (
-                <article
-                  key={courtKey}
-                  className="bg-white border border-concrete-200 rounded-lg shadow-sm overflow-hidden flex flex-col"
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden border-b border-concrete-200">
-                    <img
-                      src={court.image}
-                      alt={court.imageAlt}
-                      className="w-full h-full object-cover block"
-                    />
-                  </div>
-                  <div className="p-6 flex flex-col gap-3 flex-1 justify-between">
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`font-accent italic font-bold uppercase tracking-wider text-xl ${
-                          isMarta ? "text-blue-700" : "text-red-600"
-                        }`}
-                      >
-                        {court.name} ({court.secondaryLabel})
-                      </span>
-                      <span className="text-xs px-2.5 py-1 rounded bg-paper-50 border border-concrete-200 text-slate-600">
-                        Covered court
-                      </span>
-                    </div>
-                    <p className="text-sm text-slate-600">{court.description}</p>
-                    <div className="pt-3 border-t border-concrete-200 flex items-center justify-between">
-                      <span className="text-sm font-medium text-navy-900 tabular-nums">
-                        {isMarta
-                          ? VENUE_CONFIG.rates.martaPerBlock
-                          : VENUE_CONFIG.rates.nilaPerBlock}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedCourt(courtKey);
-                          setView("schedule");
-                        }}
-                        className="rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink text-xs font-medium px-3.5 py-2 min-h-[40px] cursor-pointer transition-colors"
-                      >
-                        Book {court.name}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="bg-white border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="font-display text-lg text-navy-900">
-                MARTA + NILA (Both courts)
-              </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20 px-3 py-1">
+                  <span className="font-accent italic font-bold uppercase text-xs tracking-wider">
+                    MARTA
+                  </span>
+                </span>
+                <span className="text-xs text-slate-600">Court 1</span>
+              </div>
               <p className="text-sm text-slate-600">
-                {VENUE_CONFIG.rates.bothCourtsPerBlock} ·{" "}
-                {VENUE_CONFIG.rates.downpaymentNote}
+                Covered regulation pickleball court, bookable in fixed 2-hour blocks.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCourt("BOTH");
-                setView("schedule");
-              }}
-              className="shrink-0 rounded-md border border-blue-700/25 bg-blue-700/10 text-blue-700 hover:bg-blue-700/20 text-sm font-medium px-4 py-2.5 min-h-[44px] cursor-pointer"
-            >
-              Book both courts
-            </button>
+
+            <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center rounded-md bg-red-600/10 text-red-600 border border-red-600/20 px-3 py-1">
+                  <span className="font-accent italic font-bold uppercase text-xs tracking-wider">
+                    NILA
+                  </span>
+                </span>
+                <span className="text-xs text-slate-600">Court 2</span>
+              </div>
+              <p className="text-sm text-slate-600">
+                Side-by-side covered court, bookable individually or combined with MARTA.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-[22px] text-navy-900">
+                Court rates (PHP)
+              </h2>
+              <span className="rounded-full border border-concrete-200 px-3 py-1 text-xs text-slate-600">
+                Rates TBD · PLACEHOLDER
+              </span>
+            </div>
+            <dl className="divide-y divide-concrete-200 text-sm">
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-navy-900">MARTA (Court 1), 2 hours</dt>
+                <dd className="font-mono text-xs text-slate-600">
+                  {rates.martaPerBlock}
+                </dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-navy-900">NILA (Court 2), 2 hours</dt>
+                <dd className="font-mono text-xs text-slate-600">
+                  {rates.nilaPerBlock}
+                </dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between gap-2">
+                <dt className="text-navy-900">Both courts (MARTA + NILA)</dt>
+                <dd className="text-xs text-slate-600">
+                  {rates.bothCourtsPerBlock}
+                </dd>
+              </div>
+            </dl>
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCourt("BOTH");
+                  setView("schedule");
+                }}
+                className="inline-flex items-center justify-center rounded-md shadow-sm bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 px-5 py-2.5 min-h-[44px] text-sm font-medium active:scale-[0.97] transition-all cursor-pointer"
+              >
+                Book both courts
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {view === "lookup" && (
-        <div className="max-w-2xl flex flex-col gap-6">
+        <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
           <div className="border-b border-concrete-200 pb-4">
             <span className="font-mono text-xs text-blue-700">
               NO ACCOUNT REQUIRED
@@ -476,11 +505,8 @@ export function HubWorkspace() {
           </div>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setLookupSubmitted(true);
-            }}
-            className="bg-white border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-4"
+            onSubmit={handleLookup}
+            className="bg-surface border border-concrete-200 rounded-lg shadow-sm p-6 flex flex-col gap-4"
           >
             <label
               htmlFor="booking-lookup"
@@ -502,10 +528,11 @@ export function HubWorkspace() {
               />
               <button
                 type="submit"
+                disabled={searching}
                 className="inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink font-medium text-sm px-5 py-2.5 min-h-[44px] cursor-pointer transition-colors"
               >
                 <Search className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-                <span>Find booking</span>
+                <span>{searching ? "Searching..." : "Find booking"}</span>
               </button>
             </div>
             <p className="text-xs text-slate-600">
@@ -517,7 +544,7 @@ export function HubWorkspace() {
           {lookupSubmitted && (
             <div className="flex flex-col gap-3">
               {lookupResults.length === 0 ? (
-                <div className="bg-white border border-concrete-200 rounded-lg p-6 text-sm text-slate-600">
+                <div className="bg-surface border border-concrete-200 rounded-lg p-6 text-sm text-slate-600">
                   No matching booking found. Double-check your reference code or
                   mobile number.
                 </div>
@@ -526,7 +553,7 @@ export function HubWorkspace() {
                   <Link
                     key={b.reference}
                     href={`/booking/${b.reference}`}
-                    className="bg-white border border-concrete-200 hover:border-blue-700 rounded-lg shadow-sm p-5 flex items-center justify-between gap-4 transition-colors"
+                    className="bg-surface border border-concrete-200 hover:border-blue-700 rounded-lg shadow-sm p-5 flex items-center justify-between gap-4 transition-colors"
                   >
                     <div className="flex flex-col gap-1">
                       <span className="font-mono text-sm font-medium text-navy-900">
@@ -558,7 +585,7 @@ export function HubWorkspace() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setActiveSlot(null)}
-              className="fixed inset-0 bg-navy-900/40"
+              className="fixed inset-0 bg-[#021B4E]/40"
               aria-hidden="true"
             />
             <motion.aside
@@ -569,7 +596,7 @@ export function HubWorkspace() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
-              className="relative z-10 w-full max-w-md bg-white h-full overflow-y-auto p-6 flex flex-col justify-between gap-6 border-l border-concrete-200 shadow-xl"
+              className="relative z-10 w-full max-w-md bg-surface h-full overflow-y-auto p-6 flex flex-col justify-between gap-6 border-l border-concrete-200 shadow-xl"
             >
               <div className="flex flex-col gap-5">
                 <div className="flex items-start justify-between gap-3 border-b border-concrete-200 pb-4">
@@ -622,7 +649,9 @@ export function HubWorkspace() {
                   <div className="py-2.5 flex justify-between">
                     <dt className="text-slate-600">Rate</dt>
                     <dd className="font-medium text-slate-600">
-                      {VENUE_CONFIG.rates.martaPerBlock}
+                      {activeSlot.court === "BOTH"
+                        ? rates.bothCourtsPerBlock
+                        : rates.martaPerBlock}
                     </dd>
                   </div>
                 </dl>
@@ -646,7 +675,7 @@ export function HubWorkspace() {
                       value={playerName}
                       onChange={(e) => setPlayerName(e.target.value)}
                       placeholder="e.g. Marco Villanueva"
-                      className="rounded-md border border-concrete-200 px-3.5 py-2.5 min-h-[44px] text-sm text-ink-900"
+                      className="rounded-md border border-concrete-200 px-3.5 py-2.5 min-h-[44px] text-sm text-ink-900 bg-paper-50"
                     />
                   </div>
 
@@ -664,7 +693,7 @@ export function HubWorkspace() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="0917 123 4567"
-                      className="rounded-md border border-concrete-200 px-3.5 py-2.5 min-h-[44px] text-sm text-ink-900 tabular-nums"
+                      className="rounded-md border border-concrete-200 px-3.5 py-2.5 min-h-[44px] text-sm text-ink-900 bg-paper-50 tabular-nums"
                     />
                   </div>
 
@@ -678,11 +707,10 @@ export function HubWorkspace() {
                           key={method}
                           type="button"
                           onClick={() => setPaymentMethod(method)}
-                          className={`py-2.5 min-h-[44px] rounded-md border text-sm font-medium cursor-pointer ${
-                            paymentMethod === method
-                              ? "border-navy-900 bg-navy-900 text-white"
-                              : "border-concrete-200 bg-white text-ink-900 hover:border-navy-900"
-                          }`}
+                          className={`py-2.5 min-h-[44px] rounded-md border text-sm font-medium cursor-pointer ${paymentMethod === method
+                            ? "border-[#021B4E] bg-[#021B4E] text-white"
+                            : "border-concrete-200 bg-surface text-ink-900 hover:border-blue-700"
+                            }`}
                         >
                           {method}
                         </button>
@@ -695,7 +723,7 @@ export function HubWorkspace() {
                       type="checkbox"
                       checked={policyAccepted}
                       onChange={(e) => setPolicyAccepted(e.target.checked)}
-                      className="mt-1 w-4 h-4 rounded border-concrete-200 text-navy-900"
+                      className="mt-1 w-4 h-4 rounded border-concrete-200 text-blue-700"
                     />
                     <span className="text-sm text-ink-900">
                       {VENUE_CONFIG.policyAckCheckbox}
@@ -718,13 +746,14 @@ export function HubWorkspace() {
                 <button
                   type="submit"
                   form="guest-booking-form"
+                  disabled={submitting}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-rally-400/15 text-ink-900 border border-rally-400/45 hover:bg-rally-400 hover:text-cta-ink hover:border-rally-400 font-medium text-base px-5 py-3 min-h-[48px] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <CheckCircle2
                     className="w-4 h-4 stroke-[1.75]"
                     aria-hidden="true"
                   />
-                  <span>Pay downpayment</span>
+                  <span>{submitting ? "Confirming..." : "Pay downpayment"}</span>
                 </button>
                 <p className="text-xs text-slate-600 text-center">
                   {VENUE_CONFIG.policyStatement}
@@ -750,7 +779,7 @@ function SlotCell({
   if (status === "Available") {
     const cls =
       variant === "marta"
-        ? "bg-blue-700/10 text-blue-700 border-blue-700/25 hover:bg-navy-900 hover:text-white hover:border-navy-900"
+        ? "bg-blue-700/10 text-blue-700 border-blue-700/25 hover:bg-[#021B4E] hover:text-white hover:border-[#021B4E]"
         : "bg-red-600/10 text-red-600 border-red-600/25 hover:bg-red-600 hover:text-white hover:border-red-600";
 
     return (
@@ -774,7 +803,7 @@ function SlotCell({
 
   if (status === "Booked") {
     return (
-      <span className="inline-flex items-center rounded-md bg-navy-900 text-white px-3 py-1 text-xs font-medium">
+      <span className="inline-flex items-center rounded-md bg-[#021B4E] text-white px-3 py-1 text-xs font-medium">
         Booked
       </span>
     );

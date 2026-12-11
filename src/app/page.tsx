@@ -73,7 +73,7 @@ export default function LandingPage() {
               {/* Right Column: Clean 4-Row Navigation List (Stitch reference) */}
               <nav
                 aria-label="Quick actions"
-                className="hero-reveal lg:col-span-6 bg-white/25 backdrop-blur-[2px] border border-navy-900/20 rounded-lg divide-y divide-navy-900/15 overflow-hidden"
+                className="hero-reveal lg:col-span-6 bg-surface/25 backdrop-blur-[2px] border border-navy-900/20 rounded-lg divide-y divide-navy-900/15 overflow-hidden"
               >
                 {[
                   { label: "Schedule & Calendar", href: "/hub" },
@@ -84,7 +84,7 @@ export default function LandingPage() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="group py-4 px-6 flex items-center justify-between gap-4 min-h-[60px] hover:bg-white/55 transition-colors"
+                    className="group py-4 px-6 flex items-center justify-between gap-4 min-h-[60px] hover:bg-surface/55 transition-colors"
                   >
                     <span className="font-display text-[22px] text-navy-900">
                       {item.label}

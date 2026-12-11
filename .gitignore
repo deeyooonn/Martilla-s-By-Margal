@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+
+# Reference exports & archives
+*.zip
+_stitch-reference/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

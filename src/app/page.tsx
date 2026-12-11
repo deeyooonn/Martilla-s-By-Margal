@@ -19,7 +19,7 @@ export default function LandingPage() {
       <LandingScrollMotion />
 
       <header className="stitch-header sticky top-0 z-30 border-b border-concrete-200">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-1.5 sm:px-8">
+        <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-3 px-5 py-1.5 sm:px-8 lg:px-10 xl:px-12">
           <BrandLogo />
           <div className="flex items-center gap-3">
             <ThemeToggle />
@@ -31,8 +31,8 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section aria-labelledby="landing-title" className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12 lg:py-14">
-          <div className="grid items-center gap-7 md:grid-cols-[0.88fr_1.12fr] md:gap-8 lg:gap-14">
+        <section aria-labelledby="landing-title" className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-14">
+          <div className="grid items-center gap-7 md:grid-cols-[0.88fr_1.12fr] md:gap-8 lg:gap-16 xl:gap-20">
             <div className="min-w-0">
               <h1
                 id="landing-title"
@@ -57,7 +57,7 @@ export default function LandingPage() {
               <div
                 role="img"
                 aria-label="MARTA covered court and the painted venue logo under the evening lights"
-                className="stitch-night-court aspect-[4/3] w-full rounded-card border border-concrete-200"
+                className="stitch-night-court aspect-[4/3] w-full rounded-card border border-concrete-200 lg:aspect-[3/2]"
               />
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function LandingPage() {
         </section>
 
         <section id="courts" aria-labelledby="courts-title" className="scroll-mt-24 border-y border-concrete-200 bg-surface">
-          <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
             <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-9">
               <h2 id="courts-title" className="reveal-on-scroll font-display text-[clamp(1.85rem,3.5vw,2.5rem)] leading-none tracking-[-0.045em]">
                 The courts
@@ -90,7 +90,7 @@ export default function LandingPage() {
         </section>
 
         <section id="visit" aria-labelledby="visit-title" className="scroll-mt-28 bg-paper-50">
-          <div className="mx-auto grid max-w-6xl items-center gap-5 px-5 py-8 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-8">
+          <div className="mx-auto grid max-w-7xl items-center gap-5 px-5 py-8 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-8 lg:px-10">
             <div>
               <h2 id="visit-title" className="font-display text-2xl leading-tight tracking-tight sm:text-3xl">
                 Plan your visit

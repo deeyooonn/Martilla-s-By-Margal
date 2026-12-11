@@ -27,23 +27,34 @@ const dayLabel = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
   day: "numeric",
+  year: "numeric",
 });
 
+export function getVenueDate(now: Date) {
+  return venueDate.format(now);
+}
+
+export function isVenueDate(day: unknown): day is string {
+  if (typeof day !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(day + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
+
 export function getVenueDays(now: Date) {
-  const firstDay = new Date(`${venueDate.format(now)}T00:00:00Z`);
+  const firstDay = new Date(getVenueDate(now) + "T00:00:00Z");
   return Array.from({ length: 7 }, (_, index) =>
     new Date(firstDay.getTime() + index * 86_400_000).toISOString().slice(0, 10)
   );
 }
 
 export function formatVenueDay(day: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(day)
+  return isVenueDate(day)
     ? dayLabel.format(new Date(`${day}T00:00:00Z`))
     : day;
 }
 
 export function getBlockPhase(day: string, timeLabel: string, now: Date) {
-  const today = venueDate.format(now);
+  const today = getVenueDate(now);
   if (day < today) return "past";
   if (day > today) return "future";
 

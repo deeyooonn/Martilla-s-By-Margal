@@ -40,15 +40,15 @@ export default function LandingPage() {
             fill
             sizes="100vw"
             loading="eager"
-            className="pointer-events-none -z-10 object-cover opacity-[0.28] dark:opacity-20"
+            className="pointer-events-none -z-10 object-cover opacity-[0.22] dark:opacity-[0.16]"
           />
-          <div className="grid items-center gap-7 md:grid-cols-[0.88fr_1.12fr] md:gap-8 lg:gap-16 xl:gap-20">
-            <div className="min-w-0">
+          <div className="flex flex-col items-center gap-7 sm:gap-8">
+            <div className="max-w-4xl text-center">
               <h1
                 id="landing-title"
                 className="hero-reveal font-display text-[clamp(2.85rem,6.4vw,5.7rem)] leading-[1.06] tracking-[-0.035em] text-balance"
               >
-                Play. <em className="italic text-red-600 dark:text-red-400">Rally.</em>{" "}<span className="md:block">Connect.</span>
+                Play. <em className="italic text-red-600 dark:text-red-400">Rally.</em>{" "}Connect.
               </h1>
               <p className="hero-reveal mt-3 text-sm font-semibold text-navy-900 sm:text-base">
                 Two covered courts at {VENUE_CONFIG.locationLabel}
@@ -63,28 +63,29 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="group/court w-full min-w-0 md:max-w-[29rem] md:justify-self-end">
-              <Image
-                src="/images/courts/court-night-fence.jpg"
-                alt="The MARTA court and Martila's painted logo seen through the fence at night"
-                width={1536}
-                height={2048}
-                sizes="(min-width: 1024px) 464px, (min-width: 768px) 50vw, 100vw"
-                loading="eager"
-                fetchPriority="high"
-                className="aspect-[4/3] w-full rounded-card border border-concrete-200 object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:pointer-fine:group-hover/court:-translate-y-2 md:aspect-square lg:aspect-[4/5] lg:max-h-[32rem]"
-              />
+            <div className="grid w-full max-w-4xl gap-4">
+              <div className="group/court">
+                <Image
+                  src="/images/courts/court-night-fence.jpg"
+                  alt="The MARTA court and Martila's painted logo seen through the fence at night"
+                  width={1536}
+                  height={2048}
+                  sizes="(min-width: 960px) 896px, 100vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  className="aspect-[4/3] w-full rounded-card border border-concrete-200 object-cover object-[center_53%] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:pointer-fine:group-hover/court:-translate-y-2 sm:aspect-[2/1] lg:aspect-[5/2]"
+                />
+              </div>
+              <nav aria-label="Quick actions" className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-concrete-200 bg-concrete-200">
+                {quickActions.map(({ href, label, icon: Icon }) => (
+                  <Link key={href} href={href} className="group flex min-h-14 items-center justify-center gap-1.5 bg-surface px-1.5 py-2.5 text-center text-xs font-semibold leading-tight text-navy-900 transition-colors hover:bg-action-hover hover:text-blue-700 focus-visible:bg-action-hover focus-visible:outline-offset-[-3px] sm:gap-2.5 sm:px-3 sm:text-sm">
+                    <Icon aria-hidden="true" size={17} strokeWidth={1.75} className="hidden shrink-0 text-slate-600 transition-colors group-hover:text-blue-700 group-focus-visible:text-blue-700 sm:block" />
+                    {label}
+                  </Link>
+                ))}
+              </nav>
             </div>
           </div>
-
-          <nav aria-label="Quick actions" className="mx-auto mt-5 grid w-full max-w-3xl grid-cols-3 gap-px overflow-hidden rounded-control border border-concrete-200 bg-concrete-200 sm:mt-6 lg:max-w-none">
-            {quickActions.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} className="group flex min-h-14 items-center justify-center gap-1.5 bg-surface px-1.5 py-2.5 text-center text-xs font-semibold leading-tight text-navy-900 transition-colors hover:bg-paper-50 hover:text-blue-700 focus-visible:bg-paper-50 focus-visible:outline-offset-[-3px] sm:gap-2.5 sm:px-3 sm:text-sm">
-                <Icon aria-hidden="true" size={17} strokeWidth={1.75} className="hidden shrink-0 text-slate-600 transition-colors group-hover:text-blue-700 group-focus-visible:text-blue-700 sm:block" />
-                {label}
-              </Link>
-            ))}
-          </nav>
         </section>
 
         <section id="courts" aria-labelledby="courts-title" className="scroll-mt-24 border-y border-concrete-200 bg-surface">
@@ -105,34 +106,24 @@ export default function LandingPage() {
         </section>
 
         <section id="visit" aria-labelledby="visit-title" className="scroll-mt-28 bg-paper-50 px-5 py-9 sm:px-8 sm:py-12 lg:py-14 2xl:px-12">
-          <div className="grid items-center gap-6 md:grid-cols-[0.95fr_1.05fr] md:gap-9 xl:gap-16">
-            <div className="min-w-0 md:order-2">
-              <h2 id="visit-title" className="font-display text-3xl leading-tight tracking-tight sm:text-4xl">
-                Plan your visit
-              </h2>
-              <p className="mt-2 text-base text-slate-600">{VENUE_CONFIG.locationLabel}</p>
-              <dl className="mt-5 max-w-xl divide-y divide-concrete-200 border-y border-concrete-200 sm:mt-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 lg:grid lg:grid-cols-2">
-                  <dt className="text-sm text-slate-600">Opening hours</dt>
-                  <dd className="text-sm font-semibold">{VENUE_CONFIG.operatingHours}</dd>
-                </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 lg:grid lg:grid-cols-2">
-                  <dt className="text-sm text-slate-600">{VENUE_CONFIG.facilityType}</dt>
-                  <dd className="text-sm font-semibold">{VENUE_CONFIG.slotDurationHours}-hour sessions</dd>
-                </div>
-              </dl>
-              <Link href="/hub" className="landing-text-link mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
-                Check court availability <ArrowRight aria-hidden="true" size={17} strokeWidth={1.75} />
-              </Link>
-            </div>
-            <Image
-              src={VENUE_CONFIG.courts.NILA.image}
-              alt={VENUE_CONFIG.courts.NILA.imageAlt}
-              width={1366}
-              height={2048}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="aspect-[5/4] max-h-[20rem] w-full rounded-card object-cover object-[center_43%] md:aspect-[3/2] md:max-h-[24rem]"
-            />
+          <div className="mx-auto max-w-lg text-center">
+            <h2 id="visit-title" className="font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+              Plan your visit
+            </h2>
+            <p className="mt-2 text-base text-slate-600">{VENUE_CONFIG.locationLabel}</p>
+            <dl className="mt-5 divide-y divide-concrete-200 border-y border-concrete-200 text-left sm:mt-6">
+              <div className="grid grid-cols-2 items-baseline gap-4 py-3">
+                <dt className="text-sm text-slate-600">Opening hours</dt>
+                <dd className="text-right text-sm font-semibold">{VENUE_CONFIG.operatingHours}</dd>
+              </div>
+              <div className="grid grid-cols-2 items-baseline gap-4 py-3">
+                <dt className="text-sm text-slate-600">{VENUE_CONFIG.facilityType}</dt>
+                <dd className="text-right text-sm font-semibold">{VENUE_CONFIG.slotDurationHours}-hour sessions</dd>
+              </div>
+            </dl>
+            <Link href="/hub" className="landing-text-link mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+              Check court availability <ArrowRight aria-hidden="true" size={17} strokeWidth={1.75} />
+            </Link>
           </div>
         </section>
       </main>

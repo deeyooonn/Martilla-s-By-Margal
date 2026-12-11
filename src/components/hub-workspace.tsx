@@ -13,8 +13,9 @@ import {
 } from "@/data/mock-schedule";
 import type { PublicBooking } from "@/lib/public-booking";
 import { HubShell, type HubView } from "@/components/hub-shell";
+import { ScheduleDatePicker } from "@/components/schedule-date-picker";
 import { TwoPaddleSwitcher } from "@/components/two-paddle-switcher";
-import { formatVenueDay, getBlockPhase, getVenueDays } from "@/lib/venue-time";
+import { formatVenueDay, getBlockPhase, getVenueDate } from "@/lib/venue-time";
 
 export function HubWorkspace() {
   const router = useRouter();
@@ -39,8 +40,8 @@ export function HubWorkspace() {
   }
   const [now, setNow] = useState<Date | null>(null);
   const [dayChoice, setSelectedDay] = useState("");
-  const days = now ? getVenueDays(now) : [];
-  const selectedDay = days.includes(dayChoice) ? dayChoice : days[0];
+  const today = now ? getVenueDate(now) : "";
+  const selectedDay = dayChoice || today;
   const [schedule, setSchedule] = useState<{
     date: string;
     slots: ScheduleSlot[];
@@ -240,39 +241,14 @@ export function HubWorkspace() {
             <TwoPaddleSwitcher value={selectedCourt} onChange={(court) => router.replace(viewHref(view, court), { scroll: false })} compact showButtons={false} />
           </div>
 
-          {/* 7-Day Week Selector */}
-          <div className="surface-panel p-2.5 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-slate-600">
-                Select a day
-              </span>
-              <span className="font-body text-xs text-navy-900">
-                {selectedDay ? formatVenueDay(selectedDay) : ""}
-                {dayBlocked ? " · Blocked" : ""}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1.5">
-              {days.map((day) => {
-                const active = selectedDay === day;
-                const label = formatVenueDay(day);
-                const [dow, monthDay] = label.split(", ");
-                const num = monthDay?.split(" ")[1] ?? "";
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    onClick={() => setSelectedDay(day)}
-                    aria-label={label}
-                    aria-pressed={active}
-                    className="outline-action min-w-0 flex-col gap-0.5 px-0 py-1.5 text-xs sm:px-1"
-                  >
-                    <span className="text-xs font-medium">{dow}</span>
-                    <span className="font-body text-xs">{num}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="surface-panel flex flex-wrap items-center justify-between gap-3 p-3">
+            <ScheduleDatePicker date={selectedDay} today={today} onChange={setSelectedDay} />
+            {selectedDay && (
+              <p className="text-sm text-slate-600" aria-live="polite">
+                {formatVenueDay(selectedDay)}
+                {selectedDay < today ? " (past date)" : dayBlocked ? " (blocked)" : ""}
+              </p>
+            )}
           </div>
 
           {/* Side-by-Side Schedule Table */}

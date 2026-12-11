@@ -1,11 +1,10 @@
 import fs from "fs";
 import path from "path";
 import { VENUE_CONFIG, type CourtId } from "@/config/venue";
-import { getBlockPhase, getVenueDays } from "@/lib/venue-time";
+import { getBlockPhase, isVenueDate } from "@/lib/venue-time";
 import {
   INITIAL_BOOKINGS,
   INITIAL_TOURNAMENT_MATCHES,
-  SCHEDULE_DAYS,
   buildInitialSchedule,
   type BookingRecord,
   type ScheduleSlot,
@@ -122,16 +121,16 @@ export function createBookingRecord(input: {
   status?: BookingRecord["status"];
   prefix?: string;
 }): { ok: true; booking: BookingRecord } | { ok: false; error: string } {
-  const db = readDb();
-  const now = new Date();
-  const legacyDay = SCHEDULE_DAYS.some((day) => day === input.dateLabel);
-  const phase = getBlockPhase(input.dateLabel, input.timeLabel, now);
-  if (!legacyDay && (!getVenueDays(now).includes(input.dateLabel) ||
-      !VENUE_CONFIG.timeBlocks.includes(input.timeLabel) ||
-      phase === "past" || (phase === "current" && input.prefix !== "WLK"))) {
+  if (!isVenueDate(input.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(input.timeLabel)) {
+    return { ok: false, error: "Choose a valid date and time slot." };
+  }
+
+  const phase = getBlockPhase(input.dateLabel, input.timeLabel, new Date());
+  if (phase === "past" || (phase === "current" && input.prefix !== "WLK")) {
     return { ok: false, error: "That time is no longer available. Choose another slot." };
   }
 
+  const db = readDb();
   if (db.blockedDays[input.dateLabel]) {
     return { ok: false, error: "That day is currently blocked for play." };
   }

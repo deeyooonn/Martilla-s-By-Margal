@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandHomeLink } from "@/components/brand-logo";
+import { ScheduleDatePicker } from "@/components/schedule-date-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VENUE_CONFIG } from "@/config/venue";
 import {
@@ -22,16 +23,16 @@ import {
   type TournamentMatch,
 } from "@/data/mock-schedule";
 import type { VenueSettingsState } from "@/lib/store";
-import { formatVenueDay, getVenueDays } from "@/lib/venue-time";
+import { formatVenueDay, getVenueDate } from "@/lib/venue-time";
 
 type AdminTab = "schedule" | "verifications" | "bracket" | "settings";
 
 export default function AdminWorkspace() {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>("schedule");
-  const [days, setDays] = useState<string[]>([]);
+  const [today, setToday] = useState("");
   const [dayChoice, setSelectedDay] = useState("");
-  const selectedDay = days.includes(dayChoice) ? dayChoice : days[0] ?? "";
+  const selectedDay = dayChoice || today;
   const [blockedDays, setBlockedDays] = useState<Record<string, boolean>>({});
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [matches, setMatches] = useState<TournamentMatch[]>([]);
@@ -73,9 +74,9 @@ export default function AdminWorkspace() {
   }, []);
 
   useEffect(() => {
-    const updateDays = () => setDays(getVenueDays(new Date()));
-    updateDays();
-    const timer = window.setInterval(updateDays, 60_000);
+    const updateToday = () => setToday(getVenueDate(new Date()));
+    updateToday();
+    const timer = window.setInterval(updateToday, 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -228,7 +229,7 @@ export default function AdminWorkspace() {
 
           <nav aria-label="Admin sections" className="flex flex-col gap-1.5">
             {[
-              { id: "schedule" as const, label: "Today's Schedule", icon: CalendarDays },
+              { id: "schedule" as const, label: "Schedule", icon: CalendarDays },
               {
                 id: "verifications" as const,
                 label: "Verify Payments",
@@ -380,23 +381,12 @@ export default function AdminWorkspace() {
           {tab === "schedule" && (
             <section className="flex flex-col gap-4">
               <div className="surface-panel p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-2">
-                  {days.map((day, idx) => (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => setSelectedDay(day)}
-                      aria-pressed={selectedDay === day}
-                      className="outline-action text-xs"
-                    >
-                      {idx === 0 ? `Today · ${formatVenueDay(day)}` : formatVenueDay(day)}
-                    </button>
-                  ))}
-                </div>
+                <ScheduleDatePicker date={selectedDay} today={today} onChange={setSelectedDay} />
 
                 <button
                   type="button"
                   onClick={handleToggleDayBlock}
+                  disabled={!selectedDay}
                   className={blockedDays[selectedDay] ? "outline-action" : "danger-action"}
                 >
                   {blockedDays[selectedDay]

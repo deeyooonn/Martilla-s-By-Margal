@@ -11,6 +11,8 @@
   --surface-border: #D9D8D3;
   --surface-blue: #0E427A;
   --surface-held: #FDE4C8;
+  --primary-action-bg: var(--surface-held);
+  --primary-action-accent: var(--color-rally-400);
   --surface-success-bg: #F0FDF4;
   --surface-success-text: #14532D;
   --surface-error-bg: #FEF2F2;
@@ -26,7 +28,9 @@
   --surface-slate: #9CA3AF;
   --surface-border: #37435A;
   --surface-blue: #60A5FA;
-  --surface-held: #422006;
+  --surface-held: color-mix(in srgb, var(--surface-card) 86%, var(--color-rally-400));
+  --primary-action-bg: color-mix(in srgb, var(--surface-card) 86%, var(--surface-blue));
+  --primary-action-accent: var(--surface-blue);
   --surface-success-bg: #052E16;
   --surface-success-text: #BBF7D0;
   --surface-error-bg: #450A0A;
@@ -43,6 +47,7 @@
   --color-slate-600: var(--surface-slate);
   --color-concrete-200: var(--surface-border);
   --color-blue-700: var(--surface-blue);
+  --color-action-hover: color-mix(in srgb, var(--surface-blue) 8%, var(--surface-card));
 
   /* Fixed brand accents */
   --color-blue-500: #3C65A1;
@@ -113,13 +118,14 @@
   }
 
   .primary-action {
-    background-color: var(--surface-held);
-    border-color: color-mix(in oklab, var(--color-rally-400) 30%, transparent);
+    background-color: var(--primary-action-bg);
+    border-color: color-mix(in oklab, var(--primary-action-accent) 30%, transparent);
     color: var(--surface-ink);
   }
 
   .primary-action:hover:not(:disabled) {
-    border-color: color-mix(in oklab, var(--color-rally-400) 60%, transparent);
+    background-color: color-mix(in srgb, var(--primary-action-bg) 94%, var(--primary-action-accent));
+    border-color: color-mix(in oklab, var(--primary-action-accent) 60%, transparent);
   }
 
   :is(.primary-action, .workspace-action) {

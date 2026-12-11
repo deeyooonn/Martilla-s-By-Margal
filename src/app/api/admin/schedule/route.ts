@@ -1,12 +1,13 @@
 import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
 import { readDb } from "@/lib/store";
-import { getVenueDays } from "@/lib/venue-time";
+import { getVenueDate, isVenueDate } from "@/lib/venue-time";
 
 export async function GET(req: NextRequest) {
   const denied = requireStaff(req);
   if (denied) return denied;
-  const date = req.nextUrl.searchParams.get("date") || getVenueDays(new Date())[0];
+  const date = req.nextUrl.searchParams.get("date") || getVenueDate(new Date());
+  if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });
   const db = readDb();
 
   return NextResponse.json({

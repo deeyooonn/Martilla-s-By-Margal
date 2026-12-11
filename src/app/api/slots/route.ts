@@ -1,25 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getScheduleSlots, readDb } from "@/lib/store";
-import { getVenueDays } from "@/lib/venue-time";
+import { getVenueDate, getVenueDays, isVenueDate } from "@/lib/venue-time";
 
 export async function GET(req: NextRequest) {
-  const db = readDb();
-  const days = getVenueDays(new Date());
-  const date = req.nextUrl.searchParams.get("date") || days[0];
-  const isBlocked = Boolean(db.blockedDays[date]);
+  const now = new Date();
+  const today = getVenueDate(now);
+  const date = req.nextUrl.searchParams.get("date") || today;
+  if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });
 
-  const slots = (days.includes(date) ? getScheduleSlots(db, date) : [])
+  const db = readDb();
+  const isBlocked = Boolean(db.blockedDays[date]);
+  const isPast = date < today;
+  const slots = getScheduleSlots(db, date)
     .map(({ dateLabel, timeLabel, court, status }) => ({
       dateLabel,
       timeLabel,
       court,
-      status: isBlocked ? "Unavailable" : status,
+      status: isBlocked || isPast ? "Unavailable" : status,
     }));
 
   return NextResponse.json({
     date,
     blocked: isBlocked,
-    days,
+    days: getVenueDays(now),
     slots,
   });
 }

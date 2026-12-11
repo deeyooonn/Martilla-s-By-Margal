@@ -1,15 +1,16 @@
 import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
 import { readDb, writeDb } from "@/lib/store";
+import { isVenueDate } from "@/lib/venue-time";
 
 export async function POST(req: NextRequest) {
   const denied = requireStaff(req);
   if (denied) return denied;
   try {
     const body = (await req.json()) as { dateLabel?: string };
-    if (!body.dateLabel) {
+    if (!isVenueDate(body.dateLabel)) {
       return NextResponse.json(
-        { error: "Missing dateLabel." },
+        { error: "Choose a valid date." },
         { status: 400 }
       );
     }

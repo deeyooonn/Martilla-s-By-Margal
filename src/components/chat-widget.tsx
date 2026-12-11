@@ -7,17 +7,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
 import { BallIcon } from "@/components/brand-logo";
-import { CHAT_COPY, CHAT_LIMIT, CHAT_LINKS, getVenueReply, type ChatLanguage, type ChatReply } from "@/lib/venue-chat";
+import { CHAT_COPY, CHAT_LIMIT, CHAT_LINKS, getVenueReply, hasPrivateChatDetails, resolveChatLanguage, type ChatLanguage, type ChatReply } from "@/lib/venue-chat";
 
 interface ChatMessage extends ChatReply {
   sender: "assistant" | "user";
+  language: ChatLanguage;
 }
-
-const languages = [
-  { id: "en", label: "English" },
-  { id: "tl", label: "Tagalog" },
-  { id: "taglish", label: "Taglish" },
-] as const;
 
 export function ChatWidget({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -54,26 +49,31 @@ export function ChatWidget({ children }: { children: ReactNode }) {
     const text = question.trim();
     if (!text || requestInFlight.current) return;
 
+    const replyLanguage = resolveChatLanguage(text, hasMessages ? language : undefined);
+    setLanguage(replyLanguage);
     setInput("");
-    setMessages((current) => [...current, { sender: "user", text }]);
+    setMessages((current) => [...current, { sender: "user", language: replyLanguage, text }]);
 
-    const knownReply = getVenueReply(text, language);
+    const knownReply = getVenueReply(text, replyLanguage);
     if (knownReply) {
-      setMessages((current) => [...current, { sender: "assistant", ...knownReply }]);
+      setMessages((current) => [...current, { sender: "assistant", language: replyLanguage, ...knownReply }]);
       return;
     }
 
     requestInFlight.current = true;
     setPending(true);
-    let reply: ChatReply = { text: copy.unknown };
+    let reply: ChatReply = { text: CHAT_COPY[replyLanguage].unknown };
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question: text,
-          language,
-          context: messages.filter((message) => message.sender === "user").slice(-3).map((message) => message.text),
+          language: replyLanguage,
+          context: messages
+            .filter((message) => message.sender === "user" && !hasPrivateChatDetails(message.text))
+            .slice(-3)
+            .map((message) => message.text),
         }),
         signal: AbortSignal.timeout(9_000),
       });
@@ -83,7 +83,7 @@ export function ChatWidget({ children }: { children: ReactNode }) {
     } finally {
       requestInFlight.current = false;
       setPending(false);
-      setMessages((current) => [...current, { sender: "assistant", ...reply }]);
+      setMessages((current) => [...current, { sender: "assistant", language: replyLanguage, ...reply }]);
     }
   }
 
@@ -124,25 +124,11 @@ export function ChatWidget({ children }: { children: ReactNode }) {
               </button>
             </header>
 
-            <div aria-label="Chat language" role="group" className="flex shrink-0 items-center gap-1.5 border-b border-concrete-200 bg-paper-50 px-3 py-2">
-              {languages.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={language === id}
-                  onClick={() => setLanguage(id)}
-                  className="outline-action min-h-9 px-2.5 text-xs"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
             <div ref={logRef} role="log" aria-label="Messages" className="flex min-h-12 flex-col gap-2.5 overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]">
-              <p className="max-w-[90%] self-start rounded-control border border-concrete-200 px-3 py-2 text-sm leading-relaxed">{copy.greeting}</p>
+              <p className="max-w-[90%] self-start rounded-control border border-concrete-200 px-3 py-2 text-sm leading-relaxed">{CHAT_COPY.en.greeting}</p>
               {messages.map((message, index) => (
                 <div key={index} className={`flex max-w-[91%] flex-col gap-1.5 ${message.sender === "user" ? "items-end self-end" : "items-start self-start"}`}>
-                  <p className={`whitespace-pre-wrap [overflow-wrap:anywhere] rounded-control border px-3 py-2 text-sm leading-relaxed ${
+                  <p lang={message.language === "taglish" ? "fil" : message.language} className={`whitespace-pre-wrap [overflow-wrap:anywhere] rounded-control border px-3 py-2 text-sm leading-relaxed ${
                     message.sender === "user" ? "border-blue-700/20 bg-blue-700/10 text-ink-900" : "border-concrete-200 text-ink-900"
                   }`}>
                     {message.text}
@@ -164,7 +150,7 @@ export function ChatWidget({ children }: { children: ReactNode }) {
 
             {!hasMessages && (
               <div className="flex shrink-0 flex-wrap gap-1.5 px-3 pb-3">
-                {copy.prompts.map((prompt) => (
+                {CHAT_COPY.en.prompts.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"

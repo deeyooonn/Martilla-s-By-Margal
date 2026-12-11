@@ -10,12 +10,30 @@ export interface ChatReply {
 
 export const CHAT_LIMIT = 400;
 
+const filipinoWords = new Set("po opo ba bang ako kami kayo namin natin ninyo iyon yung ang ng mga sa ano anong saan nasaan paano pwede puwede maaari bukas sarado oras araw hanggang bakante magkano presyo bayad salamat kailan kumusta kamusta umaga hapon gabi petsa linggo sige iskedyul".split(" "));
+const englishWords = new Set("hi hello how what when where which is are can could would do does you your court courts rate rates price prices cost hours open opening close closing book booking reserve reservation schedule available availability slot slots today tomorrow daily every refund cancel payment located check find".split(" "));
+const acknowledgments = new Set("yes no ok okay sige salamat thanks thank you po opo maraming".split(" "));
+
+export function resolveChatLanguage(input: string, previous?: ChatLanguage): ChatLanguage {
+  const words = input.toLowerCase().match(/[a-z]+/g) ?? [];
+  if (previous && words.every((word) => acknowledgments.has(word))) return previous;
+
+  const hasFilipino = words.some((word) => filipinoWords.has(word) || /^(?:paki|magpa|kansela|reserba)/.test(word));
+  const hasEnglish = words.some((word) => englishWords.has(word));
+  if (hasFilipino && hasEnglish) return "taglish";
+  if (hasFilipino) return "tl";
+
+  // A single topic word can continue a conversation without changing its language.
+  return hasEnglish && words.length > 1 ? "en" : previous ?? "en";
+}
+
 const hours = VENUE_CONFIG.operatingHours;
 
 export const CHAT_COPY = {
   en: {
     greeting: "Hi! I can help with rates, schedules, and booking. What would you like to know?",
     prompts: ["What are your opening hours?", "How much is a court?", "Can I get a refund?"],
+    thanks: "You’re welcome!",
     hours: `MARTA and NILA are open ${hours}. Each slot runs for two hours.`,
     rates: "Rates are being finalized. Check Courts & Rates for the latest details.",
     booking: "Pick a court and time in the Booking Hub. Guest booking is available without an account.",
@@ -27,9 +45,9 @@ export const CHAT_COPY = {
     placeholder: "Ask about the courts…",
   },
   tl: {
-    greeting: "Hello po! Pwede ko pong tulungan kayo sa rates, schedule, at booking. Ano po ang maitutulong ko?",
-    prompts: ["Ano po ang oras ng bukas?", "Magkano po ang court?", "Pwede po bang magpa-refund?"],
-    hours: `Bukas po ang MARTA at NILA araw-araw mula 8:00 AM hanggang 12:00 AM. Dalawang oras po ang bawat slot.`,
+    greeting: "Kumusta po! Maaari ko kayong tulungan sa presyo, iskedyul, at pagpapareserba.",
+    thanks: "Walang anuman po!",
+    hours: `Bukas po ang MARTA at NILA araw-araw mula 8:00 AM hanggang 12:00 AM. Dalawang oras po ang bawat sesyon.`,
     rates: "Inaayos pa po ang presyo. Tingnan po ang Courts & Rates para sa mga update.",
     booking: "Pumili po ng court at oras sa Booking Hub. Pwede po kayong mag-book kahit walang account.",
     lookup: "Sa Find my booking po ninyo maaaring tingnan ang reservation at ilagay ang mga detalye.",
@@ -41,7 +59,7 @@ export const CHAT_COPY = {
   },
   taglish: {
     greeting: "Hi po! Pwede kitang tulungan sa rates, schedule, at booking. Ano'ng gusto mong malaman?",
-    prompts: ["Anong oras po kayo open?", "Magkano po ang rate?", "Pwede po bang magpa-refund?"],
+    thanks: "You’re welcome po!",
     hours: `Open po ang MARTA at NILA ${hours}. Two hours po ang bawat slot.`,
     rates: "Fina-finalize pa po ang rates. Check po ang Courts & Rates para sa updates.",
     booking: "Pili po kayo ng court at time sa Booking Hub. Pwede po ang guest booking kahit walang account.",
@@ -70,7 +88,9 @@ export function getVenueReply(input: string, language: ChatLanguage): ChatReply 
   const question = input.toLowerCase();
 
   if (hasPrivateChatDetails(input)) return { text: copy.private, link: "lookup" };
-  if (/refund|non-refundable|cancel/.test(question)) {
+  if (/^(?:hi|hey|hello|kumusta|kamusta)(?: po)?[!.? ]*$/.test(question)) return { text: copy.greeting };
+  if (/^(?:thanks|thank you|salamat|maraming salamat)(?: po)?[!.? ]*$/.test(question)) return { text: copy.thanks };
+  if (/refund|non-refundable|cancel|kansela|ibalik.*bayad/.test(question)) {
     return {
       text: language === "en"
         ? VENUE_CONFIG.policyStatement
@@ -83,13 +103,13 @@ export function getVenueReply(input: string, language: ChatLanguage): ChatReply 
   if (/\b(?:rates?|prices?|cost|magkano|presyo|bayad)\b|how much/.test(question)) {
     return { text: copy.rates, link: "rates" };
   }
-  if (/opening hours?|\bhours\b|\bwhat time.*open|\banong oras|\boras ng bukas|\bclosing time/.test(question)) {
+  if (/opening hours?|\bhours\b|\bwhat time.*open|\banong oras|\boras ng bukas|\b(?:ilang oras|kailan.*bukas|bukas po ba)|\bclosing time/.test(question)) {
     return { text: copy.hours, link: "booking" };
   }
-  if (/\b(?:book(?:ing)?|reserve|reservation|slots?|availability|available|schedule)\b|may bakante/.test(question)) {
+  if (/\b(?:book(?:ing)?|reserve|reservation|slots?|availability|available|schedule)\b|\b(?:bakante|iskedyul|reserba\w*|magpa-?reserba|mag-?book|mag-?pareserba)\b/.test(question)) {
     return { text: copy.booking, link: "booking" };
   }
-  if (/\b(?:location|address|directions|where|saan)\b/.test(question)) {
+  if (/\b(?:location|address|directions|where|saan|nasaan|matatagpuan)\b/.test(question)) {
     return { text: copy.visit, link: "visit" };
   }
 }

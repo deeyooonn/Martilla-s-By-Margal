@@ -48,14 +48,14 @@ function BookingDetails({ reference }: { reference: string }) {
   const confirmed = booking?.status === "Confirmed";
   const cancelled = booking?.status === "Cancelled";
   const heading = confirmed
-    ? "Your demo booking is confirmed."
+    ? "Demo booking confirmed"
     : cancelled
       ? "This booking was cancelled."
       : "Payment is pending verification.";
 
   return (
     <HubShell activeView="lookup">
-      <div className="mx-auto flex max-w-2xl flex-col gap-5">
+      <div className="flex max-w-2xl flex-col gap-5">
         <Link href="/hub?view=lookup" className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-blue-700 underline-offset-4 hover:underline">
           <ArrowLeft className="size-4 stroke-[1.75]" aria-hidden="true" />
           Find my booking

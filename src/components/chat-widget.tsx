@@ -5,10 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
-import { ArrowUpRight, Clock, MessageCircle, Send, X } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
 import { BallIcon } from "@/components/brand-logo";
 import { CHAT_COPY, CHAT_LIMIT, CHAT_LINKS, getVenueReply, type ChatLanguage, type ChatReply } from "@/lib/venue-chat";
-import { venueClock } from "@/lib/venue-time";
 
 interface ChatMessage extends ChatReply {
   sender: "assistant" | "user";
@@ -211,22 +210,19 @@ export function ChatWidget({ children }: { children: ReactNode }) {
         )}
       </AnimatePresence>
 
-      <div className="flex items-center gap-2">
-        {pathname === "/hub" && <ManilaClock />}
-        <motion.button
-          ref={triggerRef}
-          type="button"
-          onClick={() => open ? closeChat() : setOpen(true)}
-          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-          transition={transition}
-          aria-expanded={open}
-          aria-controls={open ? panelId : undefined}
-          className="outline-action pointer-events-auto whitespace-nowrap [--action-background:var(--surface-card)]"
-        >
-          {open ? <X size={17} strokeWidth={1.75} aria-hidden="true" /> : <MessageCircle size={17} strokeWidth={1.75} aria-hidden="true" />}
-          {open ? "Close chat" : "Ask a question"}
-        </motion.button>
-      </div>
+      <motion.button
+        ref={triggerRef}
+        type="button"
+        onClick={() => open ? closeChat() : setOpen(true)}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+        transition={transition}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        className="outline-action pointer-events-auto whitespace-nowrap [--action-background:var(--surface-card)]"
+      >
+        {open ? <X size={17} strokeWidth={1.75} aria-hidden="true" /> : <MessageCircle size={17} strokeWidth={1.75} aria-hidden="true" />}
+        {open ? "Close chat" : "Ask a question"}
+      </motion.button>
     </div>
   );
 
@@ -235,26 +231,5 @@ export function ChatWidget({ children }: { children: ReactNode }) {
       {children}
       {widget}
     </>
-  );
-}
-
-function ManilaClock() {
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    const update = () => setNow(new Date());
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return (
-    <div className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-concrete-200 bg-surface px-2.5 text-xs text-slate-600">
-      <Clock size={14} aria-hidden="true" />
-      <span className="sr-only">Manila time</span>
-      <time className="whitespace-nowrap tabular-nums text-navy-900" dateTime={now?.toISOString()}>
-        {now ? venueClock.format(now) : "—"}
-      </time>
-    </div>
   );
 }

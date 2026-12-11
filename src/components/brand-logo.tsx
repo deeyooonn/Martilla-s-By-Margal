@@ -21,7 +21,7 @@ export function BrandLogo({
         alt=""
         width={960}
         height={640}
-        className={`block h-auto ${size === "sm" ? "w-32" : "w-32 sm:w-[150px]"}`}
+        className={`block h-auto ${size === "sm" ? "w-20 sm:w-24" : "w-32 sm:w-[150px]"}`}
       />
     </Link>
   );

@@ -10,20 +10,17 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("desk@margal.placeholder");
-  const [password, setPassword] = useState("margal-staff-2026");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      setError(true);
-      return;
-    }
-    setError(false);
+    if (loading) return;
+    setError("");
     setLoading(true);
     try {
       const res = await fetch("/api/admin/auth/login", {
@@ -32,12 +29,13 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email, password }),
       });
       if (res.ok) {
-        router.push("/admin");
+        router.replace("/admin");
       } else {
-        setError(true);
+        const data = await res.json().catch(() => null);
+        setError(data?.error || "Unable to sign in. Try again.");
       }
     } catch {
-      setError(true);
+      setError("Unable to reach the staff sign-in service. Try again.");
     } finally {
       setLoading(false);
     }
@@ -79,7 +77,7 @@ export default function AdminLoginPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="staff-email" className="text-xs font-medium text-navy-900">
                 Staff email
@@ -87,6 +85,7 @@ export default function AdminLoginPage() {
               <input
                 id="staff-email"
                 type="email"
+                autoComplete="username"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -110,6 +109,7 @@ export default function AdminLoginPage() {
                 <input
                   id="staff-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -135,15 +135,16 @@ export default function AdminLoginPage() {
                 role="alert"
                 className="rounded bg-error-50 text-red-600 px-3 py-2 text-xs"
               >
-                Enter both your staff email and password to continue.
+                {error}
               </p>
             )}
 
             <button
               type="submit"
+              disabled={loading}
               className="w-full workspace-action"
             >
-              <span>Sign in to Admin</span>
+              <span>{loading ? "Signing in?" : "Sign in"}</span>
               <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
             </button>
           </form>

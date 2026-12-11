@@ -113,12 +113,13 @@
   }
 
   .primary-action {
-    background-color: color-mix(in srgb, var(--color-rally-400) 88%, var(--color-white));
-    color: var(--color-cta-ink);
+    background-color: var(--surface-held);
+    border-color: color-mix(in oklab, var(--color-rally-400) 30%, transparent);
+    color: var(--surface-ink);
   }
 
   .primary-action:hover:not(:disabled) {
-    background-color: var(--color-rally-400);
+    border-color: color-mix(in oklab, var(--color-rally-400) 60%, transparent);
   }
 
   :is(.primary-action, .workspace-action) {
@@ -220,10 +221,6 @@
   background-color: var(--surface-bg);
 }
 
-.stitch-night-court {
-  background: var(--surface-card) url("/images/courts/court-night-fence.jpg") center 55% / cover no-repeat;
-}
-
 .stitch-sign-in {
   background: var(--surface-bg) url("/images/courts/court-wide.jpg") center / cover no-repeat;
 }
@@ -252,7 +249,7 @@
   z-index: -1;
   background: var(--sidebar-photo);
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.58;
 }
 
 .booking-sidebar > div {

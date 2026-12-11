@@ -23,21 +23,20 @@ export function HubWorkspace() {
   const viewTransition = useTempoTransition({ duration: 0.18, ease: [0.2, 0, 0, 1] });
   const sheetTransition = useTempoTransition({ duration: reduceMotion ? 0 : 0.24, ease: [0.2, 0, 0, 1] });
 
-  const initialViewParam = searchParams.get("view");
-  const initialCourtParam = searchParams.get("court");
+  const viewParam = searchParams.get("view");
+  const view: HubView = viewParam === "rates" || viewParam === "lookup" ? viewParam : "schedule";
+  const courtParam = searchParams.get("court");
+  const selectedCourt: CourtId = courtParam === "MARTA" || courtParam === "NILA" ? courtParam : "BOTH";
 
-  const [view, setView] = useState<HubView>(
-    initialViewParam === "rates" || initialViewParam === "lookup"
-      ? initialViewParam
-      : "schedule"
-  );
-  const [selectedCourt, setSelectedCourt] = useState<CourtId>(
-    initialCourtParam === "MARTA" ||
-      initialCourtParam === "NILA" ||
-      initialCourtParam === "BOTH"
-      ? initialCourtParam
-      : "BOTH"
-  );
+  function viewHref(nextView: HubView, court: CourtId) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextView === "schedule") params.delete("view");
+    else params.set("view", nextView);
+    if (court === "BOTH") params.delete("court");
+    else params.set("court", court);
+    const query = params.toString();
+    return query ? "/hub?" + query : "/hub";
+  }
   const [now, setNow] = useState<Date | null>(null);
   const [dayChoice, setSelectedDay] = useState("");
   const days = now ? getVenueDays(now) : [];
@@ -52,6 +51,7 @@ export function HubWorkspace() {
   const currentSchedule = schedule?.date === selectedDay ? schedule : null;
   const dayBlocked = currentSchedule?.blocked ?? false;
   const slots = currentSchedule?.slots ?? [];
+  const displayRate = (value: string) => value.startsWith("Rates TBD") ? "To be announced" : value;
   const [rates, setRates] = useState({
     martaPerBlock: VENUE_CONFIG.rates.martaPerBlock,
     nilaPerBlock: VENUE_CONFIG.rates.nilaPerBlock,
@@ -130,14 +130,6 @@ export function HubWorkspace() {
       })
       .catch(() => { });
   }, []);
-
-  useEffect(() => {
-    if (initialViewParam === "rates" || initialViewParam === "lookup") {
-      setView(initialViewParam);
-    } else if (initialViewParam === null) {
-      setView("schedule");
-    }
-  }, [initialViewParam]);
 
   const showMarta = selectedCourt === "MARTA" || selectedCourt === "BOTH";
   const showNila = selectedCourt === "NILA" || selectedCourt === "BOTH";
@@ -227,7 +219,7 @@ export function HubWorkspace() {
   };
 
   return (
-    <HubShell activeView={view} onSelectView={setView}>
+    <HubShell activeView={view} onSelectView={(nextView) => router.push(viewHref(nextView, selectedCourt), { scroll: false })}>
       <AnimatePresence initial={false}>
         <motion.div
           key={view}
@@ -242,17 +234,17 @@ export function HubWorkspace() {
               <h1 className="font-display text-[26px] md:text-[30px] leading-[1.1] text-navy-900">
                 Schedule &amp; availability
               </h1>
-              <p className="mt-1 text-sm text-slate-600">Demo schedule. You can try a booking without making a payment.</p>
+              <p className="mt-1 text-sm text-slate-600">Try the booking demo. No payment is collected.</p>
             </div>
 
-            <TwoPaddleSwitcher value={selectedCourt} onChange={setSelectedCourt} compact showButtons={false} />
+            <TwoPaddleSwitcher value={selectedCourt} onChange={(court) => router.replace(viewHref(view, court), { scroll: false })} compact showButtons={false} />
           </div>
 
           {/* 7-Day Week Selector */}
           <div className="surface-panel p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-slate-600">
-                Select a day (7-day window)
+                Select a day
               </span>
               <span className="font-body text-xs text-navy-900">
                 {selectedDay ? formatVenueDay(selectedDay) : ""}
@@ -273,7 +265,7 @@ export function HubWorkspace() {
                     onClick={() => setSelectedDay(day)}
                     aria-label={label}
                     aria-pressed={active}
-                    className="outline-action flex-col gap-0.5 px-1 py-1.5 text-xs"
+                    className="outline-action min-w-0 flex-col gap-0.5 px-0 py-1.5 text-xs sm:px-1"
                   >
                     <span className="text-xs font-medium">{dow}</span>
                     <span className="font-body text-xs">{num}</span>
@@ -316,33 +308,33 @@ export function HubWorkspace() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-concrete-200 bg-paper-50">
-                    <th className="py-2 px-4 font-accent italic uppercase tracking-wider text-xs text-slate-600">
+                    <th className="py-2 px-1.5 sm:px-4 font-accent italic uppercase tracking-wider text-xs text-slate-600">
                       Time
                     </th>
                     {showMarta && (
-                      <th className="py-2 px-4 text-center font-accent italic uppercase tracking-wider text-xs text-blue-700">
+                      <th className="py-2 px-1.5 sm:px-4 text-center font-accent italic uppercase tracking-wider text-xs text-blue-700">
                         <span className="inline-flex items-center gap-1.5">
                           <span
-                            className="w-2 h-2 rounded-full bg-blue-700"
+                            className="hidden size-2 rounded-full sm:inline-block bg-blue-700"
                             aria-hidden="true"
                           />
-                          MARTA (Court 1)
+                          MARTA <span className="hidden sm:inline">(Court 1)</span>
                         </span>
                       </th>
                     )}
                     {showNila && (
-                      <th className="py-3 px-4 text-center font-accent italic uppercase tracking-wider text-xs text-red-600 dark:text-red-400">
+                      <th className="py-3 px-1.5 sm:px-4 text-center font-accent italic uppercase tracking-wider text-xs text-red-600 dark:text-red-400">
                         <span className="inline-flex items-center gap-1.5">
                           <span
-                            className="w-2 h-2 rounded-full bg-red-600"
+                            className="hidden size-2 rounded-full sm:inline-block bg-red-600"
                             aria-hidden="true"
                           />
-                          NILA (Court 2)
+                          NILA <span className="hidden sm:inline">(Court 2)</span>
                         </span>
                       </th>
                     )}
                     {selectedCourt === "BOTH" && (
-                      <th className="py-3 px-4 text-center font-accent italic uppercase tracking-wider text-xs text-navy-900">
+                      <th className="py-3 px-1.5 sm:px-4 text-center font-accent italic uppercase tracking-wider text-xs text-navy-900">
                         Book Both
                       </th>
                     )}
@@ -366,12 +358,14 @@ export function HubWorkspace() {
                         key={timeLabel}
                         className="hover:bg-paper-50/70 transition-colors"
                       >
-                        <td className="py-2 lg:py-2 px-4 font-body text-xs text-navy-900 tabular-nums whitespace-nowrap">
-                          {timeLabel}
+                        <td className="py-2 lg:py-2 px-1.5 sm:px-4 font-body text-xs text-navy-900 tabular-nums sm:whitespace-nowrap">
+                          <span className="block sm:inline">{timeLabel.split(" to ")[0]}</span>
+                          <span className="sr-only sm:not-sr-only"> to </span>
+                          <span className="block sm:inline">{timeLabel.split(" to ")[1]}</span>
                         </td>
 
                         {showMarta && (
-                          <td className="py-2 lg:py-2 px-4 text-center">
+                          <td className="py-2 lg:py-2 px-1.5 sm:px-4 text-center">
                             <SlotCell
                               status={martaStatus}
                               variant="marta"
@@ -383,7 +377,7 @@ export function HubWorkspace() {
                         )}
 
                         {showNila && (
-                          <td className="py-2 lg:py-2 px-4 text-center">
+                          <td className="py-2 lg:py-2 px-1.5 sm:px-4 text-center">
                             <SlotCell
                               status={nilaStatus}
                               variant="nila"
@@ -395,19 +389,19 @@ export function HubWorkspace() {
                         )}
 
                         {selectedCourt === "BOTH" && (
-                          <td className="py-2 lg:py-2 px-4 text-center">
+                          <td className="py-2 lg:py-2 px-1.5 sm:px-4 text-center">
                             {bothAvailable ? (
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleOpenBooking(timeLabel, "BOTH")
                                 }
-                                className="outline-action min-h-10 text-xs"
+                                className="outline-action min-h-11 px-1.5 text-[11px] sm:min-h-10 sm:px-3.5 sm:text-xs"
                               >
                                 Book both
                               </button>
                             ) : (
-                              <span className="inline-flex items-center rounded-md bg-concrete-200/55 text-slate-600 border border-concrete-200 px-3 py-0.5 text-xs">
+                              <span className="inline-flex items-center rounded-md bg-concrete-200/55 text-slate-600 border border-concrete-200 px-1 py-0.5 text-[11px] sm:px-3 sm:text-xs">
                                 Unavailable
                               </span>
                             )}
@@ -421,90 +415,59 @@ export function HubWorkspace() {
             </div>
             )}
 
-            <p className="text-xs text-slate-600 px-6 py-4 border-t border-concrete-200">
-              {VENUE_CONFIG.policyStatement}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-concrete-200 px-4 py-3 text-xs text-slate-600">
+              <span>No payment is collected for demo bookings.</span>
+              <Link href="/policies" className="min-h-11 inline-flex items-center text-blue-700 underline-offset-4 hover:underline">Booking policies</Link>
+            </div>
           </div>
         </div>
       )}
 
       {view === "rates" && (
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <span className="font-body text-xs text-slate-600">
-              COURTS &amp; RATES
-            </span>
-            <h1 className="font-display text-[26px] md:text-[34px] text-navy-900">
-              MARTA, NILA, and session rates
-            </h1>
+        <div className="flex flex-col gap-6">
+          <div className="border-b border-concrete-200 pb-4">
+            <h1 className="font-display text-3xl leading-tight text-navy-900 sm:text-4xl">Courts &amp; rates</h1>
+            <p className="mt-2 text-sm text-slate-600">Two covered courts at {VENUE_CONFIG.locationLabel}. Each session lasts {VENUE_CONFIG.slotDurationHours} hours.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="surface-panel p-6 flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20 px-3 py-1">
-                  <span className="font-accent italic font-bold uppercase text-xs tracking-wider">
-                    MARTA
-                  </span>
-                </span>
-                <span className="text-xs text-slate-600">Court 1</span>
+          <div className="grid gap-4 md:grid-cols-2">
+            {Object.values(VENUE_CONFIG.courts).map((court) => (
+              <div key={court.id} className="surface-panel min-w-0 p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className={`font-accent text-2xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"}`}>{court.name}</h2>
+                  <span className="text-sm text-slate-600">{court.secondaryLabel}</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{court.description}</p>
               </div>
-              <p className="text-sm text-slate-600">
-                Covered regulation pickleball court, bookable in fixed 2-hour blocks.
-              </p>
-            </div>
-
-            <div className="surface-panel p-6 flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center rounded-md bg-red-600/10 text-red-600 dark:text-red-400 border border-red-600/20 px-3 py-1">
-                  <span className="font-accent italic font-bold uppercase text-xs tracking-wider">
-                    NILA
-                  </span>
-                </span>
-                <span className="text-xs text-slate-600">Court 2</span>
-              </div>
-              <p className="text-sm text-slate-600">
-                Side-by-side covered court, bookable individually or combined with MARTA.
-              </p>
-            </div>
+            ))}
           </div>
 
-          <div className="surface-panel p-6 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-[22px] text-navy-900">
-                Court rates (PHP)
-              </h2>
-              <span className="rounded-full border border-concrete-200 px-3 py-1 text-xs text-slate-600">
-                Rates TBD · PLACEHOLDER
-              </span>
-            </div>
+          <div className="surface-panel flex flex-col gap-4 p-4 sm:p-6">
+            <h2 className="font-display text-2xl text-navy-900">Session rates</h2>
             <dl className="divide-y divide-concrete-200 text-sm">
               <div className="py-2.5 flex items-center justify-between gap-2">
                 <dt className="text-navy-900">MARTA (Court 1), 2 hours</dt>
                 <dd className="font-body text-xs text-slate-600">
-                  {rates.martaPerBlock}
+                  {displayRate(rates.martaPerBlock)}
                 </dd>
               </div>
               <div className="py-2.5 flex items-center justify-between gap-2">
                 <dt className="text-navy-900">NILA (Court 2), 2 hours</dt>
                 <dd className="font-body text-xs text-slate-600">
-                  {rates.nilaPerBlock}
+                  {displayRate(rates.nilaPerBlock)}
                 </dd>
               </div>
               <div className="py-2.5 flex items-center justify-between gap-2">
                 <dt className="text-navy-900">Both courts (MARTA + NILA)</dt>
                 <dd className="text-xs text-slate-600">
-                  {rates.bothCourtsPerBlock}
+                  {displayRate(rates.bothCourtsPerBlock)}
                 </dd>
               </div>
             </dl>
             <div>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCourt("BOTH");
-                  setView("schedule");
-                }}
+                onClick={() => router.push(viewHref("schedule", "BOTH"), { scroll: false })}
                 className="primary-action"
               >
                 Book both courts
@@ -515,14 +478,9 @@ export function HubWorkspace() {
       )}
 
       {view === "lookup" && (
-        <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
+        <div className="flex w-full max-w-2xl flex-col gap-6">
           <div className="border-b border-concrete-200 pb-4">
-            <span className="font-body text-xs text-slate-600">
-              NO ACCOUNT REQUIRED
-            </span>
-            <h1 className="font-display text-[26px] md:text-[36px] text-navy-900 mt-1">
-              Find My Booking
-            </h1>
+            <h1 className="font-display text-3xl leading-tight text-navy-900 sm:text-4xl">Find my booking</h1>
           </div>
 
           <form
@@ -546,8 +504,8 @@ export function HubWorkspace() {
                   setLookupQuery(e.target.value);
                   setLookupSubmitted(false);
                 }}
-                placeholder="e.g. MRT-2026-0419 or 0917 412 8890"
-                className="flex-1 rounded-md border border-concrete-200 bg-paper-50 px-3.5 py-2.5 min-h-[44px] text-sm text-ink-900"
+                placeholder="MRT-2026-0419"
+                className="min-w-0 flex-1 rounded-md border border-concrete-200 bg-paper-50 px-3.5 py-2.5 min-h-[44px] text-sm text-ink-900"
               />
               <button
                 type="submit"
@@ -684,11 +642,11 @@ export function HubWorkspace() {
                   <div className="py-2.5 flex justify-between">
                     <dt className="text-slate-600">Rate</dt>
                     <dd className="font-medium text-slate-600">
-                      {activeSlot.court === "BOTH"
+                      {displayRate(activeSlot.court === "BOTH"
                         ? rates.bothCourtsPerBlock
                         : activeSlot.court === "MARTA"
                           ? rates.martaPerBlock
-                          : rates.nilaPerBlock}
+                          : rates.nilaPerBlock)}
                     </dd>
                   </div>
                 </dl>
@@ -830,7 +788,7 @@ function SlotCell({
       <button
         type="button"
         onClick={onSelect}
-        className={`outline-action min-h-10 text-xs ${cls}`}
+        className={`outline-action min-h-11 px-1.5 text-[11px] sm:min-h-10 sm:px-3.5 sm:text-xs ${cls}`}
       >
         Available
       </button>
@@ -849,8 +807,8 @@ const slotBadgeStyle = {
 
 function SlotBadge({ status }: { status: keyof typeof slotBadgeStyle }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-control border px-2 py-0.5 text-xs font-medium ${slotBadgeStyle[status]}`}>
-      <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-current opacity-70" />
+    <span className={`inline-flex items-center gap-1 rounded-control border px-1 py-0.5 text-[11px] font-medium sm:gap-1.5 sm:px-2 sm:text-xs ${slotBadgeStyle[status]}`}>
+      <span aria-hidden="true" className="hidden size-1 shrink-0 rounded-full bg-current opacity-70 sm:inline-block" />
       {status}
     </span>
   );

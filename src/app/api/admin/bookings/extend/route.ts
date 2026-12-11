@@ -1,8 +1,11 @@
+import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
 import { VENUE_CONFIG } from "@/config/venue";
 import { createBookingRecord, readDb } from "@/lib/store";
 
 export async function POST(req: NextRequest) {
+  const denied = requireStaff(req);
+  if (denied) return denied;
   try {
     const body = (await req.json()) as {
       reference?: string;

@@ -1,13 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
-import { Calendar, LayoutGrid, Search, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, LayoutGrid, Search, ArrowLeft } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { BrandHomeLink } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { venueClock } from "@/lib/venue-time";
 
 export type HubView = "schedule" | "rates" | "lookup";
 
@@ -48,17 +49,38 @@ const NAV_ITEMS: Array<{
   ];
 
 export function HubShell({ activeView, onSelectView, children }: HubShellProps) {
+  const [now, setNow] = useState<Date | null>(null);
   const reduceMotion = useShouldReduceMotion();
   const selectionTransition = useTempoTransition({
     duration: reduceMotion ? 0 : 0.2,
     ease: [0.2, 0, 0, 1],
   });
 
+  useEffect(() => {
+    const updateClock = () => setNow(new Date());
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const clock = (
+    <div className="inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-600">
+      <Clock size={14} aria-hidden="true" />
+      <span className="hidden sm:inline">Manila time</span>
+      <span className="sr-only sm:hidden">Manila time</span>
+      <time className="whitespace-nowrap tabular-nums text-navy-900" dateTime={now?.toISOString()}>
+        {now ? venueClock.format(now) : "—"}
+      </time>
+    </div>
+  );
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-navy-900">
       <aside className="stitch-sidebar booking-sidebar hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-surface border-r border-concrete-200 p-6 shrink-0">
-        <div className="flex flex-col gap-8">
-          <BrandHomeLink />
+        <div className="flex flex-col gap-4">
+          <div className="flex justify-center">
+            <BrandHomeLink />
+          </div>
 
           <nav aria-label="Booking Hub views" className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
@@ -121,7 +143,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
         <div className="flex flex-col gap-4 pt-6 border-t border-concrete-200">
           <div className="rounded border border-concrete-200 bg-paper-50 p-3">
             <span className="text-xs font-medium text-navy-900 block">
-              Guest checkout only
+              Book as a guest
             </span>
             <span className="text-xs text-slate-600 block">
               No player account needed.
@@ -143,9 +165,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
           <BrandHomeLink />
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/" className="text-xs font-medium text-blue-700">
-              Home
-            </Link>
+            {clock}
           </div>
         </div>
         <nav
@@ -201,16 +221,11 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
           </span>
           <div className="flex items-center gap-4">
             <ThemeToggle />
-            <Link
-              href="/"
-              className="text-xs text-navy-900 hover:text-blue-700"
-            >
-              ← Back to home
-            </Link>
+            {clock}
           </div>
         </header>
 
-        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 md:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 md:p-8 w-full">
           {children}
         </main>
 

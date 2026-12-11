@@ -1,7 +1,10 @@
+import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
 import { createBookingRecord } from "@/lib/store";
 
 export async function POST(req: NextRequest) {
+  const denied = requireStaff(req);
+  if (denied) return denied;
   try {
     const body = (await req.json()) as {
       court?: "MARTA" | "NILA";

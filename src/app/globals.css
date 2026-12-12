@@ -248,7 +248,19 @@
 }
 
 .landing-hero-photo {
+  border-radius: 1.5rem;
   box-shadow: 0 12px 40px -18px color-mix(in srgb, var(--color-brand-navy) 35%, transparent);
+}
+
+.showcase-track {
+  --showcase-height: clamp(12rem, 45vw, 29rem);
+  height: calc(var(--showcase-height) + 2rem);
+}
+
+.showcase-photo {
+  height: var(--showcase-height);
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--color-cta-ink) 45%, transparent);
 }
 
 .cursor-glow {

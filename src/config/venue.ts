@@ -110,3 +110,8 @@ export const VENUE_CONFIG: VenueConfig = {
     "10:00 PM to 12:00 AM",
   ],
 };
+
+export function publishedContactDetail(value?: string) {
+  const detail = value?.trim();
+  return detail && !detail.toLowerCase().includes("placeholder") ? detail : "";
+}

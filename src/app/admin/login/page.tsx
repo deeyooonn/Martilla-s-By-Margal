@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
-import { BrandHomeLink } from "@/components/brand-logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -45,8 +45,8 @@ export default function AdminLoginPage() {
     <div className="min-h-screen flex flex-col bg-paper-50 text-navy-900">
       {/* Minimal Blended Gradient Header (Stitch AdminLogin) */}
       <header className="stitch-header border-b border-concrete-200/40 bg-paper-50 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-4">
-          <BrandHomeLink />
+        <div className="max-w-6xl mx-auto px-4 md:px-8 py-1 flex items-center justify-between gap-2">
+          <BrandLogo size="sm" />
 
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
@@ -133,7 +133,7 @@ export default function AdminLoginPage() {
             {error && (
               <p
                 role="alert"
-                className="rounded bg-error-50 text-red-600 px-3 py-2 text-xs"
+                className="rounded bg-error-50 text-red-600 dark:text-red-400 px-3 py-2 text-xs"
               >
                 {error}
               </p>
@@ -144,7 +144,7 @@ export default function AdminLoginPage() {
               disabled={loading}
               className="w-full workspace-action"
             >
-              <span>{loading ? "Signing in?" : "Sign in"}</span>
+              <span>{loading ? "Signing in..." : "Sign in"}</span>
               <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
             </button>
           </form>

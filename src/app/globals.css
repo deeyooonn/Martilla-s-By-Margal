@@ -4,15 +4,13 @@
 
 :root {
   --surface-bg: #F6F4EF;
-  --surface-card: #FFFFFF;
+  --surface-card: #FFFEFB;
   --surface-ink: #0B1220;
   --surface-navy: #021B4E;
   --surface-slate: #5B6475;
-  --surface-border: #D9D8D3;
+  --surface-border: #DCDCD6;
   --surface-blue: #0E427A;
   --surface-held: #FDE4C8;
-  --primary-action-bg: var(--surface-held);
-  --primary-action-accent: var(--color-rally-400);
   --surface-success-bg: #F0FDF4;
   --surface-success-text: #14532D;
   --surface-error-bg: #FEF2F2;
@@ -21,16 +19,14 @@
 
 .dark {
   color-scheme: dark;
-  --surface-bg: #0B1220;
-  --surface-card: #131A26;
+  --surface-bg: #101A2A;
+  --surface-card: #172438;
   --surface-ink: #F3F4F6;
   --surface-navy: #F3F4F6;
-  --surface-slate: #9CA3AF;
-  --surface-border: #37435A;
+  --surface-slate: #B1BED0;
+  --surface-border: #304057;
   --surface-blue: #60A5FA;
   --surface-held: color-mix(in srgb, var(--surface-card) 86%, var(--color-rally-400));
-  --primary-action-bg: color-mix(in srgb, var(--surface-card) 86%, var(--surface-blue));
-  --primary-action-accent: var(--surface-blue);
   --surface-success-bg: #052E16;
   --surface-success-text: #BBF7D0;
   --surface-error-bg: #450A0A;
@@ -71,8 +67,8 @@
   --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
 
   /* Radii (Section 7 & 11) */
-  --radius-card: 12px;
-  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
 .landing-navy {
@@ -118,14 +114,14 @@
   }
 
   .primary-action {
-    background-color: var(--primary-action-bg);
-    border-color: color-mix(in oklab, var(--primary-action-accent) 30%, transparent);
-    color: var(--surface-ink);
+    background-color: var(--color-rally-400);
+    border-color: color-mix(in oklab, var(--color-cta-ink) 30%, transparent);
+    color: var(--color-cta-ink);
   }
 
   .primary-action:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--primary-action-bg) 94%, var(--primary-action-accent));
-    border-color: color-mix(in oklab, var(--primary-action-accent) 60%, transparent);
+    background-color: color-mix(in srgb, var(--color-rally-400) 94%, var(--color-cta-ink));
+    border-color: color-mix(in oklab, var(--color-cta-ink) 60%, transparent);
   }
 
   :is(.primary-action, .workspace-action) {
@@ -222,42 +218,24 @@
   }
 }
 
-.stitch-header,
-.stitch-footer {
-  background-color: var(--surface-bg);
-}
-
+.venue-canvas,
 .stitch-sign-in {
-  background: var(--surface-bg) url("/images/courts/court-wide.jpg") center / cover no-repeat;
+  background-color: var(--surface-bg);
+  background-image: linear-gradient(155deg,
+    var(--surface-bg) 5%,
+    color-mix(in srgb, var(--surface-card) 88%, var(--surface-blue)) 55%,
+    var(--surface-bg) 94%);
 }
 
-.stitch-sidebar {
-  --sidebar-photo: url("/images/courts/court-night-fence.jpg") 60% 48% / cover no-repeat;
-  background: var(--surface-card) var(--sidebar-photo);
+.stitch-header {
+  background: color-mix(in srgb, var(--surface-bg) 94%, transparent);
+  backdrop-filter: blur(14px);
 }
 
-.stitch-sidebar > div {
-  background-color: var(--surface-card);
-  border-radius: var(--radius-card);
-  padding: 0.875rem;
+.stitch-footer {
+  background: var(--surface-bg);
 }
 
 .booking-sidebar {
-  position: relative;
-  isolation: isolate;
-  background: var(--surface-card);
-}
-
-.booking-sidebar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--sidebar-photo);
-  pointer-events: none;
-  opacity: 0.58;
-}
-
-.booking-sidebar > div {
-  background-color: color-mix(in srgb, var(--surface-card) 94%, transparent);
+  background: linear-gradient(165deg, var(--surface-card), var(--surface-bg) 80%);
 }

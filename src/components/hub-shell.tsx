@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { Calendar, Clock, LayoutGrid, Search, ArrowLeft } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
-import { BrandHomeLink } from "@/components/brand-logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { venueClock } from "@/lib/venue-time";
 
@@ -75,11 +75,11 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-navy-900">
-      <aside className="stitch-sidebar booking-sidebar hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-surface border-r border-concrete-200 p-6 shrink-0">
+    <div className="venue-canvas min-h-screen flex flex-col lg:flex-row text-navy-900">
+      <aside className="booking-sidebar hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-surface border-r border-concrete-200 p-6 shrink-0">
         <div className="flex flex-col gap-4">
           <div className="flex justify-center">
-            <BrandHomeLink />
+            <BrandLogo size="sm" />
           </div>
 
           <nav aria-label="Booking Hub views" className="flex flex-col gap-1">
@@ -161,8 +161,8 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
 
       {/* Mobile Header + Segmented View Bar */}
       <header className="stitch-header lg:hidden sticky top-0 z-30 bg-surface border-b border-concrete-200">
-        <div className="px-6 py-2.5 flex items-center justify-between gap-2">
-          <BrandHomeLink />
+        <div className="px-4 py-0.5 flex items-center justify-between gap-2">
+          <BrandLogo size="sm" />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             {clock}

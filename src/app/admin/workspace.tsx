@@ -14,10 +14,10 @@ import {
   ArrowLeftRight,
   X,
 } from "lucide-react";
-import { BrandHomeLink } from "@/components/brand-logo";
+import { BrandLogo } from "@/components/brand-logo";
 import { ScheduleDatePicker } from "@/components/schedule-date-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { VENUE_CONFIG } from "@/config/venue";
+import { publishedContactDetail, VENUE_CONFIG } from "@/config/venue";
 import {
   type BookingRecord,
   type TournamentMatch,
@@ -217,11 +217,11 @@ export default function AdminWorkspace() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-paper-50 text-ink-900">
+    <div className="venue-canvas min-h-screen flex flex-col lg:flex-row text-ink-900">
       <aside className="print:hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-paper-50 border-r border-concrete-200 p-6 shrink-0">
         <div className="relative z-10 flex flex-col gap-8">
           <div className="flex flex-col items-center">
-            <BrandHomeLink />
+            <BrandLogo size="sm" />
             <span className="rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20 px-2 py-0.5 font-accent italic font-bold uppercase text-xs">
               Staff
             </span>
@@ -301,7 +301,7 @@ export default function AdminWorkspace() {
             <div className="justify-self-start">
               <ThemeToggle />
             </div>
-            <BrandHomeLink />
+            <BrandLogo size="sm" />
             <Link href="/hub" className="justify-self-end text-xs font-medium text-blue-700">
               Player Hub
             </Link>
@@ -340,7 +340,8 @@ export default function AdminWorkspace() {
               </h1>
             </div>
             <div className="flex items-center gap-2.5">
-              <ThemeToggle />
+              <div className="hidden lg:block"><ThemeToggle /></div>
+              <button type="button" onClick={handleSignOut} className="outline-action lg:hidden">Sign out</button>
               <button
                 type="button"
                 onClick={() => setWalkInOpen(true)}
@@ -662,8 +663,7 @@ export default function AdminWorkspace() {
                   Rates &amp; Venue Settings
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
-                  Updates persist to the backend and immediately reflect in the
-                  Player Booking Hub.
+                  Rates appear in the booking hub. The address, phone and email appear on Contact us.
                 </p>
               </div>
 
@@ -707,11 +707,18 @@ export default function AdminWorkspace() {
                   />
                 </label>
 
+                <label className="flex flex-col gap-1 text-xs font-medium text-navy-900 sm:col-span-2">
+                  <span>Venue address</span>
+                  <input type="text" value={publishedContactDetail(settings.address)}
+                    onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+                    className="rounded-md border border-concrete-200 bg-paper-50 px-3 py-2.5 text-sm text-ink-900" />
+                </label>
+
                 <label className="flex flex-col gap-1 text-xs font-medium text-navy-900">
                   <span>Venue phone</span>
                   <input
                     type="text"
-                    value={settings.phone}
+                    value={publishedContactDetail(settings.phone)}
                     onChange={(e) =>
                       setSettings({ ...settings, phone: e.target.value })
                     }
@@ -723,7 +730,7 @@ export default function AdminWorkspace() {
                   <span>Venue email</span>
                   <input
                     type="email"
-                    value={settings.email}
+                    value={publishedContactDetail(settings.email)}
                     onChange={(e) =>
                       setSettings({ ...settings, email: e.target.value })
                     }

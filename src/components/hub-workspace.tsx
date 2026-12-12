@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
-import { Search, X, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Search, X, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
 import { VENUE_CONFIG, type CourtId } from "@/config/venue";
 import {
   type BookingRecord,
@@ -14,7 +15,6 @@ import {
 import type { PublicBooking } from "@/lib/public-booking";
 import { HubShell, type HubView } from "@/components/hub-shell";
 import { ScheduleDatePicker } from "@/components/schedule-date-picker";
-import { TwoPaddleSwitcher } from "@/components/two-paddle-switcher";
 import { formatVenueDay, getBlockPhase, getVenueDate } from "@/lib/venue-time";
 
 export function HubWorkspace() {
@@ -220,7 +220,7 @@ export function HubWorkspace() {
   };
 
   return (
-    <HubShell activeView={view} onSelectView={(nextView) => router.push(viewHref(nextView, selectedCourt), { scroll: false })}>
+    <HubShell activeView={view} onSelectView={(nextView) => router.push(viewHref(nextView, "BOTH"))}>
       <AnimatePresence initial={false}>
         <motion.div
           key={view}
@@ -233,14 +233,15 @@ export function HubWorkspace() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-col gap-0.5">
               <h1 className="font-display text-[26px] md:text-[30px] leading-[1.1] text-navy-900">
-                Schedule &amp; availability
+                {selectedCourt === "BOTH" ? "Schedule & availability" : `${selectedCourt} schedule`}
               </h1>
               <p className="mt-1 text-sm text-slate-600">Try the booking demo. No payment is collected.</p>
             </div>
 
-            <TwoPaddleSwitcher value={selectedCourt} onChange={(court) => router.replace(viewHref(view, court), { scroll: false })} compact showButtons={false} />
+            {selectedCourt !== "BOTH" && <Link href="/hub" className="text-action">Both courts</Link>}
           </div>
 
+          {selectedCourt === "BOTH" && <CourtScheduleLinks />}
           <div className="surface-panel flex flex-wrap items-center justify-between gap-3 p-3">
             <ScheduleDatePicker date={selectedDay} today={today} onChange={setSelectedDay} />
             {selectedDay && (
@@ -280,7 +281,7 @@ export function HubWorkspace() {
                 }}>Retry schedule</button>
               </div>
             ) : (
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Court availability by time">
+            <motion.div key={selectedDay} initial={reduceMotion ? false : { opacity: 0.72 }} animate={{ opacity: 1 }} transition={viewTransition} className="overflow-x-auto" tabIndex={0} role="region" aria-label="Court availability by time">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-concrete-200 bg-paper-50">
@@ -388,13 +389,9 @@ export function HubWorkspace() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </motion.div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-concrete-200 px-4 py-3 text-xs text-slate-600">
-              <span>No payment is collected for demo bookings.</span>
-              <Link href="/policies" className="min-h-11 inline-flex items-center text-blue-700 underline-offset-4 hover:underline">Booking policies</Link>
-            </div>
           </div>
         </div>
       )}
@@ -406,17 +403,7 @@ export function HubWorkspace() {
             <p className="mt-2 text-sm text-slate-600">Two covered courts at {VENUE_CONFIG.locationLabel}. Each session lasts {VENUE_CONFIG.slotDurationHours} hours.</p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {Object.values(VENUE_CONFIG.courts).map((court) => (
-              <div key={court.id} className="surface-panel min-w-0 p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className={`font-accent text-2xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"}`}>{court.name}</h2>
-                  <span className="text-sm text-slate-600">{court.secondaryLabel}</span>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{court.description}</p>
-              </div>
-            ))}
-          </div>
+          <CourtScheduleLinks describe />
 
           <div className="surface-panel flex flex-col gap-4 p-4 sm:p-6">
             <h2 className="font-display text-2xl text-navy-900">Session rates</h2>
@@ -690,6 +677,7 @@ export function HubWorkspace() {
                   <label className="flex items-start gap-2.5 pt-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      required
                       checked={policyAccepted}
                       onChange={(e) => setPolicyAccepted(e.target.checked)}
                       className="mt-1 w-4 h-4 rounded border-concrete-200 text-blue-700"
@@ -733,6 +721,29 @@ export function HubWorkspace() {
         )}
       </AnimatePresence>
     </HubShell>
+  );
+}
+
+function CourtScheduleLinks({ describe = false }: { describe?: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      {Object.values(VENUE_CONFIG.courts).map((court) => (
+        <Link key={court.id} href={`/hub?court=${court.id}`}
+          aria-label={`See ${court.name} schedule`}
+          className="group min-w-0 overflow-hidden rounded-card border border-concrete-200 bg-surface hover:border-blue-700/40">
+          <Image src={court.wallImage} alt={court.wallImageAlt} width={960} height={640}
+            sizes="(min-width: 1024px) 38vw, 50vw" className="h-20 w-full object-cover sm:h-28" />
+          <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4">
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className={`font-accent text-xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"}`}>{court.name}</span>
+              <span className="text-xs text-slate-600">{court.secondaryLabel}</span>
+            </span>
+            <ArrowRight aria-hidden="true" size={16} className="shrink-0 text-blue-700" />
+          </div>
+          {describe && <p className="px-3 pb-3 text-sm text-slate-600 sm:px-4">{court.description}</p>}
+        </Link>
+      ))}
+    </div>
   );
 }
 

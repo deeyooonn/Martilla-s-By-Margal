@@ -3,17 +3,15 @@ import Link from "next/link";
 
 export function BrandLogo({
   href = "/",
-  inverted = false,
   size = "md",
 }: {
   href?: string;
-  inverted?: boolean;
   size?: "sm" | "md";
 }) {
   return (
     <Link
       href={href}
-      className={`inline-flex shrink-0 rounded-control ${inverted ? "bg-white" : "dark:bg-white"}`}
+      className="inline-flex shrink-0 rounded-control"
       aria-label="Martila's Pickleball Court by Margal home"
     >
       <Image
@@ -21,17 +19,8 @@ export function BrandLogo({
         alt=""
         width={960}
         height={640}
-        className={`block h-auto ${size === "sm" ? "w-20 sm:w-24" : "w-32 sm:w-[150px]"}`}
+        className={`block h-auto ${size === "sm" ? "w-[120px]" : "w-32 sm:w-[150px]"}`}
       />
-    </Link>
-  );
-}
-
-export function BrandHomeLink() {
-  return (
-    <Link href="/" aria-label="Martila's home" className="inline-flex min-h-11 w-fit items-center gap-2 font-display text-xl italic text-navy-900">
-      <span aria-hidden="true" className="size-2 rounded-full bg-red-600" />
-      Martila&apos;s
     </Link>
   );
 }

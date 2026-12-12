@@ -90,7 +90,7 @@ export function ChatWidget({ children }: { children: ReactNode }) {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return children;
 
   const widget = (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-[min(23rem,calc(100vw-2rem))] flex-col items-end gap-2.5 sm:right-6">
+    <div className="pointer-events-none fixed bottom-2 right-3 sm:bottom-3 z-40 flex w-[min(23rem,calc(100vw-2rem))] flex-col items-end gap-2.5 sm:right-6">
       <AnimatePresence initial={false}>
         {open && (
           <motion.section
@@ -202,12 +202,13 @@ export function ChatWidget({ children }: { children: ReactNode }) {
         onClick={() => open ? closeChat() : setOpen(true)}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         transition={transition}
+        aria-label={open ? "Close chat" : "Ask a question"}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        className="outline-action pointer-events-auto whitespace-nowrap [--action-background:var(--surface-card)]"
+        className="outline-action pointer-events-auto size-11 rounded-full px-0 sm:w-auto sm:rounded-control sm:px-3 whitespace-nowrap [--action-background:var(--surface-card)]"
       >
         {open ? <X size={17} strokeWidth={1.75} aria-hidden="true" /> : <MessageCircle size={17} strokeWidth={1.75} aria-hidden="true" />}
-        {open ? "Close chat" : "Ask a question"}
+        <span className="hidden sm:inline">{open ? "Close chat" : "Ask a question"}</span>
       </motion.button>
     </div>
   );

@@ -118,9 +118,34 @@
   outline-offset: 6px;
 }
 
+.booking-time {
+  background: var(--surface-card);
+  border: 1px solid color-mix(in srgb, var(--surface-blue) 45%, var(--surface-border));
+  box-shadow: 0 3px 0 -1px var(--surface-border);
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+
+.dark .booking-time {
+  background: color-mix(in srgb, var(--surface-card) 88%, var(--surface-slate));
+}
+
+.booking-time:disabled {
+  background: color-mix(in srgb, var(--surface-card) 92%, var(--surface-slate));
+  border-color: color-mix(in srgb, var(--surface-slate) 50%, var(--surface-border));
+  border-style: dashed;
+  color: var(--surface-slate);
+  box-shadow: none;
+}
+
+.booking-time:focus-visible { outline-offset: 4px; }
+
 @media (hover: hover) and (pointer: fine) {
   .court-flashcard:hover {
     border-color: var(--court-edge);
+  }
+  .booking-time:hover:not(:disabled) {
+    background: var(--color-action-hover);
+    border-color: var(--surface-blue);
   }
 }
 

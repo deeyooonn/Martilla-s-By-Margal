@@ -90,7 +90,7 @@ export function CourtSchedule({ court, onCourtChange, date, today, onDateChange,
               {times.map(({ time, status }) => <motion.button key={time} type="button" disabled={status !== "Available"}
                 aria-label={`${time}, ${status}`} onClick={() => onBook(time, court)}
                 whileTap={reduce ? undefined : { scale: 0.98 }} transition={tokens.spring.press}
-                className="booking-time flex min-h-28 flex-col items-start justify-between gap-4 rounded-card bg-surface p-4 text-left text-navy-900 transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:bg-concrete-200/35 disabled:text-slate-600">
+                className="booking-time flex min-h-28 flex-col items-start justify-between gap-4 rounded-card p-4 text-left text-navy-900 disabled:cursor-not-allowed">
                 <span className="text-sm font-medium tabular-nums leading-relaxed">{time.replace(" to ", " – ")}</span>
                 {status === "Available" ? <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="self-end" /> : <span className="text-xs">{status}</span>}
               </motion.button>)}

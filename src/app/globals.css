@@ -3,8 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --surface-bg: #F6F4EF;
-  --surface-card: #FFFEFB;
+  --theme-light-bg: #EEEDE8;
+  --theme-dark-bg: #1C2530;
+  --surface-bg: var(--theme-light-bg);
+  --surface-card: #F5F4EF;
   --surface-ink: #0B1220;
   --surface-navy: #021B4E;
   --surface-slate: #5B6475;
@@ -19,8 +21,8 @@
 
 .dark {
   color-scheme: dark;
-  --surface-bg: #101A2A;
-  --surface-card: #172438;
+  --surface-bg: var(--theme-dark-bg);
+  --surface-card: #26313E;
   --surface-ink: #F3F4F6;
   --surface-navy: #F3F4F6;
   --surface-slate: #B1BED0;
@@ -92,6 +94,34 @@
   background: var(--surface-card);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-card);
+}
+
+.court-flashcard {
+  --court-edge: var(--surface-navy);
+  background: var(--surface-card);
+  border: 1px solid color-mix(in srgb, var(--surface-slate) 42%, var(--surface-border));
+  border-top: 4px solid var(--court-edge);
+  box-shadow: 0 5px 0 -1px var(--surface-border),
+    0 14px 24px -18px color-mix(in srgb, var(--color-cta-ink) 45%, transparent);
+  transition: border-color 180ms ease-out, background-color 180ms ease-out;
+}
+
+.court-flashcard[data-court="MARTA"] { --court-edge: var(--surface-blue); }
+.court-flashcard[data-court="NILA"] { --court-edge: var(--color-red-600); }
+.dark .court-flashcard[data-court="NILA"] { --court-edge: var(--color-red-400); }
+
+.dark .court-flashcard {
+  background: color-mix(in srgb, var(--surface-card) 90%, var(--surface-slate));
+}
+
+.court-flashcard:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .court-flashcard:hover {
+    border-color: var(--court-edge);
+  }
 }
 
 @layer components {
@@ -234,8 +264,8 @@
 }
 
 .landing-canvas {
-  --hero-blue: color-mix(in srgb, var(--surface-blue) 21%, transparent);
-  --hero-warm: color-mix(in srgb, var(--color-rally-400) 13%, transparent);
+  --hero-blue: color-mix(in srgb, var(--surface-blue) 7%, transparent);
+  --hero-warm: color-mix(in srgb, var(--color-rally-400) 4%, transparent);
   background-image:
     radial-gradient(ellipse 68% 31rem at 88% 19rem, var(--hero-blue), transparent),
     radial-gradient(ellipse 64% 25rem at 6% 9rem, var(--hero-warm), transparent),
@@ -243,9 +273,16 @@
 }
 
 .dark .landing-canvas {
-  --hero-blue: color-mix(in srgb, var(--color-blue-500) 44%, transparent);
-  --hero-warm: color-mix(in srgb, var(--color-red-400) 10%, transparent);
+  --hero-blue: color-mix(in srgb, var(--color-blue-500) 12%, transparent);
+  --hero-warm: color-mix(in srgb, var(--color-red-400) 4%, transparent);
 }
+
+.theme-ball {
+  background: color-mix(in srgb, var(--surface-card) 90%, var(--color-rally-400));
+}
+
+.theme-reveal-dark { background: var(--theme-dark-bg); }
+.theme-reveal-light { background: var(--theme-light-bg); }
 
 .landing-hero-photo {
   border-radius: 1.5rem;
@@ -253,9 +290,13 @@
 }
 
 .showcase-track {
-  --showcase-height: clamp(12rem, 45vw, 29rem);
+  --showcase-width: min(72vw, 44rem);
+  --showcase-height: calc(var(--showcase-width) * 0.7);
   height: calc(var(--showcase-height) + 2rem);
+  cursor: grab;
 }
+
+.showcase-track:active { cursor: grabbing; }
 
 .showcase-photo {
   height: var(--showcase-height);

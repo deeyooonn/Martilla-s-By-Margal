@@ -26,22 +26,22 @@ const NAV_ITEMS: Array<{
 }> = [
     {
       id: "schedule",
-      label: "Schedule & Calendar",
-      shortLabel: "Schedule",
+      label: "Book a court",
+      shortLabel: "Book",
       href: "/hub",
       icon: Calendar,
     },
     {
       id: "rates",
-      label: "Courts & Rates",
-      shortLabel: "Courts",
+      label: "Courts & rates",
+      shortLabel: "Rates",
       href: "/hub?view=rates",
       icon: LayoutGrid,
     },
     {
       id: "lookup",
-      label: "Find My Booking",
-      shortLabel: "Lookup",
+      label: "Find booking",
+      shortLabel: "Find booking",
       href: "/hub?view=lookup",
       icon: Search,
     },
@@ -184,14 +184,6 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
         </div>
 
         <div className="flex flex-col gap-4 pt-6 border-t border-concrete-200">
-          <div className="rounded border border-concrete-200 bg-paper-50 p-3">
-            <span className="text-xs font-medium text-navy-900 block">
-              Book as a guest
-            </span>
-            <span className="text-xs text-slate-600 block">
-              No player account needed.
-            </span>
-          </div>
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-sm text-blue-700 hover:underline"

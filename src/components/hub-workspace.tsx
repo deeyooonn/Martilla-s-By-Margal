@@ -13,8 +13,8 @@ import {
 } from "@/data/mock-schedule";
 import type { PublicBooking } from "@/lib/public-booking";
 import { HubShell, type HubView } from "@/components/hub-shell";
-import { ScheduleDatePicker } from "@/components/schedule-date-picker";
-import { formatVenueDay, getBlockPhase, getVenueDate } from "@/lib/venue-time";
+import { CourtSchedule } from "@/components/court-schedule";
+import { formatVenueDay, getVenueDate } from "@/lib/venue-time";
 
 export function HubWorkspace() {
   const router = useRouter();
@@ -26,13 +26,13 @@ export function HubWorkspace() {
   const viewParam = searchParams.get("view");
   const view: HubView = viewParam === "rates" || viewParam === "lookup" ? viewParam : "schedule";
   const courtParam = searchParams.get("court");
-  const selectedCourt: CourtId = courtParam === "MARTA" || courtParam === "NILA" ? courtParam : "BOTH";
+  const selectedCourt: CourtId | null = courtParam === "MARTA" || courtParam === "NILA" || courtParam === "BOTH" ? courtParam : null;
 
-  function viewHref(nextView: HubView, court: CourtId) {
+  function viewHref(nextView: HubView, court: CourtId | null) {
     const params = new URLSearchParams(searchParams.toString());
     if (nextView === "schedule") params.delete("view");
     else params.set("view", nextView);
-    if (court === "BOTH") params.delete("court");
+    if (!court) params.delete("court");
     else params.set("court", court);
     const query = params.toString();
     return query ? "/hub?" + query : "/hub";
@@ -131,11 +131,18 @@ export function HubWorkspace() {
       .catch(() => { });
   }, []);
 
-  const showMarta = selectedCourt === "MARTA" || selectedCourt === "BOTH";
-  const showNila = selectedCourt === "NILA" || selectedCourt === "BOTH";
 
   useEffect(() => {
-    if (activeSlot) closeBookingButton.current?.focus();
+    if (!activeSlot) return;
+    closeBookingButton.current?.focus();
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setActiveSlot(null);
+      bookingTrigger.current?.focus();
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
   }, [activeSlot]);
 
   const closeBooking = () => {
@@ -219,7 +226,7 @@ export function HubWorkspace() {
   };
 
   return (
-    <HubShell activeView={view} onSelectView={(nextView) => router.push(viewHref(nextView, "BOTH"))}>
+    <HubShell activeView={view} onSelectView={(nextView) => router.push(viewHref(nextView, null))}>
       <AnimatePresence initial={false}>
         <motion.div
           key={view}
@@ -228,170 +235,23 @@ export function HubWorkspace() {
           transition={viewTransition}
         >
       {view === "schedule" && (
-        <div className="flex flex-col gap-3.5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="flex flex-col gap-0.5">
-              <h1 className="font-display text-[26px] md:text-[30px] leading-[1.1] text-navy-900">
-                {selectedCourt === "BOTH" ? "Schedule & availability" : `${selectedCourt} schedule`}
-              </h1>
-              <p className="mt-1 text-sm text-slate-600">Try the booking demo. No payment is collected.</p>
-            </div>
-
-            {selectedCourt !== "BOTH" && <Link href="/hub" className="text-action">Both courts</Link>}
-          </div>
-
-          <div className="surface-panel flex flex-wrap items-center justify-between gap-3 p-3">
-            <ScheduleDatePicker date={selectedDay} today={today} onChange={setSelectedDay} />
-            {selectedDay && (
-              <p className="text-sm text-slate-600" aria-live="polite">
-                {formatVenueDay(selectedDay)}
-                {selectedDay < today ? " (past date)" : dayBlocked ? " (blocked)" : ""}
-              </p>
-            )}
-          </div>
-
-          {/* Side-by-Side Schedule Table */}
-          <div className="bg-surface border border-concrete-200 rounded-card overflow-hidden flex flex-col" aria-busy={!currentSchedule}>
-            <div className="px-4 py-2.5 border-b border-concrete-200 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-[19px] text-navy-900">
-                  8 two-hour blocks (8 AM–12 AM)
-                </h2>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  {(["Available", "Ongoing", "Booked", "Unavailable"] as const).map((status) => (
-                    <SlotBadge key={status} status={status} />
-                  ))}
-                </div>
-              </div>
-              <span className="text-xs text-slate-600">
-                Select an available slot
-              </span>
-            </div>
-
-            {!currentSchedule ? (
-              <p role="status" className="px-4 py-8 text-sm text-slate-600">Checking availability…</p>
-            ) : currentSchedule.failed ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6">
-                <p role="alert" className="text-sm text-slate-600">Couldn’t load the schedule. Try again in a moment.</p>
-                <button type="button" className="text-action" onClick={() => {
-                  setSchedule(null);
-                  setScheduleAttempt((value) => value + 1);
-                }}>Retry schedule</button>
-              </div>
-            ) : (
-            <motion.div key={selectedDay} initial={reduceMotion ? false : { opacity: 0.72 }} animate={{ opacity: 1 }} transition={viewTransition} className="overflow-x-auto" tabIndex={0} role="region" aria-label="Court availability by time">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-concrete-200 bg-paper-50">
-                    <th className="py-2 px-1.5 sm:px-4 font-accent italic uppercase tracking-wider text-xs text-slate-600">
-                      Time
-                    </th>
-                    {showMarta && (
-                      <th className="py-2 px-1.5 sm:px-4 text-center font-accent italic uppercase tracking-wider text-xs text-blue-700">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="hidden size-2 rounded-full sm:inline-block bg-blue-700"
-                            aria-hidden="true"
-                          />
-                          MARTA <span className="hidden sm:inline">(Court 1)</span>
-                        </span>
-                      </th>
-                    )}
-                    {showNila && (
-                      <th className="py-3 px-1.5 sm:px-4 text-center font-accent italic uppercase tracking-wider text-xs text-red-600 dark:text-red-400">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="hidden size-2 rounded-full sm:inline-block bg-red-600"
-                            aria-hidden="true"
-                          />
-                          NILA <span className="hidden sm:inline">(Court 2)</span>
-                        </span>
-                      </th>
-                    )}
-                    {selectedCourt === "BOTH" && (
-                      <th className="py-3 px-1.5 sm:px-4 text-center font-accent italic uppercase tracking-wider text-xs text-navy-900">
-                        Book Both
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-concrete-200">
-                  {VENUE_CONFIG.timeBlocks.map((timeLabel) => {
-                    const martaSlot = slots.find(
-                      (s) => s.court === "MARTA" && s.timeLabel === timeLabel
-                    );
-                    const nilaSlot = slots.find(
-                      (s) => s.court === "NILA" && s.timeLabel === timeLabel
-                    );
-                    const phase = now && selectedDay ? getBlockPhase(selectedDay, timeLabel, now) : "future";
-                    const martaStatus = getDisplayStatus(martaSlot?.status, phase);
-                    const nilaStatus = getDisplayStatus(nilaSlot?.status, phase);
-                    const bothAvailable = martaStatus === "Available" && nilaStatus === "Available";
-
-                    return (
-                      <tr
-                        key={timeLabel}
-                        className="hover:bg-paper-50/70 transition-colors"
-                      >
-                        <td className="py-2 lg:py-2 px-1.5 sm:px-4 font-body text-xs text-navy-900 tabular-nums sm:whitespace-nowrap">
-                          <span className="block sm:inline">{timeLabel.split(" to ")[0]}</span>
-                          <span className="sr-only sm:not-sr-only"> to </span>
-                          <span className="block sm:inline">{timeLabel.split(" to ")[1]}</span>
-                        </td>
-
-                        {showMarta && (
-                          <td className="py-2 lg:py-2 px-1.5 sm:px-4 text-center">
-                            <SlotCell
-                              status={martaStatus}
-                              variant="marta"
-                              onSelect={() =>
-                                handleOpenBooking(timeLabel, "MARTA")
-                              }
-                            />
-                          </td>
-                        )}
-
-                        {showNila && (
-                          <td className="py-2 lg:py-2 px-1.5 sm:px-4 text-center">
-                            <SlotCell
-                              status={nilaStatus}
-                              variant="nila"
-                              onSelect={() =>
-                                handleOpenBooking(timeLabel, "NILA")
-                              }
-                            />
-                          </td>
-                        )}
-
-                        {selectedCourt === "BOTH" && (
-                          <td className="py-2 lg:py-2 px-1.5 sm:px-4 text-center">
-                            {bothAvailable ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleOpenBooking(timeLabel, "BOTH")
-                                }
-                                className="outline-action min-h-11 px-1.5 text-[11px] sm:min-h-10 sm:px-3.5 sm:text-xs"
-                              >
-                                Book both
-                              </button>
-                            ) : (
-                              <span className="inline-flex items-center rounded-md bg-concrete-200/55 text-slate-600 border border-concrete-200 px-1 py-0.5 text-[11px] sm:px-3 sm:text-xs">
-                                Unavailable
-                              </span>
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </motion.div>
-            )}
-
-          </div>
-        </div>
+        <CourtSchedule
+          court={selectedCourt}
+          onCourtChange={(court) => router.push(viewHref("schedule", court), { scroll: false })}
+          date={selectedDay}
+          today={today}
+          onDateChange={setSelectedDay}
+          now={now}
+          slots={slots}
+          loading={!currentSchedule}
+          failed={!!currentSchedule?.failed}
+          blocked={dayBlocked}
+          onRetry={() => {
+            setSchedule(null);
+            setScheduleAttempt((value) => value + 1);
+          }}
+          onBook={handleOpenBooking}
+        />
       )}
 
       {view === "rates" && (
@@ -442,9 +302,10 @@ export function HubWorkspace() {
               <button
                 type="button"
                 onClick={() => router.push(viewHref("schedule", "BOTH"), { scroll: false })}
-                className="primary-action"
+                className="outline-action w-full bg-paper-50 sm:w-auto"
               >
                 Book both courts
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -490,7 +351,6 @@ export function HubWorkspace() {
                 <span>{searching ? "Searching..." : "Find booking"}</span>
               </button>
             </div>
-            <p className="text-xs leading-relaxed text-slate-600">Enter your full booking reference or the mobile number used to book.</p>
           </form>
 
           {lookupSubmitted && (
@@ -625,6 +485,8 @@ export function HubWorkspace() {
                   </div>
                 </dl>
 
+                <p className="text-xs text-slate-600">Demo booking. No payment collected.</p>
+
                 <form
                   id="guest-booking-form"
                   onSubmit={handleConfirmBooking}
@@ -732,59 +594,5 @@ export function HubWorkspace() {
         )}
       </AnimatePresence>
     </HubShell>
-  );
-}
-
-function getDisplayStatus(
-  status: ScheduleSlot["status"] | undefined,
-  phase: ReturnType<typeof getBlockPhase>,
-) {
-  if (phase === "past" || !status || status === "Unavailable") return "Unavailable";
-  if (phase === "current") return status === "Available" ? "Unavailable" : "Ongoing";
-  return status === "Held" ? "Booked" : status;
-}
-
-function SlotCell({
-  status,
-  variant,
-  onSelect,
-}: {
-  status: ReturnType<typeof getDisplayStatus>;
-  variant: "marta" | "nila";
-  onSelect: () => void;
-}) {
-  if (status === "Available") {
-    const cls =
-      variant === "marta"
-        ? "border-blue-700/25 text-blue-700"
-        : "border-red-600/25 text-red-600 dark:text-red-400 hover:border-red-600/40 hover:bg-red-600/5 hover:text-red-600 dark:hover:text-red-400";
-
-    return (
-      <button
-        type="button"
-        onClick={onSelect}
-        className={`outline-action min-h-11 px-1.5 text-[11px] sm:min-h-10 sm:px-3.5 sm:text-xs ${cls}`}
-      >
-        Available
-      </button>
-    );
-  }
-
-  return <SlotBadge status={status} />;
-}
-
-const slotBadgeStyle = {
-  Available: "border-blue-700/20 text-blue-700",
-  Ongoing: "border-rally-400/30 bg-held-bg text-ink-900",
-  Booked: "border-transparent bg-brand-navy text-white",
-  Unavailable: "border-concrete-200 bg-paper-50 text-slate-600",
-};
-
-function SlotBadge({ status }: { status: keyof typeof slotBadgeStyle }) {
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-control border px-1 py-0.5 text-[11px] font-medium sm:gap-1.5 sm:px-2 sm:text-xs ${slotBadgeStyle[status]}`}>
-      <span aria-hidden="true" className="hidden size-1 shrink-0 rounded-full bg-current opacity-70 sm:inline-block" />
-      {status}
-    </span>
   );
 }

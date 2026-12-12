@@ -28,7 +28,7 @@ export default function LandingPage() {
             <h1 id="landing-title" className="hero-reveal font-display text-[clamp(3.25rem,7vw,6.5rem)] leading-[0.98] tracking-[-0.045em]">
               Play. <em className="text-red-600 dark:text-red-400">Rally.</em> Connect.
             </h1>
-            <p className="hero-reveal mt-5 text-base font-medium">Two covered courts at {VENUE_CONFIG.locationLabel}</p>
+            <p className="hero-reveal mt-5 text-base font-medium">Two covered pickleball courts at {VENUE_CONFIG.locationLabel}</p>
             <p className="hero-reveal mt-1 text-sm text-slate-600">{VENUE_CONFIG.operatingHours}</p>
             <nav aria-label="Booking options" className="mt-6 grid gap-2 sm:grid-cols-3">
               {bookingLinks.map(({ href, label, icon: Icon }) => (

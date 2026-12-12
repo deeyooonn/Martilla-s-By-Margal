@@ -4,9 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
+import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -43,23 +42,14 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-paper-50 text-navy-900">
-      {/* Minimal Blended Gradient Header (Stitch AdminLogin) */}
-      <header className="stitch-header border-b border-concrete-200/40 bg-paper-50 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 md:px-8 py-1 flex items-center justify-between gap-2">
-          <BrandLogo size="sm" />
-
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-            <Link
-              href="/"
-              className="outline-action"
-            >
-              <ArrowLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-              <span>Back to home</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader
+        action={
+          <Link href="/" className="outline-action">
+            <ArrowLeft aria-hidden="true" className="size-4 stroke-[1.75]" />
+            Back to home
+          </Link>
+        }
+      />
 
       <main className="stitch-sign-in flex-1 flex items-center justify-center bg-paper-50 px-6 py-14 md:py-24">
         <div className="w-full max-w-md surface-panel p-6 md:p-8 flex flex-col gap-6">

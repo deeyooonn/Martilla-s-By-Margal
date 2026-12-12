@@ -19,7 +19,7 @@ export function BrandLogo({
         alt=""
         width={960}
         height={640}
-        className={`block h-auto ${size === "sm" ? "w-[120px]" : "w-32 sm:w-[150px]"}`}
+        className={`block h-auto ${size === "sm" ? "w-[104px]" : "w-32 sm:w-[150px]"}`}
       />
     </Link>
   );

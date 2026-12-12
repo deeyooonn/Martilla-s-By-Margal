@@ -228,8 +228,49 @@
 }
 
 .stitch-header {
-  background: color-mix(in srgb, var(--surface-bg) 94%, transparent);
-  backdrop-filter: blur(14px);
+  background: var(--surface-card);
+  border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 80%, var(--surface-blue));
+  box-shadow: 0 4px 14px -10px color-mix(in srgb, var(--color-cta-ink) 50%, transparent);
+}
+
+.landing-canvas {
+  --hero-blue: color-mix(in srgb, var(--surface-blue) 21%, transparent);
+  --hero-warm: color-mix(in srgb, var(--color-rally-400) 13%, transparent);
+  background-image:
+    radial-gradient(ellipse 68% 31rem at 88% 19rem, var(--hero-blue), transparent),
+    radial-gradient(ellipse 64% 25rem at 6% 9rem, var(--hero-warm), transparent),
+    linear-gradient(165deg, var(--surface-bg), var(--surface-card) 64%, var(--surface-bg));
+}
+
+.dark .landing-canvas {
+  --hero-blue: color-mix(in srgb, var(--color-blue-500) 44%, transparent);
+  --hero-warm: color-mix(in srgb, var(--color-red-400) 10%, transparent);
+}
+
+.landing-hero-photo {
+  box-shadow: 0 12px 40px -18px color-mix(in srgb, var(--color-brand-navy) 35%, transparent);
+}
+
+.cursor-glow {
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: 34rem;
+  height: 34rem;
+  margin: -17rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--surface-blue) 14%, transparent), transparent 69%);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow { display: none; }
+}
+
+@media (max-width: 63.999rem) {
+  .landing-canvas {
+    background-position: center 14rem, top left, center;
+    background-repeat: no-repeat;
+  }
 }
 
 .stitch-footer {

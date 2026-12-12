@@ -14,9 +14,8 @@ import {
   ArrowLeftRight,
   X,
 } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
+import { SiteHeader } from "@/components/site-header";
 import { ScheduleDatePicker } from "@/components/schedule-date-picker";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { publishedContactDetail, VENUE_CONFIG } from "@/config/venue";
 import {
   type BookingRecord,
@@ -217,11 +216,35 @@ export default function AdminWorkspace() {
   };
 
   return (
-    <div className="venue-canvas min-h-screen flex flex-col lg:flex-row text-ink-900">
+    <div className="venue-canvas min-h-screen flex flex-col lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] text-ink-900">
+      <SiteHeader
+        action={<Link href="/hub" className="outline-action">Player hub</Link>}
+        navigation={
+          <nav aria-label="Staff sections" className="grid grid-cols-4 gap-1 px-4 pb-2 lg:hidden">
+            {(
+              [
+                { id: "schedule", label: "Schedule" },
+                { id: "verifications", label: `Verify (${pendingBookings.length})` },
+                { id: "bracket", label: "Bracket" },
+                { id: "settings", label: "Rates" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                aria-pressed={tab === item.id}
+                className="outline-action px-1.5 text-xs"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        }
+      />
       <aside className="print:hidden hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-paper-50 border-r border-concrete-200 p-6 shrink-0">
         <div className="relative z-10 flex flex-col gap-8">
           <div className="flex flex-col items-center">
-            <BrandLogo size="sm" />
             <span className="rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20 px-2 py-0.5 font-accent italic font-bold uppercase text-xs">
               Staff
             </span>
@@ -280,9 +303,6 @@ export default function AdminWorkspace() {
         </div>
 
         <div className="relative z-10 pt-6 border-t border-concrete-200 flex flex-col gap-2 text-sm">
-          <Link href="/hub" className="text-blue-700 hover:underline py-1">
-            Player Booking Hub
-          </Link>
           <button
             type="button"
             onClick={handleSignOut}
@@ -295,39 +315,6 @@ export default function AdminWorkspace() {
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header */}
-        <header className="stitch-header print:hidden lg:hidden bg-surface border-b border-concrete-200 p-4 flex flex-col gap-3">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            <div className="justify-self-start">
-              <ThemeToggle />
-            </div>
-            <BrandLogo size="sm" />
-            <Link href="/hub" className="justify-self-end text-xs font-medium text-blue-700">
-              Player Hub
-            </Link>
-          </div>
-          <div className="grid grid-cols-4 gap-1">
-            {(
-              [
-                { id: "schedule", label: "Schedule" },
-                { id: "verifications", label: `Verify (${pendingBookings.length})` },
-                { id: "bracket", label: "Bracket" },
-                { id: "settings", label: "Rates" },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                aria-pressed={tab === item.id}
-                className="outline-action px-1.5 text-xs"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </header>
-
         <main className="min-w-0 flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto flex flex-col gap-6">
           {/* Page Header */}
           <div className="print:hidden flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-concrete-200 pb-5">
@@ -340,7 +327,6 @@ export default function AdminWorkspace() {
               </h1>
             </div>
             <div className="flex items-center gap-2.5">
-              <div className="hidden lg:block"><ThemeToggle /></div>
               <button type="button" onClick={handleSignOut} className="outline-action lg:hidden">Sign out</button>
               <button
                 type="button"

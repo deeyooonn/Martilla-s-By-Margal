@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand-logo";
+import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { publishedContactDetail, VENUE_CONFIG } from "@/config/venue";
 import { readDb } from "@/lib/store";
 
@@ -17,15 +16,7 @@ export default function ContactPage() {
 
   return (
     <div className="venue-canvas flex min-h-screen flex-col text-navy-900">
-      <header className="stitch-header">
-        <div className="flex items-center justify-between gap-3 py-1.5 pl-3 pr-5 sm:pl-4 sm:pr-8">
-          <BrandLogo size="sm" />
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link href="/hub" className="outline-action">Booking hub</Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader action={<Link href="/hub" className="outline-action">Booking hub</Link>} />
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8 sm:py-16">
         <h1 className="font-display text-5xl tracking-tight sm:text-6xl">Contact us</h1>
         <p className="mt-4 text-slate-600">For court and booking enquiries, visit {VENUE_CONFIG.shortName} at {VENUE_CONFIG.locationLabel}.</p>

@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
@@ -241,7 +240,6 @@ export function HubWorkspace() {
             {selectedCourt !== "BOTH" && <Link href="/hub" className="text-action">Both courts</Link>}
           </div>
 
-          {selectedCourt === "BOTH" && <CourtScheduleLinks />}
           <div className="surface-panel flex flex-wrap items-center justify-between gap-3 p-3">
             <ScheduleDatePicker date={selectedDay} today={today} onChange={setSelectedDay} />
             {selectedDay && (
@@ -403,7 +401,20 @@ export function HubWorkspace() {
             <p className="mt-2 text-sm text-slate-600">Two covered courts at {VENUE_CONFIG.locationLabel}. Each session lasts {VENUE_CONFIG.slotDurationHours} hours.</p>
           </div>
 
-          <CourtScheduleLinks describe />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {Object.values(VENUE_CONFIG.courts).map((court) => (
+              <section key={court.id} className="surface-panel p-4">
+                <h2 className="flex items-baseline gap-2">
+                  <span className={`font-accent text-xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"}`}>{court.name}</span>
+                  <span className="text-sm text-slate-600">{court.secondaryLabel}</span>
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">{court.description}</p>
+                <Link href={`/hub?court=${court.id}`} className="landing-text-link mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
+                  See {court.name} schedule <ArrowRight aria-hidden="true" size={16} />
+                </Link>
+              </section>
+            ))}
+          </div>
 
           <div className="surface-panel flex flex-col gap-4 p-4 sm:p-6">
             <h2 className="font-display text-2xl text-navy-900">Session rates</h2>
@@ -721,29 +732,6 @@ export function HubWorkspace() {
         )}
       </AnimatePresence>
     </HubShell>
-  );
-}
-
-function CourtScheduleLinks({ describe = false }: { describe?: boolean }) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
-      {Object.values(VENUE_CONFIG.courts).map((court) => (
-        <Link key={court.id} href={`/hub?court=${court.id}`}
-          aria-label={`See ${court.name} schedule`}
-          className="group min-w-0 overflow-hidden rounded-card border border-concrete-200 bg-surface hover:border-blue-700/40">
-          <Image src={court.wallImage} alt={court.wallImageAlt} width={960} height={640}
-            sizes="(min-width: 1024px) 38vw, 50vw" className="h-20 w-full object-cover sm:h-28" />
-          <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4">
-            <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className={`font-accent text-xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"}`}>{court.name}</span>
-              <span className="text-xs text-slate-600">{court.secondaryLabel}</span>
-            </span>
-            <ArrowRight aria-hidden="true" size={16} className="shrink-0 text-blue-700" />
-          </div>
-          {describe && <p className="px-3 pb-3 text-sm text-slate-600 sm:px-4">{court.description}</p>}
-        </Link>
-      ))}
-    </div>
   );
 }
 

@@ -6,6 +6,8 @@ Project: `martilas-by-margal`. Firestore database: `(default)` in `asia-southeas
 
 All reads/writes go through Next.js server routes. Firestore rules deny direct client access. No Firebase client SDK or public write rules are needed.
 
+Keep `@google-cloud/firestore` and `google-auth-library` in Next.js `serverExternalPackages`. Google's REST serializer checks the `Long` constructor name; bundling/minifying it breaks integer writes even when ordinary reads and unbundled integration tests pass. Verify booking creation against a production build after changing this configuration.
+
 Production authenticates through Vercel OIDC and Google Workload Identity Federation. Only the subject `owner:dey8:project:martillas:environment:production` can impersonate `martilas-vercel@martilas-by-margal.iam.gserviceaccount.com`, which has `roles/datastore.user`. No service-account private key is stored in Vercel. Preview deployments have no access to the production identity.
 
 Local development uses Application Default Credentials in the ignored `.firebase/local-adc.json` file, created from the existing Firebase CLI login by `scripts/setup-firebase-identity.cjs`. Never commit that file or `.env.local`. The setup script requires the Firebase CLI installation and project administrator access; normal development does not require rerunning identity setup.

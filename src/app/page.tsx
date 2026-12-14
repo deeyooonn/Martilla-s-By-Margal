@@ -26,7 +26,7 @@ export default function LandingPage() {
         <section aria-labelledby="landing-title" className="mx-auto grid max-w-7xl items-center gap-7 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:py-16">
           <div className="max-w-lg">
             <h1 id="landing-title" className="hero-reveal font-display text-[clamp(3.25rem,7vw,6.5rem)] leading-[0.98] tracking-[-0.045em]">
-              Play. <em className="text-red-600 dark:text-red-400">Rally.</em> Connect.
+              Play. <em className="text-editorial-accent">Rally.</em> Connect.
             </h1>
             <p className="hero-reveal mt-5 text-base font-medium">Two covered pickleball courts at {VENUE_CONFIG.locationLabel}</p>
             <p className="hero-reveal mt-1 text-sm text-slate-600">{VENUE_CONFIG.operatingHours}</p>

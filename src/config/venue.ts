@@ -54,13 +54,13 @@ export const VENUE_CONFIG: VenueConfig = {
   facilityType: "Covered pickleball courts",
   operatingHours: "8:00 AM to 12:00 AM daily",
   slotDurationHours: 2,
-  holdMinutes: 10,
+  holdMinutes: 60,
   rates: {
     status: "PLACEHOLDER",
     martaPerBlock: "Rates TBD (2-hour block)",
     nilaPerBlock: "Rates TBD (2-hour block)",
     bothCourtsPerBlock: "Rates TBD (Both courts, 2-hour block)",
-    downpaymentNote: "Downpayment required to confirm slot (GCash / Maya / Card)",
+    downpaymentNote: "Pay after acceptance through PayMongo (card, e-wallet or QR Ph)",
   },
   contact: {
     status: "PLACEHOLDER",
@@ -71,8 +71,8 @@ export const VENUE_CONFIG: VenueConfig = {
     mayaNumber: "[Maya placeholder] 0917 000 0000",
   },
   policyStatement:
-    "Downpayments are non-refundable. Please double-check your date, time, and court before paying.",
-  policyAckCheckbox: "I understand that downpayments are non-refundable.",
+    "Pay only after your request is accepted and before the payment deadline. Confirmed downpayments are non-refundable. Double-check your court, date and time.",
+  policyAckCheckbox: "I will pay only after acceptance and before the deadline. I understand confirmed downpayments are non-refundable.",
   courts: {
     MARTA: {
       id: "MARTA",
@@ -115,3 +115,25 @@ export function publishedContactDetail(value?: string) {
   const detail = value?.trim();
   return detail && !detail.toLowerCase().includes("placeholder") ? detail : "";
 }
+
+export type RateBand = "weekdayDay" | "weekdayNight" | "weekendDay" | "weekendNight";
+export interface RateSchedule {
+  /** Manila local hour; null until the owner sets the night boundary. */
+  nightStartsAt: number | null;
+  prices: Record<RateBand, Record<CourtId, number | null>>;
+}
+export const DEFAULT_RATE_SCHEDULE: RateSchedule = {
+  nightStartsAt: null,
+  prices: {
+    weekdayDay: { MARTA: null, NILA: null, BOTH: null },
+    weekdayNight: { MARTA: null, NILA: null, BOTH: null },
+    weekendDay: { MARTA: null, NILA: null, BOTH: null },
+    weekendNight: { MARTA: null, NILA: null, BOTH: null },
+  },
+};
+export const RATE_BANDS: { id: RateBand; label: string }[] = [
+  { id: "weekdayDay", label: "Weekday / day" },
+  { id: "weekdayNight", label: "Weekday / night" },
+  { id: "weekendDay", label: "Weekend / day" },
+  { id: "weekendNight", label: "Weekend / night" },
+];

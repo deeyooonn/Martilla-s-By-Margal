@@ -19,10 +19,29 @@ export interface BookingRecord {
   timeLabel: string;
   playerName: string;
   phone: string;
-  status: "Confirmed" | "Pending Verification" | "Cancelled";
-  paymentMethod: "GCash" | "Maya" | "Card";
+  status: "Pending Approval" | "Awaiting Payment" | "Confirmed" | "Pending Verification" | "Cancelled" | "Expired" | "Declined";
+  paymentMethod: "GCash" | "Maya" | "Card" | "PayMongo";
   amountLabel: string;
   createdAt: string;
+  queueOrder?: number;
+  acceptedAt?: string;
+  paymentExpiresAt?: string;
+  confirmedAt?: string;
+  statusReason?: string;
+  quotedAmount?: number;
+  checkout?: {
+    key: string;
+    createdAt: string;
+    amount: number;
+    livemode: boolean;
+    request: Record<string, unknown>;
+    sessionId?: string;
+    url?: string;
+    closed?: boolean;
+    paymentId?: string;
+    review?: string;
+    checkedAt?: string;
+  };
 }
 
 export interface TournamentMatch {

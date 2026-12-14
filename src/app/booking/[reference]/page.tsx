@@ -9,11 +9,12 @@ import { ArrowLeft, CircleAlert, Clock3 } from "lucide-react";
 import { HubShell } from "@/components/hub-shell";
 import { VENUE_CONFIG } from "@/config/venue";
 import type { PublicBooking } from "@/lib/public-booking";
+import { PaymentCheckout, type PaymentAvailability } from "@/components/payment-checkout";
 import { formatVenueDay } from "@/lib/venue-time";
 
 type BookingResult =
   | { status: "loading" | "missing" | "error" }
-  | { status: "ready"; booking: PublicBooking };
+  | { status: "ready"; booking: PublicBooking; payments: PaymentAvailability };
 
 export default function BookingConfirmationPage() {
   const { reference } = useParams<{ reference: string }>();
@@ -24,34 +25,43 @@ function BookingDetails({ reference }: { reference: string }) {
   const reduceMotion = useShouldReduceMotion();
   const [result, setResult] = useState<BookingResult>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/bookings/${encodeURIComponent(reference)}`, { signal: controller.signal })
+    const refresh = () => fetch(`/api/bookings/${encodeURIComponent(reference)}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (response.status === 404) return { status: "missing" } as const;
         if (!response.ok) throw new Error("Unable to fetch the booking");
-        const { booking } = (await response.json()) as { booking: PublicBooking };
-        return { status: "ready", booking } as const;
+        const { booking, payments } = (await response.json()) as { booking: PublicBooking; payments: PaymentAvailability };
+        return { status: "ready", booking, payments } as const;
       })
       .then((value) => {
-        if (!controller.signal.aborted) setResult(value);
+        if (!controller.signal.aborted) { setResult(value); setRefreshFailed(false); }
       })
       .catch(() => {
-        if (!controller.signal.aborted) setResult({ status: "error" });
+        if (!controller.signal.aborted) {
+          setRefreshFailed(true);
+          setResult((previous) => previous.status === "ready" ? previous : { status: "error" });
+        }
       });
 
-    return () => controller.abort();
+    refresh();
+    const timer = window.setInterval(refresh, 5000);
+    return () => { controller.abort(); window.clearInterval(timer); };
   }, [reference, attempt]);
 
   const booking = result.status === "ready" ? result.booking : null;
   const confirmed = booking?.status === "Confirmed";
-  const cancelled = booking?.status === "Cancelled";
-  const heading = confirmed
-    ? "Demo booking confirmed"
-    : cancelled
-      ? "This booking was cancelled."
-      : "Payment is pending verification.";
+  const cancelled = booking?.status === "Cancelled" || booking?.status === "Expired" || booking?.status === "Declined";
+  const awaitingPayment = booking?.status === "Awaiting Payment";
+  const secondsLeft = booking?.paymentExpiresAt ? Math.max(0, Math.ceil((Date.parse(booking.paymentExpiresAt) - now) / 1000)) : 0;
+  const heading = confirmed ? "Booking confirmed" : booking?.status === "Expired" ? "Payment time expired" : booking?.status === "Declined" ? "Request declined" : cancelled ? "Booking cancelled" : awaitingPayment ? "Your request is accepted" : "Waiting for the venue";
 
   return (
     <HubShell activeView="lookup">
@@ -65,7 +75,7 @@ function BookingDetails({ reference }: { reference: string }) {
           {booking ? (
             <>
               <header className="flex items-start gap-4 border-b border-concrete-200 bg-paper-50 px-5 py-6 sm:px-8">
-                <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${confirmed ? "bg-success-50 text-success-900" : cancelled ? "bg-error-50 text-red-600 dark:text-red-400" : "bg-held-bg text-ink-900"}`} aria-hidden="true">
+                <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${confirmed ? "bg-success-50 text-success-900" : cancelled ? "bg-error-50 text-error-600" : "bg-held-bg text-ink-900"}`} aria-hidden="true">
                   {confirmed ? (
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5">
                       <motion.path d="m5 13 4 4L19 7" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, ease: "easeOut" }} />
@@ -91,7 +101,13 @@ function BookingDetails({ reference }: { reference: string }) {
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 text-sm leading-relaxed text-slate-600">{VENUE_CONFIG.policyStatement}</p>
+                <p role="status" className="mt-4 text-sm leading-relaxed text-slate-600">{booking.statusReason || "Your request is in the queue. Do not pay yet. This page updates automatically when the venue accepts it."}</p>
+                {awaitingPayment && (
+                  <section id="payment" className="mt-5 rounded-control border border-concrete-200 bg-paper-50 p-4">
+                    <PaymentCheckout booking={booking} availability={result.status === "ready" ? result.payments : undefined} secondsLeft={secondsLeft} refreshFailed={refreshFailed} />
+                  </section>
+                )}
+                {confirmed && <p className="mt-4 text-sm leading-relaxed text-slate-600">{VENUE_CONFIG.policyStatement}</p>}
                 <Link href="/hub" className="primary-action mt-6">Book another slot</Link>
               </div>
             </>

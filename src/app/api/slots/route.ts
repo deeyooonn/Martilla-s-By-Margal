@@ -1,3 +1,4 @@
+import { reconcilePayments } from "@/lib/payment-workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { getScheduleSlots, readDb } from "@/lib/store";
 import { getVenueDate, getVenueDays, isVenueDate } from "@/lib/venue-time";
@@ -8,6 +9,7 @@ export async function GET(req: NextRequest) {
   const date = req.nextUrl.searchParams.get("date") || today;
   if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });
 
+  await reconcilePayments();
   const db = readDb();
   const isBlocked = Boolean(db.blockedDays[date]);
   const isPast = date < today;

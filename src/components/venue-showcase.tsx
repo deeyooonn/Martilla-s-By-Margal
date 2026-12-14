@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { animate, motion, useInView, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useMotionTokens, useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 
@@ -40,14 +39,15 @@ export function VenueShowcase() {
   const section = useRef<HTMLElement>(null);
   const visible = useInView(section, { amount: 0.3 });
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [step, setStep] = useState(0);
   const position = useMotionValue(0);
   const reduceMotion = useShouldReduceMotion();
   const tokens = useMotionTokens();
   const current = ((step % photos.length) + photos.length) % photos.length;
-  // A positive direction moves the photos right, matching arrows and swipes.
-  const turn = (direction: number) => setStep((value) => value - direction);
+  // Previous selects the photo on the left; next selects the photo on the right.
+  const turn = (direction: number) => setStep((value) => value + direction);
 
   useEffect(() => {
     const updateVisibility = () => setPageVisible(!document.hidden);
@@ -56,7 +56,7 @@ export function VenueShowcase() {
     return () => document.removeEventListener("visibilitychange", updateVisibility);
   }, []);
 
-  const rotating = !reduceMotion && !focused && visible && pageVisible;
+  const rotating = !reduceMotion && !hovered && !focused && visible && pageVisible;
   useEffect(() => {
     if (!rotating) return;
     const timer = window.setTimeout(() => setStep((value) => value + 1), 5000);
@@ -74,6 +74,8 @@ export function VenueShowcase() {
 
   return (
     <section ref={section} id="courts"
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
       onPointerDownCapture={() => setFocused(false)}
       onFocusCapture={(event) => setFocused(event.target.matches(":focus-visible"))}
       onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }} aria-labelledby="showcase-title" aria-roledescription="carousel"
@@ -85,17 +87,14 @@ export function VenueShowcase() {
       }}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 id="showcase-title" className="reveal-on-scroll font-display text-3xl tracking-tight sm:text-4xl">Venue showcase</h2>
-        <div className="flex gap-2">
-          <button type="button" aria-label="Move photos left" className="outline-action size-11 shrink-0 bg-surface px-0" onClick={() => turn(-1)}><ArrowLeft aria-hidden="true" size={18} /></button>
-          <button type="button" aria-label="Move photos right" className="outline-action size-11 shrink-0 bg-surface px-0" onClick={() => turn(1)}><ArrowRight aria-hidden="true" size={18} /></button>
-        </div>
       </div>
-      <motion.div className="showcase-track isolate grid touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden"
-        onPanEnd={(_, { offset }) => {
-          if (Math.abs(offset.x) >= 80 && Math.abs(offset.x) > Math.abs(offset.y) * 1.5) turn(offset.x > 0 ? 1 : -1);
-        }}>
+      <div className="showcase-track relative isolate grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden">
         {photos.map((photo, index) => <ShowcasePhoto key={photo.src} index={index} position={position} active={index === current} />)}
-      </motion.div>
+        <button type="button" aria-label="Previous venue photo" onClick={() => turn(-1)}
+          className="absolute inset-y-4 left-0 z-20 w-1/2 cursor-pointer rounded-card bg-transparent focus-visible:-outline-offset-4" />
+        <button type="button" aria-label="Next venue photo" onClick={() => turn(1)}
+          className="absolute inset-y-4 right-0 z-20 w-1/2 cursor-pointer rounded-card bg-transparent focus-visible:-outline-offset-4" />
+      </div>
       <p aria-live={rotating ? "off" : "polite"} aria-atomic="true" className="sr-only">
         {photos[current].caption} <span aria-hidden="true">·</span> {current + 1} of {photos.length}
       </p>

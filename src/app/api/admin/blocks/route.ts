@@ -1,6 +1,6 @@
 import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
-import { readDb, writeDb } from "@/lib/store";
+import { withDbTransaction } from "@/lib/store";
 import { isVenueDate } from "@/lib/venue-time";
 
 export async function POST(req: NextRequest) {
@@ -15,15 +15,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
-    const nextBlocked = !db.blockedDays[body.dateLabel];
-    db.blockedDays[body.dateLabel] = nextBlocked;
-    writeDb(db);
+    const date = body.dateLabel;
+    return withDbTransaction((db) => {
+    const nextBlocked = !db.blockedDays[date];
+    db.blockedDays[date] = nextBlocked;
+
 
     return NextResponse.json({
       dateLabel: body.dateLabel,
       blocked: nextBlocked,
       blockedDays: db.blockedDays,
+    });
     });
   } catch {
     return NextResponse.json(

@@ -28,6 +28,8 @@ export function createStaffSession(credentials: NonNullable<ReturnType<typeof re
 }
 
 export function hasStaffSession(session: string | undefined) {
+  // Temporary preview access: explicitly enabled locally and never in production.
+  if (process.env.NODE_ENV === "development" && process.env.MARTILAS_DEV_ADMIN_BYPASS === "true") return true;
   const credentials = readStaffCredentials();
   const match = session?.match(/^(\d{1,12})\.([0-9a-f]{64})$/);
   if (!credentials || !match || Number(match[1]) <= Math.floor(Date.now() / 1000)) return false;

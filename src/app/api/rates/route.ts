@@ -6,6 +6,7 @@ export async function GET() {
   const db = readDb();
   return NextResponse.json({
     rates: {
+      rateSchedule: db.settings.rateSchedule,
       martaPerBlock: db.settings.martaPerBlock,
       nilaPerBlock: db.settings.nilaPerBlock,
       bothCourtsPerBlock: db.settings.bothCourtsPerBlock,

@@ -1,6 +1,9 @@
+import { randomUUID } from "node:crypto";
+import { expireHolds, resolveCompetingRequests } from "@/lib/booking-workflow";
+import { quoteRate, formatRate } from "@/lib/rates";
 import fs from "fs";
 import path from "path";
-import { VENUE_CONFIG, type CourtId } from "@/config/venue";
+import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, type RateSchedule, type CourtId } from "@/config/venue";
 import { getBlockPhase, isVenueDate } from "@/lib/venue-time";
 import {
   INITIAL_BOOKINGS,
@@ -12,6 +15,9 @@ import {
 } from "@/data/mock-schedule";
 
 export interface VenueSettingsState {
+  rateSchedule: RateSchedule;
+  gcashQr?: string;
+  mayaQr?: string;
   martaPerBlock: string;
   nilaPerBlock: string;
   bothCourtsPerBlock: string;
@@ -39,6 +45,7 @@ function createSeedState(): DatabaseState {
     blockedDays: {},
     matches: [...INITIAL_TOURNAMENT_MATCHES],
     settings: {
+      rateSchedule: structuredClone(DEFAULT_RATE_SCHEDULE),
       martaPerBlock: VENUE_CONFIG.rates.martaPerBlock,
       nilaPerBlock: VENUE_CONFIG.rates.nilaPerBlock,
       bothCourtsPerBlock: VENUE_CONFIG.rates.bothCourtsPerBlock,
@@ -51,37 +58,32 @@ function createSeedState(): DatabaseState {
   };
 }
 
-let memoryFallback: DatabaseState | null = null;
-
+// A single-host file transaction prevents concurrent requests from claiming the same slot.
+// Hosted deployments must use a shared transactional database, not isolated local files.
 export function readDb(): DatabaseState {
-  try {
-    if (fs.existsSync(DB_PATH)) {
-      const raw = fs.readFileSync(DB_PATH, "utf-8");
-      if (raw.trim()) {
-        return JSON.parse(raw) as DatabaseState;
-      }
-    }
-  } catch {
-    // Fall back to memory
-  }
-
-  if (!memoryFallback) {
-    memoryFallback = createSeedState();
-    writeDb(memoryFallback);
-  }
-  return memoryFallback;
+  const state = fs.existsSync(DB_PATH) ? JSON.parse(fs.readFileSync(DB_PATH, "utf-8")) as DatabaseState : createSeedState();
+  state.settings.rateSchedule ??= structuredClone(DEFAULT_RATE_SCHEDULE);
+  expireHolds(state);
+  return state;
 }
 
-export function writeDb(state: DatabaseState): void {
-  memoryFallback = state;
+export function withDbTransaction<T>(change: (state: DatabaseState) => T): T {
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const lock = DB_PATH + ".lock";
+  let descriptor: number;
+  try { descriptor = fs.openSync(lock, "wx"); }
+  catch { throw new Error("Another update is being saved. Please try again."); }
+  const temporary = DB_PATH + "." + randomUUID() + ".tmp";
   try {
-    const dir = path.dirname(DB_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(DB_PATH, JSON.stringify(state, null, 2), "utf-8");
-  } catch {
-    // Ignore write failures on read-only filesystems
+    const state = readDb();
+    const result = change(state);
+    fs.writeFileSync(temporary, JSON.stringify(state, null, 2), "utf-8");
+    fs.renameSync(temporary, DB_PATH);
+    return result;
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+    fs.closeSync(descriptor);
+    fs.unlinkSync(lock);
   }
 }
 
@@ -91,8 +93,7 @@ export function isValidPhMobile(raw: string): boolean {
 }
 
 export function generateReference(prefix = "MRT"): string {
-  const num = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}-2026-${num}`;
+  return `${prefix}-${new Date().getUTCFullYear()}-${randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
 }
 
 export function getScheduleSlots(db: DatabaseState, day: string): ScheduleSlot[] {
@@ -117,11 +118,11 @@ export function createBookingRecord(input: {
   timeLabel: string;
   playerName: string;
   phone: string;
-  paymentMethod: "GCash" | "Maya" | "Card";
+  paymentMethod: BookingRecord["paymentMethod"];
   status?: BookingRecord["status"];
   prefix?: string;
 }): { ok: true; booking: BookingRecord } | { ok: false; error: string } {
-  if (!isVenueDate(input.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(input.timeLabel)) {
+  if (!["MARTA", "NILA", "BOTH"].includes(input.court) || !isVenueDate(input.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(input.timeLabel)) {
     return { ok: false, error: "Choose a valid date and time slot." };
   }
 
@@ -130,7 +131,7 @@ export function createBookingRecord(input: {
     return { ok: false, error: "That time is no longer available. Choose another slot." };
   }
 
-  const db = readDb();
+  return withDbTransaction((db) => {
   if (db.blockedDays[input.dateLabel]) {
     return { ok: false, error: "That day is currently blocked for play." };
   }
@@ -162,17 +163,16 @@ export function createBookingRecord(input: {
     timeLabel: input.timeLabel,
     playerName: input.playerName.trim(),
     phone: input.phone.trim(),
-    status: input.status ?? "Confirmed",
+    status: input.status ?? "Pending Approval",
     paymentMethod: input.paymentMethod,
-    amountLabel:
-      input.prefix === "WLK" ? "Walk-in" : `TBD (${input.paymentMethod})`,
-    createdAt: new Date().toLocaleTimeString("en-PH", {
-      hour: "numeric",
-      minute: "2-digit",
-    }),
+    amountLabel: formatRate(quoteRate(db.settings.rateSchedule, input.court, input.dateLabel, input.timeLabel)?.amount),
+    quotedAmount: quoteRate(db.settings.rateSchedule, input.court, input.dateLabel, input.timeLabel)?.amount,
+    createdAt: new Date().toISOString(),
+    queueOrder: Math.max(0, ...db.bookings.map((entry) => entry.queueOrder ?? 0)) + 1,
   };
 
   db.bookings = [booking, ...db.bookings];
+  if (booking.status === "Confirmed") {
   const updatedDaySlots = daySlots.map((s): ScheduleSlot => {
     if (
       s.dateLabel === input.dateLabel &&
@@ -190,6 +190,8 @@ export function createBookingRecord(input: {
   });
   db.slots = [...db.slots.filter((slot) => slot.dateLabel !== input.dateLabel), ...updatedDaySlots];
 
-  writeDb(db);
+  resolveCompetingRequests(db, booking);
+  }
   return { ok: true, booking };
+  });
 }

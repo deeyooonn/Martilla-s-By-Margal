@@ -1,3 +1,4 @@
+import { reconcilePayments } from "@/lib/payment-workflow";
 import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
 import { readDb } from "@/lib/store";
@@ -8,6 +9,7 @@ export async function GET(req: NextRequest) {
   if (denied) return denied;
   const date = req.nextUrl.searchParams.get("date") || getVenueDate(new Date());
   if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });
+  await reconcilePayments();
   const db = readDb();
 
   return NextResponse.json({

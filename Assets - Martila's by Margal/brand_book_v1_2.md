@@ -94,6 +94,27 @@
 
 ## 4. Color
 
+### Website theme update — December 13, 2026
+
+The owner's revised web direction uses soft khaki in light mode and warm charcoal in dark mode. These theme roles supersede the original website surface and text assignments below; physical brand colors and court identities remain unchanged. Values are defined centrally in `src/app/globals.css`, with semantic tokens consumed by components.
+
+| Website role | Light | Dark |
+|---|---|---|
+| Page / `paper-50` | `#E5E1D5` | `#2E2E2C` |
+| Cards / `surface` | `#EEEADF` | `#393937` |
+| Headings / `navy-900` | `#302F2C` | `#E9E4D6` |
+| Body / `ink-900` | `#373633` | `#DDDACE` |
+| Secondary text / `slate-600` | `#646158` | `#BDB9B0` |
+| Borders / `concrete-200` | `#C4C0B2` | `#605E58` |
+| Editorial emphasis / `editorial-accent` | `#645D51` | `#C9BDAB` |
+| Links and MARTA / `blue-700` | `#466276` | `#A1BED3` |
+| NILA labels / `court-red` | `#90504D` | `#EBB2A6` |
+| Workspace button / text | `#504C45` / `#F0ECDF` | `#BDB5A7` / `#302E2A` |
+
+Use neutral page backgrounds, restrained accents, and distinct heading/body/secondary text roles. The landing page may use subtle static khaki/charcoal gradients behind content, alongside the mouse glow; photography stays free of overlays. Use muted amber `#CBA36D` for the primary CTA with fixed dark text `#0B1220`, and keep logo red and brand navy fixed. Error text uses `error-600`; court labels use `court-red`, which adapts for readable dark mode. No blue background washes or bright white panels. Normal text pairs target WCAG AA 4.5:1 in both themes.
+
+Guidance: [Color Expert](https://github.com/meodai/skill.color-expert) and [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). The palette follows the owner's described khaki direction; an exact Prime reference URL was not supplied.
+
 ### 4.1 Sampling method
 
 Colors were sampled from the provided images: flat graphics (Facebook cover and logo) for brand colors, and photos for court surfaces. Photos carry a **warm lighting cast**, so photo-sampled values are marked and should be confirmed against the original logo file or a physical paint code.
@@ -276,7 +297,9 @@ Friendly, clear, upbeat, and practical. We sound like a helpful court host, not 
 - Review heading: `"Review your booking"`
 - Policy acknowledgement checkbox (required): `"I understand that downpayments are non-refundable."`
 - Confirmation: `"You're in! Your booking is confirmed."` plus the reference code.
-- Hold timer: `"We're holding this slot for you for 10:00 minutes."` (configurable)
+- Hold timer: `"Pay within one hour of acceptance, or before the session starts if sooner. If time runs out, the slot opens again."` (`holdMinutes: 60` in venue config)
+- Payment instructions: After acceptance, show PayMongo hosted checkout for the account's enabled card, e-wallet and QR Ph methods. Confirm only from a verified provider payment. Notifications stay in the booking pages; no SMS/email is sent.
+- Competing requests: Keep other requests pending during the accepted customer's hold. After verified payment, remove overlapping requests from the active queue and retain their closed status in history. On expiry, allow the admin to accept another pending request.
 - Hold expired: `"This slot was released because payment wasn't completed. Pick a time to try again."`
 - Slot taken: `"That slot was just booked. Here are the open times."`
 

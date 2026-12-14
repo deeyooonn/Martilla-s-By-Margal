@@ -3,36 +3,52 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --theme-light-bg: #EEEDE8;
-  --theme-dark-bg: #1C2530;
+  color-scheme: light;
+  /* Warm khaki by day, warm charcoal by night. Brand marks stay fixed. */
+  --theme-light-bg: #E5E1D5;
+  --theme-dark-bg: #2E2E2C;
   --surface-bg: var(--theme-light-bg);
-  --surface-card: #F5F4EF;
-  --surface-ink: #0B1220;
-  --surface-navy: #021B4E;
-  --surface-slate: #5B6475;
-  --surface-border: #DCDCD6;
-  --surface-blue: #0E427A;
-  --surface-held: #FDE4C8;
-  --surface-success-bg: #F0FDF4;
-  --surface-success-text: #14532D;
-  --surface-error-bg: #FEF2F2;
-  --workspace-action: var(--color-brand-navy);
+  --surface-card: #EEEADF;
+  --surface-ink: #373633;
+  --surface-navy: #302F2C;
+  --surface-slate: #5F5C54;
+  --surface-border: #C4C0B2;
+  --surface-blue: #466276;
+  --surface-held: #E6D5B8;
+  --surface-success-bg: #DCE3D3;
+  --surface-success-text: #3D593D;
+  --surface-error-bg: #EAD9D3;
+  --surface-error-text: #A02F32;
+  --surface-accent: #645D51;
+  --surface-court-red: #90504D;
+  --workspace-action: #504C45;
+  --workspace-action-ink: #F0ECDF;
+  --cursor-glow-color: #9B876C;
+  --canvas-gradient-shade: #DFD8CA;
+  --canvas-gradient-light: #EEEADF;
 }
 
 .dark {
   color-scheme: dark;
   --surface-bg: var(--theme-dark-bg);
-  --surface-card: #26313E;
-  --surface-ink: #F3F4F6;
-  --surface-navy: #F3F4F6;
-  --surface-slate: #B1BED0;
-  --surface-border: #304057;
-  --surface-blue: #60A5FA;
+  --surface-card: #393937;
+  --surface-ink: #DDDACE;
+  --surface-navy: #E9E4D6;
+  --surface-slate: #BDB9B0;
+  --surface-border: #605E58;
+  --surface-blue: #A1BED3;
   --surface-held: color-mix(in srgb, var(--surface-card) 86%, var(--color-rally-400));
-  --surface-success-bg: #052E16;
-  --surface-success-text: #BBF7D0;
-  --surface-error-bg: #450A0A;
-  --workspace-action: #0E427A;
+  --surface-success-bg: #404B3D;
+  --surface-success-text: #BDCEAC;
+  --surface-error-bg: #51403B;
+  --surface-error-text: #EBB2A6;
+  --surface-accent: #C9BDAB;
+  --surface-court-red: #EBB2A6;
+  --workspace-action: #BDB5A7;
+  --workspace-action-ink: #302E2A;
+  --cursor-glow-color: #B4A28B;
+  --canvas-gradient-shade: #252526;
+  --canvas-gradient-light: #45413C;
 }
 
 @theme inline {
@@ -45,6 +61,8 @@
   --color-slate-600: var(--surface-slate);
   --color-concrete-200: var(--surface-border);
   --color-blue-700: var(--surface-blue);
+  --color-editorial-accent: var(--surface-accent);
+  --color-court-red: var(--surface-court-red);
   --color-action-hover: color-mix(in srgb, var(--surface-blue) 8%, var(--surface-card));
 
   /* Fixed brand accents */
@@ -52,7 +70,7 @@
   --color-red-600: #C10213;
   --color-red-400: #D75950;
   --color-wall-500: #8F8F8C;
-  --color-rally-400: #F28C28;
+  --color-rally-400: #CBA36D;
   --color-cta-ink: #0B1220;
   --color-brand-navy: #021B4E;
 
@@ -60,7 +78,7 @@
   --color-held-bg: var(--surface-held);
   --color-success-900: var(--surface-success-text);
   --color-success-50: var(--surface-success-bg);
-  --color-error-600: #C10213;
+  --color-error-600: var(--surface-error-text);
   --color-error-50: var(--surface-error-bg);
 
   /* Typography (Section 5.1) */
@@ -107,8 +125,7 @@
 }
 
 .court-flashcard[data-court="MARTA"] { --court-edge: var(--surface-blue); }
-.court-flashcard[data-court="NILA"] { --court-edge: var(--color-red-600); }
-.dark .court-flashcard[data-court="NILA"] { --court-edge: var(--color-red-400); }
+.court-flashcard[data-court="NILA"] { --court-edge: var(--surface-court-red); }
 
 .dark .court-flashcard {
   background: color-mix(in srgb, var(--surface-card) 90%, var(--surface-slate));
@@ -185,11 +202,11 @@
 
   .workspace-action {
     background-color: var(--workspace-action);
-    color: var(--color-white);
+    color: var(--workspace-action-ink);
   }
 
   .workspace-action:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--workspace-action) 82%, var(--color-white));
+    background-color: color-mix(in oklab, var(--workspace-action) 92%, var(--workspace-action-ink));
   }
 
   .outline-action {
@@ -209,11 +226,7 @@
 
   .danger-action {
     border-color: var(--surface-border);
-    color: var(--color-red-600);
-  }
-
-  .dark .danger-action {
-    color: var(--color-red-400);
+    color: var(--surface-error-text);
   }
 
   .danger-action:hover:not(:disabled) {
@@ -239,6 +252,17 @@
     color: var(--surface-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--surface-accent);
+    color: var(--surface-bg);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--surface-slate);
+    opacity: 1;
   }
 
   /* Focus ring: 2px blue-700 with 2px offset on every interactive element */
@@ -276,30 +300,21 @@
 .venue-canvas,
 .stitch-sign-in {
   background-color: var(--surface-bg);
-  background-image: linear-gradient(155deg,
-    var(--surface-bg) 5%,
-    color-mix(in srgb, var(--surface-card) 88%, var(--surface-blue)) 55%,
-    var(--surface-bg) 94%);
 }
 
 .stitch-header {
   background: var(--surface-card);
-  border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 80%, var(--surface-blue));
+  border-bottom: 1px solid var(--surface-border);
   box-shadow: 0 4px 14px -10px color-mix(in srgb, var(--color-cta-ink) 50%, transparent);
 }
 
 .landing-canvas {
-  --hero-blue: color-mix(in srgb, var(--surface-blue) 7%, transparent);
-  --hero-warm: color-mix(in srgb, var(--color-rally-400) 4%, transparent);
+  background-color: var(--surface-bg);
   background-image:
-    radial-gradient(ellipse 68% 31rem at 88% 19rem, var(--hero-blue), transparent),
-    radial-gradient(ellipse 64% 25rem at 6% 9rem, var(--hero-warm), transparent),
-    linear-gradient(165deg, var(--surface-bg), var(--surface-card) 64%, var(--surface-bg));
-}
-
-.dark .landing-canvas {
-  --hero-blue: color-mix(in srgb, var(--color-blue-500) 12%, transparent);
-  --hero-warm: color-mix(in srgb, var(--color-red-400) 4%, transparent);
+    radial-gradient(ellipse 90% 55rem at 100% 0%, var(--canvas-gradient-light), transparent 80%),
+    radial-gradient(ellipse 85% 45rem at 0% 70%, var(--canvas-gradient-light), transparent 80%),
+    linear-gradient(145deg, var(--canvas-gradient-shade), var(--surface-bg) 45%, var(--canvas-gradient-shade));
+  background-repeat: no-repeat;
 }
 
 .theme-ball {
@@ -318,10 +333,7 @@
   --showcase-width: min(72vw, 44rem);
   --showcase-height: calc(var(--showcase-width) * 0.7);
   height: calc(var(--showcase-height) + 2rem);
-  cursor: grab;
 }
-
-.showcase-track:active { cursor: grabbing; }
 
 .showcase-photo {
   height: var(--showcase-height);
@@ -337,18 +349,11 @@
   width: 34rem;
   height: 34rem;
   margin: -17rem;
-  background: radial-gradient(circle, color-mix(in srgb, var(--surface-blue) 14%, transparent), transparent 69%);
+  background: radial-gradient(circle, color-mix(in oklab, var(--cursor-glow-color) 22%, transparent), transparent 69%);
 }
 
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .cursor-glow { display: none; }
-}
-
-@media (max-width: 63.999rem) {
-  .landing-canvas {
-    background-position: center 14rem, top left, center;
-    background-repeat: no-repeat;
-  }
 }
 
 .stitch-footer {
@@ -356,5 +361,5 @@
 }
 
 .booking-sidebar {
-  background: linear-gradient(165deg, var(--surface-card), var(--surface-bg) 80%);
+  background: var(--surface-card);
 }

@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "payments:worker": "node --env-file-if-exists=.env.local scripts/paymongo-worker.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

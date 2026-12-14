@@ -7,11 +7,12 @@ export function courtSlotStatus(
   time: string,
   phase: "past" | "current" | "future",
   blocked: boolean,
-): "Available" | "Booked" | "Unavailable" {
-  if (blocked || phase !== "future") return "Unavailable";
+): "Available" | "Unavailable" | "Ongoing" | "Payment in process" {
   const courts = court === "BOTH" ? ["MARTA", "NILA"] : [court];
   const statuses = courts.map((name) => slots.find((slot) => slot.court === name && slot.timeLabel === time)?.status);
-  if (statuses.every((status) => status === "Available")) return "Available";
-  if (statuses.some((status) => status === "Booked" || status === "Held")) return "Booked";
-  return "Unavailable";
+  if (phase === "current" && statuses.some((status) => status === "Booked")) return "Ongoing";
+  if (blocked || phase !== "future") return "Unavailable";
+  if (statuses.some((status) => status === "Booked" || status === "Unavailable")) return "Unavailable";
+  if (statuses.some((status) => status === "Held")) return "Payment in process";
+  return statuses.every((status) => status === "Available") ? "Available" : "Unavailable";
 }

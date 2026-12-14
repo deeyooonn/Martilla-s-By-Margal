@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
       timeLabel?: string;
       playerName?: string;
       phone?: string;
-      paymentMethod?: "GCash" | "Maya" | "Card";
+      paymentMethod?: "PayMongo";
       policyAccepted?: boolean;
     };
 
@@ -54,8 +54,8 @@ export async function POST(req: NextRequest) {
       timeLabel: body.timeLabel,
       playerName: body.playerName,
       phone: body.phone,
-      paymentMethod: body.paymentMethod ?? "GCash",
-      status: "Confirmed",
+      paymentMethod: "PayMongo",
+      status: "Pending Approval",
     });
 
     if (!result.ok) {

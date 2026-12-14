@@ -1,53 +1,24 @@
 import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
-import { readDb, writeDb } from "@/lib/store";
+import { readDb, withDbTransaction } from "@/lib/store";
+import { updateBooking } from "@/lib/booking-workflow";
+import { reconcilePayments, syncPayment } from "@/lib/payment-workflow";
 
 export async function POST(req: NextRequest) {
   const denied = requireStaff(req);
   if (denied) return denied;
   try {
-    const body = (await req.json()) as {
-      reference?: string;
-      action?: "confirm" | "cancel";
-    };
-
-    if (!body.reference || !body.action) {
-      return NextResponse.json(
-        { error: "Missing reference or action." },
-        { status: 400 }
-      );
+    const body = await req.json();
+    if (typeof body.reference !== "string" || !["accept", "confirm", "cancel", "check"].includes(body.action)) return NextResponse.json({ error: "Choose a valid request and action." }, { status: 400 });
+    await reconcilePayments();
+    if (body.action === "check" || body.action === "cancel") {
+      await syncPayment(body.reference, body.action === "cancel");
+      if (body.action === "check") return NextResponse.json({ ok: true, bookings: readDb().bookings });
+      if (readDb().bookings.find((entry) => entry.reference === body.reference)?.checkout?.paymentId) return NextResponse.json({ error: "Payment received. Resolve any cancellation or refund in PayMongo before changing the booking." }, { status: 409 });
     }
-
-    const db = readDb();
-    const target = db.bookings.find((b) => b.reference === body.reference);
-    if (!target) {
-      return NextResponse.json(
-        { error: "Booking not found." },
-        { status: 404 }
-      );
-    }
-
-    const nextStatus =
-      body.action === "confirm" ? "Confirmed" : "Cancelled";
-
-    db.bookings = db.bookings.map((b) =>
-      b.reference === body.reference ? { ...b, status: nextStatus } : b
-    );
-
-    if (body.action === "cancel") {
-      db.slots = db.slots.map((s) =>
-        s.reference === body.reference
-          ? { ...s, status: "Available", bookedBy: undefined, reference: undefined }
-          : s
-      );
-    }
-
-    writeDb(db);
-    return NextResponse.json({ ok: true, bookings: db.bookings });
-  } catch {
-    return NextResponse.json(
-      { error: "Unable to update payment status." },
-      { status: 400 }
-    );
+    const result = withDbTransaction((db) => ({ ...updateBooking(db, body.reference, body.action), bookings: db.bookings }));
+    return NextResponse.json(result, { status: result.ok ? 200 : 409 });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to save this update." }, { status: 409 });
   }
 }

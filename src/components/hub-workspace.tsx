@@ -6,11 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { Search, X, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
-import { VENUE_CONFIG, type CourtId } from "@/config/venue";
+import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, RATE_BANDS, type CourtId } from "@/config/venue";
 import {
   type BookingRecord,
   type ScheduleSlot,
 } from "@/data/mock-schedule";
+import { quoteRate, formatRate } from "@/lib/rates";
 import type { PublicBooking } from "@/lib/public-booking";
 import { HubShell, type HubView } from "@/components/hub-shell";
 import { CourtSchedule } from "@/components/court-schedule";
@@ -51,8 +52,8 @@ export function HubWorkspace() {
   const currentSchedule = schedule?.date === selectedDay ? schedule : null;
   const dayBlocked = currentSchedule?.blocked ?? false;
   const slots = currentSchedule?.slots ?? [];
-  const displayRate = (value: string) => value.startsWith("Rates TBD") ? "To be announced" : value;
   const [rates, setRates] = useState({
+    rateSchedule: structuredClone(DEFAULT_RATE_SCHEDULE),
     martaPerBlock: VENUE_CONFIG.rates.martaPerBlock,
     nilaPerBlock: VENUE_CONFIG.rates.nilaPerBlock,
     bothCourtsPerBlock: VENUE_CONFIG.rates.bothCourtsPerBlock,
@@ -67,7 +68,6 @@ export function HubWorkspace() {
   } | null>(null);
   const [playerName, setPlayerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"GCash" | "Maya" | "Card">("GCash");
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -80,6 +80,26 @@ export function HubWorkspace() {
   const [lookupResults, setLookupResults] = useState<PublicBooking[]>([]);
   const [searching, setSearching] = useState(false);
   const [lookupError, setLookupError] = useState(false);
+
+  useEffect(() => {
+    if (view !== "lookup" || !lookupSubmitted || !lookupQuery.trim()) return;
+    const controller = new AbortController();
+    let timer: number;
+    const refresh = async () => {
+      try {
+        const response = await fetch(`/api/bookings?q=${encodeURIComponent(lookupQuery.trim())}`, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("Could not refresh bookings");
+        const data = await response.json() as { bookings?: PublicBooking[] };
+        if (!controller.signal.aborted) { setLookupResults(data.bookings ?? []); setLookupError(false); }
+      } catch {
+        if (!controller.signal.aborted) setLookupError(true);
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(refresh, 5000);
+      }
+    };
+    timer = window.setTimeout(refresh, 5000);
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [view, lookupSubmitted, lookupQuery]);
 
   useEffect(() => {
     const updateClock = () => setNow(new Date());
@@ -179,7 +199,7 @@ export function HubWorkspace() {
           timeLabel: activeSlot.timeLabel,
           playerName,
           phone,
-          paymentMethod,
+          paymentMethod: "PayMongo",
           policyAccepted,
         }),
       });
@@ -212,7 +232,7 @@ export function HubWorkspace() {
     setLookupError(false);
     setSearching(true);
     try {
-      const res = await fetch(`/api/bookings?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/bookings?q=${encodeURIComponent(q)}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Could not look up the booking");
       const data = (await res.json()) as { bookings?: PublicBooking[] };
       setLookupResults(data.bookings ?? []);
@@ -265,7 +285,7 @@ export function HubWorkspace() {
             {Object.values(VENUE_CONFIG.courts).map((court) => (
               <section key={court.id} className="surface-panel p-4">
                 <h2 className="flex items-baseline gap-2">
-                  <span className={`font-accent text-xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-red-600 dark:text-red-400"}`}>{court.name}</span>
+                  <span className={`font-accent text-xl font-bold italic ${court.id === "MARTA" ? "text-blue-700" : "text-court-red"}`}>{court.name}</span>
                   <span className="text-sm text-slate-600">{court.secondaryLabel}</span>
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">{court.description}</p>
@@ -278,26 +298,18 @@ export function HubWorkspace() {
 
           <div className="surface-panel flex flex-col gap-4 p-4 sm:p-6">
             <h2 className="font-display text-2xl text-navy-900">Session rates</h2>
-            <dl className="divide-y divide-concrete-200 text-sm">
-              <div className="py-2.5 flex items-center justify-between gap-2">
-                <dt className="text-navy-900">MARTA (Court 1), 2 hours</dt>
-                <dd className="font-body text-xs text-slate-600">
-                  {displayRate(rates.martaPerBlock)}
-                </dd>
+            <p className="text-sm text-slate-600">Per 2-hour session. Weekends are Saturday and Sunday. Rates follow the session start time.</p>
+            {rates.rateSchedule.nightStartsAt !== null && <p className="text-sm text-slate-600">Night rates start at {rates.rateSchedule.nightStartsAt > 12 ? rates.rateSchedule.nightStartsAt - 12 : rates.rateSchedule.nightStartsAt}:00 {rates.rateSchedule.nightStartsAt >= 12 ? "PM" : "AM"}.</p>}
+            {RATE_BANDS.map((band) => (
+              <div key={band.id}>
+                <h3 className="mb-2 text-sm font-medium">{band.label}</h3>
+                <dl className="divide-y divide-concrete-200 text-sm">
+                  {(["MARTA", "NILA", "BOTH"] as const).map((court) => (
+                    <div key={court} className="flex justify-between gap-3 py-2"><dt>{court === "BOTH" ? "MARTA + NILA (Both courts)" : court}</dt><dd className="text-slate-600">{formatRate(rates.rateSchedule.prices[band.id][court])}</dd></div>
+                  ))}
+                </dl>
               </div>
-              <div className="py-2.5 flex items-center justify-between gap-2">
-                <dt className="text-navy-900">NILA (Court 2), 2 hours</dt>
-                <dd className="font-body text-xs text-slate-600">
-                  {displayRate(rates.nilaPerBlock)}
-                </dd>
-              </div>
-              <div className="py-2.5 flex items-center justify-between gap-2">
-                <dt className="text-navy-900">Both courts (MARTA + NILA)</dt>
-                <dd className="text-xs text-slate-600">
-                  {displayRate(rates.bothCourtsPerBlock)}
-                </dd>
-              </div>
-            </dl>
+            ))}
             <div>
               <button
                 type="button"
@@ -354,7 +366,8 @@ export function HubWorkspace() {
           </form>
 
           {lookupSubmitted && (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3" aria-live="polite">
+              <p className="text-xs text-slate-600">Booking statuses update automatically. Open an accepted booking to see its payment options and deadline. Notices appear here and on your booking page only.</p>
               {lookupError ? (
                 <p role="alert" className="rounded-card border border-concrete-200 bg-surface p-5 text-sm text-slate-600">
                   Couldn’t search for your booking. Try again in a moment.
@@ -379,6 +392,8 @@ export function HubWorkspace() {
                         {b.court === "BOTH" ? "MARTA + NILA" : b.court} ·{" "}
                         {formatVenueDay(b.dateLabel)} · {b.timeLabel}
                       </span>
+                      {b.statusReason && <span className="max-w-prose text-sm text-slate-600">{b.statusReason}</span>}
+                      {b.status === "Awaiting Payment" && b.paymentExpiresAt && <span className="text-sm font-medium text-navy-900">Pay with PayMongo · Pay before {new Date(b.paymentExpiresAt).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" })} (Manila time)</span>}
                     </div>
                     <span className="text-xs font-medium px-3 py-1 rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20">
                       {b.status}
@@ -476,16 +491,12 @@ export function HubWorkspace() {
                   <div className="py-2.5 flex justify-between">
                     <dt className="text-slate-600">Rate</dt>
                     <dd className="font-medium text-slate-600">
-                      {displayRate(activeSlot.court === "BOTH"
-                        ? rates.bothCourtsPerBlock
-                        : activeSlot.court === "MARTA"
-                          ? rates.martaPerBlock
-                          : rates.nilaPerBlock)}
+                      {formatRate(quoteRate(rates.rateSchedule, activeSlot.court, activeSlot.dateLabel, activeSlot.timeLabel)?.amount)}
                     </dd>
                   </div>
                 </dl>
 
-                <p className="text-xs text-slate-600">Demo booking. No payment collected.</p>
+                <p className="text-xs text-slate-600">Submit your request first. Pay only after the venue accepts it and shows your payment deadline.</p>
 
                 <form
                   id="guest-booking-form"
@@ -528,23 +539,9 @@ export function HubWorkspace() {
                     />
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium text-navy-900">
-                      Payment method
-                    </span>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(["GCash", "Maya", "Card"] as const).map((method) => (
-                        <button
-                          key={method}
-                          type="button"
-                          onClick={() => setPaymentMethod(method)}
-                          aria-pressed={paymentMethod === method}
-                          className="outline-action px-2"
-                        >
-                          {method}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="rounded-control border border-concrete-200 bg-paper-50 p-4">
+                    <p className="text-sm font-medium text-navy-900">Pay securely with PayMongo</p>
+                    <p className="mt-1 text-sm text-slate-600">After acceptance, choose debit / credit card, GCash, Maya or QR Ph at checkout. Available methods depend on the venue’s payment setup. Your booking confirms automatically after payment.</p>
                   </div>
 
                   <label className="flex items-start gap-2.5 pt-2 cursor-pointer">
@@ -563,7 +560,7 @@ export function HubWorkspace() {
                   {formError && (
                     <div
                       role="alert"
-                      className="rounded-md bg-error-50 border border-red-600/30 text-red-600 dark:text-red-400 px-3.5 py-2.5 text-sm flex items-start gap-2"
+                      className="rounded-md bg-error-50 border border-error-600/30 text-error-600 px-3.5 py-2.5 text-sm flex items-start gap-2"
                     >
                       <AlertCircle className="w-4 h-4 stroke-[1.75] shrink-0 mt-0.5" />
                       <span>{formError}</span>
@@ -583,7 +580,7 @@ export function HubWorkspace() {
                     className="w-4 h-4 stroke-[1.75]"
                     aria-hidden="true"
                   />
-                  <span>{submitting ? "Confirming…" : "Confirm demo booking"}</span>
+                  <span>{submitting ? "Confirming…" : "Submit request"}</span>
                 </button>
                 <p className="text-xs text-slate-600 text-center">
                   {VENUE_CONFIG.policyStatement}

@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
   if (denied) return denied;
   const db = readDb();
   const pending = db.bookings.filter(
-    (b) => b.status === "Pending Verification"
+    (b) => ["Pending Approval", "Pending Verification", "Awaiting Payment"].includes(b.status)
   );
   return NextResponse.json({
     pending,

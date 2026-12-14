@@ -63,7 +63,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ booking: result.booking }, { status: 201 });
-  } catch {
+  } catch (error) {
+    // Keep operational failures observable without logging customer input.
+    console.error("Booking persistence failed", error instanceof Error ? { name: error.name, message: error.message } : { name: "UnknownError" });
     return NextResponse.json(
       { error: "Unable to process booking request." },
       { status: 400 }

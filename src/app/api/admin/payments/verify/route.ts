@@ -13,10 +13,10 @@ export async function POST(req: NextRequest) {
     await reconcilePayments();
     if (body.action === "check" || body.action === "cancel") {
       await syncPayment(body.reference, body.action === "cancel");
-      if (body.action === "check") return NextResponse.json({ ok: true, bookings: readDb().bookings });
-      if (readDb().bookings.find((entry) => entry.reference === body.reference)?.checkout?.paymentId) return NextResponse.json({ error: "Payment received. Resolve any cancellation or refund in PayMongo before changing the booking." }, { status: 409 });
+      if (body.action === "check") return NextResponse.json({ ok: true, bookings: (await readDb()).bookings });
+      if ((await readDb()).bookings.find((entry) => entry.reference === body.reference)?.checkout?.paymentId) return NextResponse.json({ error: "Payment received. Resolve any cancellation or refund in PayMongo before changing the booking." }, { status: 409 });
     }
-    const result = withDbTransaction((db) => ({ ...updateBooking(db, body.reference, body.action), bookings: db.bookings }));
+    const result = await withDbTransaction((db) => ({ ...updateBooking(db, body.reference, body.action), bookings: db.bookings }));
     return NextResponse.json(result, { status: result.ok ? 200 : 409 });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to save this update." }, { status: 409 });

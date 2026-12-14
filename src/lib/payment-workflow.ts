@@ -53,7 +53,7 @@ async function recoverSession(booking: BookingRecord) {
   try { session = await paymongoRequest("v2/checkout_sessions", checkout.request, checkout.key); }
   catch (error) {
     if (error instanceof PaymongoError && [400, 401, 403, 422].includes(error.status)) {
-      withDbTransaction((db) => {
+      await withDbTransaction((db) => {
         const current = db.bookings.find((entry) => entry.reference === booking.reference)?.checkout;
         if (current?.key === checkout.key && !current.sessionId) {
           current.closed = true;
@@ -64,7 +64,7 @@ async function recoverSession(booking: BookingRecord) {
     throw error;
   }
   if (!validCheckoutUrl(session.attributes.checkout_url)) throw new Error("Invalid checkout address returned by PayMongo.");
-  withDbTransaction((db) => {
+  await withDbTransaction((db) => {
     const current = db.bookings.find((entry) => entry.reference === booking.reference)?.checkout;
     if (!current || current.key !== checkout.key) throw new Error("Checkout changed. Refresh the booking.");
     current.sessionId = session.id;
@@ -74,7 +74,7 @@ async function recoverSession(booking: BookingRecord) {
 }
 
 export async function syncPayment(reference: string, close = false) {
-  const booking = readDb().bookings.find((entry) => entry.reference === reference);
+  const booking = (await readDb()).bookings.find((entry) => entry.reference === reference);
   if (!booking?.checkout || booking.checkout.closed || booking.checkout.review) return;
   let session = await recoverSession(booking);
   const deadlinePassed = Date.parse(booking.paymentExpiresAt || "") <= Date.now();
@@ -86,12 +86,12 @@ export async function syncPayment(reference: string, close = false) {
       session = await paymongoRequest(`v1/checkout_sessions/${encodeURIComponent(session.id)}`);
     }
   }
-  withDbTransaction((db) => applyCheckout(db, reference, session));
+  await withDbTransaction((db) => applyCheckout(db, reference, session));
 }
 
 export async function reconcilePayments() {
   if (!paymongoConfig()) return;
-  const overdue = readDb().bookings.filter((booking) => booking.checkout && !booking.checkout.closed && !booking.checkout.review && Date.parse(booking.paymentExpiresAt || "") <= Date.now());
+  const overdue = (await readDb()).bookings.filter((booking) => booking.checkout && !booking.checkout.closed && !booking.checkout.review && Date.parse(booking.paymentExpiresAt || "") <= Date.now());
   // Bound a scheduled request's work. Failed sessions remain held for retry.
   const results = await Promise.allSettled(overdue.slice(0, 10).map((booking) => syncPayment(booking.reference)));
   return { checked: results.length, failed: results.filter((result) => result.status === "rejected").length };
@@ -100,7 +100,7 @@ export async function reconcilePayments() {
 export async function startCheckout(reference: string) {
   const config = paymongoConfig();
   if (!config) throw new Error("Online payments are being set up. Please contact the venue.");
-  const booking = withDbTransaction((db) => {
+  const booking = await withDbTransaction((db) => {
     expireHolds(db);
     const target = db.bookings.find((entry) => entry.reference === reference);
     if (!target || target.status !== "Awaiting Payment" || Date.parse(target.paymentExpiresAt || "") <= Date.now()) throw new Error("This booking is not available for payment. Refresh its status.");
@@ -125,7 +125,7 @@ export async function startCheckout(reference: string) {
   });
   await recoverSession(booking);
   await syncPayment(reference);
-  const current = readDb().bookings.find((entry) => entry.reference === reference)!;
+  const current = (await readDb()).bookings.find((entry) => entry.reference === reference)!;
   if (current.status !== "Awaiting Payment" || current.checkout?.closed || current.checkout?.review || Date.parse(current.paymentExpiresAt || "") <= Date.now() || !validCheckoutUrl(current.checkout?.url)) throw new Error("Payment status changed. Refresh your booking before continuing.");
   return current.checkout.url;
 }

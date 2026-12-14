@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     ? digits.replace(/^63(?=9\d{9}$)/, "0")
     : "";
   await reconcilePayments();
-  const matches = readDb().bookings.filter(
+  const matches = (await readDb()).bookings.filter(
     (booking) =>
       booking.reference.toLowerCase() === query ||
       (/^09\d{9}$/.test(phone) && booking.phone.replace(/\D/g, "") === phone)

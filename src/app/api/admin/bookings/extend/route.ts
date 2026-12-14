@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
       timeLabel?: string;
     };
 
-    const db = readDb();
+    const db = await readDb();
     const existing = db.bookings.find((b) => b.reference === body.reference);
     const timeIdx = VENUE_CONFIG.timeBlocks.indexOf(body.timeLabel || "");
 
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     }
 
     const nextTime = VENUE_CONFIG.timeBlocks[timeIdx + 1];
-    const result = createBookingRecord({
+    const result = await createBookingRecord({
       court: body.court || "MARTA",
       dateLabel: body.dateLabel || "",
       timeLabel: nextTime,

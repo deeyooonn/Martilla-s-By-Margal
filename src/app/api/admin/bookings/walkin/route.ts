@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = createBookingRecord({
+    const result = await createBookingRecord({
       court: body.court,
       dateLabel: body.dateLabel,
       timeLabel: body.timeLabel,

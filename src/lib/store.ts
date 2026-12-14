@@ -1,3 +1,5 @@
+import { usesFirestore } from "@/lib/firestore";
+import { readFirestore, changeFirestore, readFirestoreSettings } from "@/lib/firestore-store";
 import { randomUUID } from "node:crypto";
 import { expireHolds, resolveCompetingRequests } from "@/lib/booking-workflow";
 import { quoteRate, formatRate } from "@/lib/rates";
@@ -6,9 +8,6 @@ import path from "path";
 import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, type RateSchedule, type CourtId } from "@/config/venue";
 import { getBlockPhase, isVenueDate } from "@/lib/venue-time";
 import {
-  INITIAL_BOOKINGS,
-  INITIAL_TOURNAMENT_MATCHES,
-  buildInitialSchedule,
   type BookingRecord,
   type ScheduleSlot,
   type TournamentMatch,
@@ -38,12 +37,12 @@ export interface DatabaseState {
 
 const DB_PATH = path.join(process.cwd(), "data", "martilas-db.json");
 
-function createSeedState(): DatabaseState {
+export function createSeedState(): DatabaseState {
   return {
-    bookings: [...INITIAL_BOOKINGS],
-    slots: buildInitialSchedule(VENUE_CONFIG.timeBlocks),
+    bookings: [],
+    slots: [],
     blockedDays: {},
-    matches: [...INITIAL_TOURNAMENT_MATCHES],
+    matches: [],
     settings: {
       rateSchedule: structuredClone(DEFAULT_RATE_SCHEDULE),
       martaPerBlock: VENUE_CONFIG.rates.martaPerBlock,
@@ -60,14 +59,26 @@ function createSeedState(): DatabaseState {
 
 // A single-host file transaction prevents concurrent requests from claiming the same slot.
 // Hosted deployments must use a shared transactional database, not isolated local files.
-export function readDb(): DatabaseState {
+function readLocalDb(): DatabaseState {
   const state = fs.existsSync(DB_PATH) ? JSON.parse(fs.readFileSync(DB_PATH, "utf-8")) as DatabaseState : createSeedState();
   state.settings.rateSchedule ??= structuredClone(DEFAULT_RATE_SCHEDULE);
   expireHolds(state);
   return state;
 }
 
-export function withDbTransaction<T>(change: (state: DatabaseState) => T): T {
+export async function readDb(): Promise<DatabaseState> {
+  if (usesFirestore()) return readFirestore(createSeedState);
+  if (process.env.VERCEL) throw new Error("Configure Firestore before accessing venue data on Vercel.");
+  return readLocalDb();
+}
+
+export async function readSettings() {
+  return usesFirestore() ? readFirestoreSettings(createSeedState) : (await readDb()).settings;
+}
+
+export async function withDbTransaction<T>(change: (state: DatabaseState) => T): Promise<T> {
+  if (usesFirestore()) return changeFirestore(createSeedState, change);
+  if (process.env.VERCEL) throw new Error("Configure Firestore before saving venue data on Vercel.");
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const lock = DB_PATH + ".lock";
   let descriptor: number;
@@ -75,7 +86,7 @@ export function withDbTransaction<T>(change: (state: DatabaseState) => T): T {
   catch { throw new Error("Another update is being saved. Please try again."); }
   const temporary = DB_PATH + "." + randomUUID() + ".tmp";
   try {
-    const state = readDb();
+    const state = readLocalDb();
     const result = change(state);
     fs.writeFileSync(temporary, JSON.stringify(state, null, 2), "utf-8");
     fs.renameSync(temporary, DB_PATH);
@@ -112,7 +123,7 @@ export function getScheduleSlots(db: DatabaseState, day: string): ScheduleSlot[]
   );
 }
 
-export function createBookingRecord(input: {
+export async function createBookingRecord(input: {
   court: CourtId;
   dateLabel: string;
   timeLabel: string;
@@ -121,7 +132,7 @@ export function createBookingRecord(input: {
   paymentMethod: BookingRecord["paymentMethod"];
   status?: BookingRecord["status"];
   prefix?: string;
-}): { ok: true; booking: BookingRecord } | { ok: false; error: string } {
+}): Promise<{ ok: true; booking: BookingRecord } | { ok: false; error: string }> {
   if (!["MARTA", "NILA", "BOTH"].includes(input.court) || !isVenueDate(input.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(input.timeLabel)) {
     return { ok: false, error: "Choose a valid date and time slot." };
   }
@@ -131,7 +142,7 @@ export function createBookingRecord(input: {
     return { ok: false, error: "That time is no longer available. Choose another slot." };
   }
 
-  return withDbTransaction((db) => {
+  return withDbTransaction<{ ok: true; booking: BookingRecord } | { ok: false; error: string }>((db) => {
   if (db.blockedDays[input.dateLabel]) {
     return { ok: false, error: "That day is currently blocked for play." };
   }

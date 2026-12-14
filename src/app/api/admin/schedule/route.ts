@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   const date = req.nextUrl.searchParams.get("date") || getVenueDate(new Date());
   if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });
   await reconcilePayments();
-  const db = readDb();
+  const db = await readDb();
 
   return NextResponse.json({
     date,

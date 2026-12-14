@@ -5,7 +5,7 @@ import { readDb } from "@/lib/store";
 export async function GET(req: NextRequest) {
   const denied = requireStaff(req);
   if (denied) return denied;
-  const db = readDb();
+  const db = await readDb();
   const pending = db.bookings.filter(
     (b) => ["Pending Approval", "Pending Verification", "Awaiting Payment"].includes(b.status)
   );

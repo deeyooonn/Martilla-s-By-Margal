@@ -6,8 +6,8 @@ export function paymongoConfig() {
   const key = process.env.PAYMONGO_SECRET_KEY?.trim();
   const webhookSecret = process.env.PAYMONGO_WEBHOOK_SECRET?.trim();
   const rawUrl = process.env.MARTILAS_APP_URL;
-  // The current local-file store is not durable on Vercel/serverless instances.
-  if (process.env.VERCEL || !key || !/^sk_(test|live)_/.test(key) || !webhookSecret || !rawUrl) return null;
+  // Hosted payments require shared storage on Vercel.
+  if ((process.env.VERCEL && process.env.MARTILAS_DATABASE !== "firestore") || !key || !/^sk_(test|live)_/.test(key) || !webhookSecret || !rawUrl) return null;
   let origin: string;
   try {
     const url = new URL(rawUrl);

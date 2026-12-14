@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     const date = body.dateLabel;
-    return withDbTransaction((db) => {
+    return await withDbTransaction((db) => {
     const nextBlocked = !db.blockedDays[date];
     db.blockedDays[date] = nextBlocked;
 

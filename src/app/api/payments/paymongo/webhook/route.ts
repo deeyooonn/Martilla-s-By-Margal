@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     if (event.livemode !== config.livemode) return NextResponse.json({ error: "Wrong environment." }, { status: 400 });
     const session = event.data;
     const reference = session?.attributes?.reference_number;
-    const booking = readDb().bookings.find((entry) => entry.reference === reference);
+    const booking = (await readDb()).bookings.find((entry) => entry.reference === reference);
     // This account may serve other apps. Ignore sessions not created here.
     if (!booking?.checkout) return NextResponse.json({ received: true });
     if (booking.checkout.sessionId && booking.checkout.sessionId !== session.id) return NextResponse.json({ error: "Session mismatch." }, { status: 400 });

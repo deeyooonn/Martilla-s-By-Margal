@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { readDb } from "@/lib/store";
+import { readSettings } from "@/lib/store";
 import { VENUE_CONFIG } from "@/config/venue";
 
 export async function GET() {
-  const db = readDb();
+  const db = { settings: await readSettings() };
   return NextResponse.json({
     rates: {
       rateSchedule: db.settings.rateSchedule,

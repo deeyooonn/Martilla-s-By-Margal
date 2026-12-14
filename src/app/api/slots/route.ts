@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });
 
   await reconcilePayments();
-  const db = readDb();
+  const db = await readDb();
   const isBlocked = Boolean(db.blockedDays[date]);
   const isPast = date < today;
   const slots = getScheduleSlots(db, date)

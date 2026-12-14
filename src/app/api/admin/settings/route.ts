@@ -6,7 +6,7 @@ import { readDb, withDbTransaction, type VenueSettingsState } from "@/lib/store"
 export async function GET(req: NextRequest) {
   const denied = requireStaff(req);
   if (denied) return denied;
-  const db = readDb();
+  const db = await readDb();
   return NextResponse.json({ settings: db.settings });
 }
 
@@ -19,7 +19,7 @@ export async function PATCH(req: NextRequest) {
       if (qr !== undefined && (typeof qr !== "string" || qr.length > 1500000 || (qr !== "" && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(qr)))) return NextResponse.json({ error: "Choose a PNG, JPEG or WebP QR image under 1 MB." }, { status: 400 });
     }
     if (body.rateSchedule !== undefined && !validRateSchedule(body.rateSchedule)) return NextResponse.json({ error: "Enter valid prices and a night start time." }, { status: 400 });
-    return withDbTransaction((db) => {
+    return await withDbTransaction((db) => {
     db.settings = {
       ...db.settings,
       ...body,

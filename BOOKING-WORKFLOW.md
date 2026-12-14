@@ -27,9 +27,9 @@ The worker processes up to ten overdue checkouts per invocation. Monitor errors 
 
 ## Hosting limitation
 
-Storage uses `data/martilas-db.json` with a single-host transaction lock. Checkout is deliberately disabled whenever `VERCEL` is set, including test checkout, because serverless function filesystems are not shared or durable. The UI preview works there. Do not remove the guard to enable payments: first migrate booking state and transactions to a durable shared database, connect the scheduler, and test concurrency/webhooks on that host. A persistent single-host deployment can use this integration with the worker.
+Production storage now uses Firestore transactions in the `martilas-by-margal` project. See [FIREBASE.md](FIREBASE.md) for identity, schema, and local setup. Vercel checkout requires the Firestore backend; it never uses the local-file fallback. PayMongo keys, the webhook and the expiry scheduler must still be configured before collecting payments.
 
-No live account, keys, webhook registration, database migration or live charge was created by this change. Refunds and review exceptions require venue handling in PayMongo. Admin's **Check payment** retrieves provider status and cannot manually confirm a PayMongo payment. Paid cancellations require resolving the payment/refund before changing the reservation.
+No live PayMongo account, keys, webhook registration or live charge was created. Refunds and review exceptions require venue handling in PayMongo. Admin's **Check payment** retrieves provider status and cannot manually confirm a PayMongo payment. Paid cancellations require resolving the payment/refund before changing the reservation.
 
 ## Reliability
 

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { publishedContactDetail, VENUE_CONFIG } from "@/config/venue";
-import { readDb } from "@/lib/store";
+import { readSettings } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contact us | Martila's Pickleball Court by Margal" };
 
-export default function ContactPage() {
-  const { settings } = readDb();
+export default async function ContactPage() {
+  const settings = await readSettings();
   const phone = publishedContactDetail(settings.phone);
   const email = publishedContactDetail(settings.email);
   const address = publishedContactDetail(settings.address);

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { Search, X, AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
-import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, RATE_BANDS, type CourtId } from "@/config/venue";
+import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, type CourtId } from "@/config/venue";
 import {
   type BookingRecord,
   type ScheduleSlot,
@@ -14,6 +14,7 @@ import {
 import { quoteRate, formatRate } from "@/lib/rates";
 import type { PublicBooking } from "@/lib/public-booking";
 import { HubShell, type HubView } from "@/components/hub-shell";
+import { SessionRates } from "@/components/session-rates";
 import { CourtSchedule } from "@/components/court-schedule";
 import { formatVenueDay, getVenueDate } from "@/lib/venue-time";
 
@@ -302,31 +303,7 @@ export function HubWorkspace() {
             ))}
           </div>
 
-          <div className="surface-panel flex flex-col gap-4 p-4 sm:p-6">
-            <h2 className="font-display text-2xl text-navy-900">Session rates</h2>
-            <p className="text-sm text-slate-600">Per 2-hour session. Weekends are Saturday and Sunday. Rates follow the session start time.</p>
-            {rates.rateSchedule.nightStartsAt !== null && <p className="text-sm text-slate-600">Night rates start at {rates.rateSchedule.nightStartsAt > 12 ? rates.rateSchedule.nightStartsAt - 12 : rates.rateSchedule.nightStartsAt}:00 {rates.rateSchedule.nightStartsAt >= 12 ? "PM" : "AM"}.</p>}
-            {RATE_BANDS.map((band) => (
-              <div key={band.id}>
-                <h3 className="mb-2 text-sm font-medium">{band.label}</h3>
-                <dl className="divide-y divide-concrete-200 text-sm">
-                  {(["MARTA", "NILA", "BOTH"] as const).map((court) => (
-                    <div key={court} className="flex justify-between gap-3 py-2"><dt>{court === "BOTH" ? "MARTA + NILA (Both courts)" : court}</dt><dd className="text-slate-600">{formatRate(rates.rateSchedule.prices[band.id][court])}</dd></div>
-                  ))}
-                </dl>
-              </div>
-            ))}
-            <div>
-              <button
-                type="button"
-                onClick={() => router.push(viewHref("schedule", "BOTH"), { scroll: false })}
-                className="outline-action w-full bg-paper-50 sm:w-auto"
-              >
-                Book both courts
-                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <SessionRates schedule={rates.rateSchedule} />
         </div>
       )}
 

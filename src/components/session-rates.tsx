@@ -1,14 +1,16 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { RATE_BANDS, type RateSchedule } from "@/config/venue";
+import type { RateSchedule } from "@/config/venue";
 import { formatRate } from "@/lib/rates";
 
 export function SessionRates({ schedule }: { schedule: RateSchedule }) {
-  const hasPrices = Object.values(schedule.prices).some((prices) =>
-    Object.values(prices).some((price) => price !== null),
-  );
-  const hasMissingPrices = Object.values(schedule.prices).some((prices) =>
-    Object.values(prices).some((price) => price === null),
+  const [period, setPeriod] = useState<"weekday" | "weekend">("weekday");
+  const bands = [`${period}Day`, `${period}Night`] as const;
+  const hasMissingPrices = bands.some((band) =>
+    Object.values(schedule.prices[band]).some((price) => price === null),
   );
   const nightHour = schedule.nightStartsAt;
 
@@ -18,32 +20,42 @@ export function SessionRates({ schedule }: { schedule: RateSchedule }) {
       <p className="text-sm text-slate-600">Per 2-hour session</p>
     </div>
 
-    {hasPrices ? <>
-      <table className="w-full table-fixed text-left text-xs sm:text-sm">
-        <caption className="sr-only">Court prices by weekday, weekend, day and night</caption>
-        <thead>
-          <tr className="border-b border-concrete-200">
-            <th scope="col" className="w-[28%] pb-3 font-medium">Session</th>
-            <th scope="col" className="pb-3 text-right font-accent text-lg font-bold italic text-blue-700">MARTA</th>
-            <th scope="col" className="pb-3 text-right font-accent text-lg font-bold italic text-red-600">NILA</th>
-            <th scope="col" className="pb-3 text-right font-medium"><span className="block font-accent text-sm font-bold italic sm:text-lg">MARTA + NILA</span><span className="text-xs font-normal text-slate-600">Both courts</span></th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-concrete-200">
-          {RATE_BANDS.map((band) => <tr key={band.id}>
-            <th scope="row" className="py-3 pr-2 font-medium">{band.label.replace(" / ", " · ")}</th>
-            {(["MARTA", "NILA", "BOTH"] as const).map((court) => <td key={court} className="py-3 text-right tabular-nums">
-              {schedule.prices[band.id][court] === null ? <span aria-label="To be announced">—</span> : formatRate(schedule.prices[band.id][court])}
-            </td>)}
-          </tr>)}
-        </tbody>
-      </table>
-      <p className="mt-4 text-xs leading-relaxed text-slate-600">
-        Weekends: Saturday &amp; Sunday. Rates follow your session start time.
-        {nightHour !== null && <> Night rates start at {nightHour % 12 || 12}:00 {nightHour >= 12 ? "PM" : "AM"}.</>}
-        {hasMissingPrices && <> — To be announced.</>}
-      </p>
-    </> : <p className="text-sm text-slate-600">Rates to be announced.</p>}
+    <div role="group" aria-label="Rate days" className="mb-5 inline-flex rounded-control border border-concrete-200 p-1">
+      {(["weekday", "weekend"] as const).map((option) => <button key={option} type="button"
+        aria-pressed={period === option} aria-controls="session-rate-table" onClick={() => setPeriod(option)}
+        className={`min-h-11 rounded-control px-5 text-sm font-medium ${period === option ? "bg-navy-900 text-paper-50" : "text-slate-600 hover:bg-paper-50"}`}>
+        {option === "weekday" ? "Weekday" : "Weekend"}
+      </button>)}
+    </div>
+
+    <table id="session-rate-table" className="w-full table-fixed text-left text-sm">
+      <caption className="sr-only">{period === "weekday" ? "Weekday" : "Weekend"} rates per 2-hour session</caption>
+      <thead>
+        <tr className="border-b border-concrete-200 text-slate-600">
+          <th scope="col" className="w-[42%] pb-3 font-medium">Court</th>
+          <th scope="col" className="pb-3 text-right font-medium">Day</th>
+          <th scope="col" className="pb-3 text-right font-medium">Night</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-concrete-200">
+        {(["MARTA", "NILA", "BOTH"] as const).map((court) => <tr key={court}>
+          <th scope="row" className="py-4 pr-2">
+            <span className={`block font-accent text-lg font-bold italic ${court === "MARTA" ? "text-blue-700" : court === "NILA" ? "text-red-600" : "text-navy-900"}`}>
+              {court === "BOTH" ? "MARTA + NILA" : court}
+            </span>
+            <span className="block text-xs font-normal text-slate-600">{court === "BOTH" ? "Both courts" : court === "MARTA" ? "Court 1" : "Court 2"}</span>
+          </th>
+          {bands.map((band) => <td key={band} className="py-4 text-right tabular-nums">
+            {schedule.prices[band][court] === null ? <span aria-label="To be announced">?</span> : formatRate(schedule.prices[band][court])}
+          </td>)}
+        </tr>)}
+      </tbody>
+    </table>
+    <p className="mt-4 text-xs leading-relaxed text-slate-600">
+      {period === "weekday" ? "Monday?Friday." : "Saturday & Sunday."} Rates follow your session start time.
+      {nightHour !== null && <> Night rates start at {nightHour % 12 || 12}:00 {nightHour >= 12 ? "PM" : "AM"}.</>}
+      {hasMissingPrices && <span className="mt-1 block">? Rates to be announced.</span>}
+    </p>
 
     <div className="mt-5 border-t border-concrete-200 pt-4">
       <Link href="/hub" className="landing-text-link inline-flex min-h-11 items-center gap-2 text-sm font-semibold">

@@ -105,7 +105,13 @@ export function HubWorkspace() {
     const updateClock = () => setNow(new Date());
     updateClock();
     const timer = window.setInterval(updateClock, 1000);
-    return () => window.clearInterval(timer);
+    window.addEventListener("focus", updateClock);
+    document.addEventListener("visibilitychange", updateClock);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", updateClock);
+      document.removeEventListener("visibilitychange", updateClock);
+    };
   }, []);
 
   useEffect(() => {

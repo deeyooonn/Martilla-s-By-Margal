@@ -10,8 +10,9 @@ export function courtSlotStatus(
 ): "Available" | "Unavailable" | "Ongoing" | "Payment in process" {
   const courts = court === "BOTH" ? ["MARTA", "NILA"] : [court];
   const statuses = courts.map((name) => slots.find((slot) => slot.court === name && slot.timeLabel === time)?.status);
-  if (phase === "current" && statuses.some((status) => status === "Booked")) return "Ongoing";
-  if (blocked || phase !== "future") return "Unavailable";
+  if (blocked) return "Unavailable";
+  if (phase === "current") return "Ongoing";
+  if (phase === "past") return "Unavailable";
   if (statuses.some((status) => status === "Booked" || status === "Unavailable")) return "Unavailable";
   if (statuses.some((status) => status === "Held")) return "Payment in process";
   return statuses.every((status) => status === "Available") ? "Available" : "Unavailable";

@@ -33,8 +33,8 @@ export function SessionRates({ schedule }: { schedule: RateSchedule }) {
       <thead>
         <tr className="border-b border-concrete-200 text-slate-600">
           <th scope="col" className="w-[42%] pb-3 font-medium">Court</th>
-          <th scope="col" className="pb-3 text-right font-medium">Day</th>
-          <th scope="col" className="pb-3 text-right font-medium">Night</th>
+          <th scope="col" className="pb-3 text-center font-medium">Day</th>
+          <th scope="col" className="pb-3 text-center font-medium">Night</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-concrete-200">
@@ -45,7 +45,7 @@ export function SessionRates({ schedule }: { schedule: RateSchedule }) {
             </span>
             <span className="block text-xs font-normal text-slate-600">{court === "BOTH" ? "Both courts" : court === "MARTA" ? "Court 1" : "Court 2"}</span>
           </th>
-          {bands.map((band) => <td key={band} className="py-4 text-right tabular-nums">
+          {bands.map((band) => <td key={band} className="py-4 text-center tabular-nums">
             {schedule.prices[band][court] === null ? <span aria-label="To be announced">?</span> : formatRate(schedule.prices[band][court])}
           </td>)}
         </tr>)}

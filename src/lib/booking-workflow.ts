@@ -3,6 +3,23 @@ import type { DatabaseState } from "@/lib/store";
 import { VENUE_CONFIG } from "@/config/venue";
 import { getBlockPhase, isVenueDate } from "@/lib/venue-time";
 
+export function setOpenPlay(db: DatabaseState, input: { court: string; dateLabel: string; timeLabel: string; enabled: boolean }, now = new Date()): { ok: boolean; error?: string } {
+  if (!input || !["MARTA", "NILA", "BOTH"].includes(input.court) || !isVenueDate(input.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(input.timeLabel) || typeof input.enabled !== "boolean") {
+    return { ok: false, error: "Choose a valid court, date and time." };
+  }
+  if (getBlockPhase(input.dateLabel, input.timeLabel, now) === "past" || (input.enabled && db.blockedDays[input.dateLabel])) {
+    return { ok: false, error: "This time is closed or has already ended." };
+  }
+  const courts: Array<"MARTA" | "NILA"> = input.court === "BOTH" ? ["MARTA", "NILA"] : [input.court as "MARTA" | "NILA"];
+  const matches = (slot: ScheduleSlot) => slot.dateLabel === input.dateLabel && slot.timeLabel === input.timeLabel && courts.includes(slot.court);
+  if (input.enabled && (db.slots.some((slot) => matches(slot) && slot.status !== "Available" && slot.status !== "Open play") || db.bookings.some((booking) => booking.dateLabel === input.dateLabel && booking.timeLabel === input.timeLabel && (booking.court === "BOTH" || courts.includes(booking.court)) && (booking.status === "Confirmed" || booking.status === "Awaiting Payment")))) {
+    return { ok: false, error: "A selected court is already booked, held or unavailable." };
+  }
+  db.slots = db.slots.filter((slot) => !(matches(slot) && (slot.status === "Open play" || (input.enabled && slot.status === "Available"))));
+  if (input.enabled) for (const court of courts) db.slots.push({ id: `${input.dateLabel}-${court}-${VENUE_CONFIG.timeBlocks.indexOf(input.timeLabel)}`, dateLabel: input.dateLabel, timeLabel: input.timeLabel, court, status: "Open play" });
+  return { ok: true };
+}
+
 export function overlaps(a: BookingRecord, b: BookingRecord) {
   return a.dateLabel === b.dateLabel && a.timeLabel === b.timeLabel && (a.court === "BOTH" || b.court === "BOTH" || a.court === b.court);
 }

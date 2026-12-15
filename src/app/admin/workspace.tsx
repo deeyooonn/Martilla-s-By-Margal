@@ -15,9 +15,11 @@ import { ScheduleDatePicker } from "@/components/schedule-date-picker";
 import { publishedContactDetail, VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, RATE_BANDS } from "@/config/venue";
 import {
   type BookingRecord,
+  type ScheduleSlot,
 } from "@/data/mock-schedule";
 import type { VenueSettingsState } from "@/lib/store";
-import { formatVenueDay, getVenueDate } from "@/lib/venue-time";
+import { formatVenueDay, getVenueDate, getBlockPhase } from "@/lib/venue-time";
+import { courtSlotStatus } from "@/lib/slot-availability";
 
 type AdminTab = "schedule" | "verifications" | "settings";
 
@@ -30,6 +32,11 @@ export default function AdminWorkspace() {
   const selectedDay = dayChoice || today;
   const [blockedDays, setBlockedDays] = useState<Record<string, boolean>>({});
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [slots, setSlots] = useState<ScheduleSlot[]>([]);
+  const [now, setNow] = useState<Date | null>(null);
+  const [savingSlot, setSavingSlot] = useState(false);
+  const [scheduleError, setScheduleError] = useState("");
+  const [scheduleLoadedDay, setScheduleLoadedDay] = useState("");
   const [settings, setSettings] = useState<VenueSettingsState>({
     rateSchedule: structuredClone(DEFAULT_RATE_SCHEDULE),
     martaPerBlock: VENUE_CONFIG.rates.martaPerBlock,
@@ -62,18 +69,20 @@ export default function AdminWorkspace() {
         `/api/admin/schedule?date=${encodeURIComponent(day)}`
       );
       const data = (await res.json()) as {
+        slots?: ScheduleSlot[];
         bookings?: BookingRecord[];
         blockedDays?: Record<string, boolean>;
       };
       if (data.bookings) setBookings(data.bookings);
+      if (res.ok && data.slots) { setSlots(data.slots); setScheduleLoadedDay(day); setScheduleError(""); }
       if (data.blockedDays) setBlockedDays(data.blockedDays);
     } catch {
-      // Ignore fetch errors
+      setScheduleError("Could not refresh the schedule. Please try again.");
     }
   }, []);
 
   useEffect(() => {
-    const updateToday = () => setToday(getVenueDate(new Date()));
+    const updateToday = () => { const instant = new Date(); setToday(getVenueDate(instant)); setNow(instant); };
     updateToday();
     const timer = window.setInterval(updateToday, 60_000);
     return () => window.clearInterval(timer);
@@ -120,6 +129,19 @@ export default function AdminWorkspace() {
       };
       setBlockedDays(data.blockedDays);
     }
+  };
+
+  const handleOpenPlay = async (timeLabel: string, enabled: boolean) => {
+    if (savingSlot) return;
+    setSavingSlot(true);
+    setScheduleError("");
+    try {
+      const res = await fetch("/api/admin/open-play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ court: scheduleCourt, dateLabel: selectedDay, timeLabel, enabled }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Unable to update open play.");
+      await loadSchedule(selectedDay);
+    } catch (error) { setScheduleError(error instanceof Error ? error.message : "Connection lost. Try again."); }
+    finally { setSavingSlot(false); }
   };
 
   const handlePaymentAction = async (reference: string, action: "accept" | "confirm" | "cancel" | "check") => {
@@ -231,6 +253,8 @@ export default function AdminWorkspace() {
           {/* TAB 1: SCHEDULE */}
           {tab === "schedule" && (
             <section className="flex flex-col gap-4">
+              <p className="text-sm text-slate-600">Assign open play to a court and time below. Open-play slots are reserved from private booking.</p>
+              {scheduleError && <p role="alert" className="text-sm text-error-600">{scheduleError}</p>}
               {blockedDays[selectedDay] && <p role="status" className="rounded-control border border-concrete-200 bg-surface p-4 text-sm text-slate-600">This day is closed for bookings. Reopen it under Day options below.</p>}
               <div className="flex gap-2" aria-label="Choose court">
                 {(["MARTA", "NILA"] as const).map((court) => (
@@ -242,10 +266,14 @@ export default function AdminWorkspace() {
               </div>
               <div className="surface-panel divide-y divide-concrete-200">
                 {VENUE_CONFIG.timeBlocks.map((time) => {
+                  const phase = now && selectedDay ? getBlockPhase(selectedDay, time, now) : "past";
+                  const slot = slots.find((item) => item.court === scheduleCourt && item.timeLabel === time);
+                  const status = courtSlotStatus(slots, scheduleCourt, time, phase, Boolean(blockedDays[selectedDay]));
                   const booking = selectedBookings.find((item) => item.timeLabel === time && (item.court === scheduleCourt || item.court === "BOTH") && (item.status === "Confirmed" || item.status === "Awaiting Payment"));
                   return (
                     <div key={time} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                       <span className="text-sm font-medium tabular-nums">{time}</span>
+                      <span className="slot-status rounded px-2 py-1 text-xs" data-status={status}>{status}</span>
                       {blockedDays[selectedDay] ? <span className="text-sm text-slate-600">Closed</span> : booking ? (
                         <details className="max-w-full text-sm">
                           <summary className="min-h-11 cursor-pointer py-3 text-navy-900">{booking.playerName}</summary>
@@ -256,7 +284,10 @@ export default function AdminWorkspace() {
                           </div>
                         </details>
                       ) : (
-                        <button type="button" className="text-action text-slate-600" aria-label={`Add booking for ${scheduleCourt}, ${time}`} onClick={() => { setWalkInCourt(scheduleCourt); setWalkInTime(time); setWalkInOpen(true); }}>Available</button>
+                        <div className="flex flex-wrap gap-2">
+                          {slot?.status === "Available" && phase === "future" && <button type="button" disabled={scheduleLoadedDay !== selectedDay} className="text-action text-slate-600" aria-label={`Add booking for ${scheduleCourt}, ${time}`} onClick={() => { setWalkInCourt(scheduleCourt); setWalkInTime(time); setWalkInOpen(true); }}>Add booking</button>}
+                          {phase !== "past" && (slot?.status === "Available" || slot?.status === "Open play") && <button type="button" disabled={savingSlot || scheduleLoadedDay !== selectedDay} className="outline-action text-xs" aria-label={`${slot.status === "Open play" ? "Remove" : "Assign"} open play for ${scheduleCourt}, ${time}`} onClick={() => handleOpenPlay(time, slot.status !== "Open play")}>{slot.status === "Open play" ? "Remove open play" : "Assign open play"}</button>}
+                        </div>
                       )}
                     </div>
                   );

@@ -156,6 +156,32 @@
 
 .booking-time:focus-visible { outline-offset: 4px; }
 
+.booking-time[data-status="Ongoing"],
+.booking-time[data-status="Open play ongoing"] {
+  border-style: solid;
+  border-color: var(--surface-success-text);
+  background: var(--surface-success-bg);
+  color: var(--surface-success-text);
+}
+.slot-status[data-status="Ongoing"],
+.slot-status[data-status="Open play ongoing"] {
+  background: var(--surface-success-bg);
+  color: var(--surface-success-text);
+}
+.slot-status[data-status="Booked"] {
+  background: var(--surface-navy);
+  color: var(--surface-bg);
+}
+.slot-status[data-status="Open play"],
+.slot-status[data-status="Payment in process"] {
+  background: var(--surface-held);
+  color: var(--surface-ink);
+}
+.slot-status[data-status="Vacant"] {
+  background: var(--surface-border);
+  color: var(--surface-ink);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .court-flashcard:hover {
     border-color: var(--court-edge);

@@ -1,6 +1,6 @@
 import { CourtId } from "@/config/venue";
 
-export type SlotStatus = "Available" | "Held" | "Booked" | "Unavailable";
+export type SlotStatus = "Available" | "Held" | "Booked" | "Unavailable" | "Open play";
 
 export interface ScheduleSlot {
   id: string;

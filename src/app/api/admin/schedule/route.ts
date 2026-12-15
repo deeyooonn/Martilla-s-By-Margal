@@ -1,7 +1,7 @@
 import { reconcilePayments } from "@/lib/payment-workflow";
 import { requireStaff } from "@/lib/staff-session";
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/store";
+import { getScheduleSlots, readDb } from "@/lib/store";
 import { getVenueDate, isVenueDate } from "@/lib/venue-time";
 
 export async function GET(req: NextRequest) {
@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
     date,
     blocked: Boolean(db.blockedDays[date]),
     bookings: db.bookings,
+    slots: getScheduleSlots(db, date),
     blockedDays: db.blockedDays,
   });
 }

@@ -314,7 +314,7 @@ export default function AdminWorkspace() {
                   {showAllBookings ? "Show pending only" : "View history"}
                 </button>
               </div>
-              <p className="px-4 py-3 text-sm text-slate-600">Oldest requests first. Accept a request to give the customer one hour to pay. PayMongo confirms successful payments automatically.</p>
+              <p className="px-4 py-3 text-sm text-slate-600">Oldest requests first. Accept a request to give the customer {VENUE_CONFIG.holdMinutes} minutes to pay. PayMongo confirms successful payments automatically.</p>
               {paymentError && <p role="alert" className="p-4 text-sm text-error-600">{paymentError}</p>}
               {paymentBookings.length === 0 && (
                 <div className="px-5 py-12 text-center">

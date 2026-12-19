@@ -8,7 +8,7 @@ import { VENUE_CONFIG, type CourtId } from "@/config/venue";
 import type { ScheduleSlot } from "@/data/mock-schedule";
 import { ScheduleDatePicker } from "@/components/schedule-date-picker";
 import { courtSlotStatus } from "@/lib/slot-availability";
-import { getBlockPhase } from "@/lib/venue-time";
+import { getBlockPhase, isBookingClosed } from "@/lib/venue-time";
 
 const choices = [
   { id: "MARTA", label: "MARTA", detail: "Court 1", color: "text-blue-700" },
@@ -58,7 +58,7 @@ export function CourtSchedule({ court, onCourtChange, date, today, onDateChange,
 
   const times = court ? VENUE_CONFIG.timeBlocks.map((time) => ({
     time,
-    status: courtSlotStatus(slots, court, time, now && date ? getBlockPhase(date, time, now) : "past", blocked),
+    status: courtSlotStatus(slots, court, time, now && date ? getBlockPhase(date, time, now) : "past", blocked, !now || isBookingClosed(date, time, now)),
   })) : [];
 
   return <section className="mx-auto max-w-5xl py-2 sm:py-6" aria-labelledby="court-booking-title">
@@ -77,7 +77,7 @@ export function CourtSchedule({ court, onCourtChange, date, today, onDateChange,
       </div>
       <div className="mb-6 rounded-card bg-surface p-4">
         <ScheduleDatePicker date={date} today={today} onChange={onDateChange} />
-        <p className="mt-3 text-xs text-slate-600">Booking only · No walk-ins. Vacant sessions that have started cannot be booked. Ongoing reflects a confirmed booking.</p>
+        <p className="mt-3 text-xs text-slate-600">Booking only · No walk-ins. Bookings close {VENUE_CONFIG.bookingCutoffMinutes / 60} hours before each session starts. Ongoing reflects a confirmed booking.</p>
       </div>
       <div aria-busy={loading}>
         {loading ? <p role="status" className="py-8 text-sm text-slate-600">Checking times…</p>
@@ -89,17 +89,18 @@ export function CourtSchedule({ court, onCourtChange, date, today, onDateChange,
             <motion.div key={`${court}-${date}`} initial={reduce ? false : { opacity: 0.6 }} animate={{ opacity: 1 }} transition={tokens.transition.fade}
               className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={`${court === "BOTH" ? "Both courts" : court} times`}>
               {times.map(({ time, status }) => <motion.button key={time} type="button" disabled={status !== "Available"}
-                data-status={status} aria-label={`${time}, ${court === "BOTH" ? (["MARTA", "NILA"] as const).map((name) => `${name}: ${courtSlotStatus(slots, name, time, now && date ? getBlockPhase(date, time, now) : "past", blocked)}`).join(", ") : status}`} onClick={() => onBook(time, court)}
+                data-status={status} aria-label={`${time}, ${court === "BOTH" ? (["MARTA", "NILA"] as const).map((name) => `${name}: ${courtSlotStatus(slots, name, time, now && date ? getBlockPhase(date, time, now) : "past", blocked, !now || isBookingClosed(date, time, now))}`).join(", ") : status}`} onClick={() => onBook(time, court)}
                 whileTap={reduce ? undefined : { scale: 0.98 }} transition={tokens.spring.press}
                 className="booking-time flex min-h-28 flex-col items-start justify-between gap-4 rounded-card p-4 text-left text-navy-900 disabled:cursor-not-allowed">
                 <span className="text-sm font-medium tabular-nums leading-relaxed">{time.replace(" to ", " – ")}</span>
                 <span className="flex w-full flex-col gap-2">
                   {court === "BOTH" ? (["MARTA", "NILA"] as const).map((name) => {
-                    const individual = courtSlotStatus(slots, name, time, now && date ? getBlockPhase(date, time, now) : "past", blocked);
+                    const individual = courtSlotStatus(slots, name, time, now && date ? getBlockPhase(date, time, now) : "past", blocked, !now || isBookingClosed(date, time, now));
                     return <span key={name} className="flex flex-wrap items-center justify-between gap-1 text-xs"><span className="font-accent font-bold italic">{name}</span><span className="slot-status rounded px-2 py-1" data-status={individual}>{individual}</span></span>;
                   }) : <span className="slot-status self-start rounded px-2 py-1 text-xs font-medium" data-status={status}>{status}</span>}
                   {status === "Available" && <span className="flex items-center justify-between text-xs">Book this time<ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" /></span>}
                   {status === "Vacant" && <span className="text-xs">Booking closed · No walk-ins</span>}
+                  {status === "Booking closed" && <span className="text-xs">{VENUE_CONFIG.bookingCutoffMinutes / 60}-hour booking cutoff</span>}
                   {status.startsWith("Open play") && <span className="text-xs">Reserved for open play</span>}
                 </span>
               </motion.button>)}

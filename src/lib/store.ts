@@ -6,7 +6,7 @@ import { quoteRate, formatRate } from "@/lib/rates";
 import fs from "fs";
 import path from "path";
 import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, type RateSchedule, type CourtId } from "@/config/venue";
-import { getBlockPhase, isVenueDate } from "@/lib/venue-time";
+import { getBlockPhase, isVenueDate, isBookingClosed } from "@/lib/venue-time";
 import {
   type BookingRecord,
   type ScheduleSlot,
@@ -143,6 +143,10 @@ export async function createBookingRecord(input: {
   }
 
   return withDbTransaction<{ ok: true; booking: BookingRecord } | { ok: false; error: string }>((db) => {
+  // Recheck inside the transaction: a form or request may cross the cutoff while waiting.
+  if (input.prefix !== "WLK" && input.prefix !== "EXT" && isBookingClosed(input.dateLabel, input.timeLabel, new Date())) {
+    return { ok: false, error: `Bookings close ${VENUE_CONFIG.bookingCutoffMinutes / 60} hours before the session starts. Choose a later time.` };
+  }
   if (db.blockedDays[input.dateLabel]) {
     return { ok: false, error: "That day is currently blocked for play." };
   }

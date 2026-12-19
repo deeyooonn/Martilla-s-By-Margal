@@ -84,6 +84,27 @@ test('paid checkout automatically confirms and closes competitors, idempotently'
   assert.equal(first.slots[0].status, 'Booked');
 });
 
+test('an existing payment window stays payable after the new-booking cutoff', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2030-01-02T18:05:00+08:00') });
+  await withDbTransaction((db) => {
+    Object.assign(db, fixture());
+    for (const booking of db.bookings) {
+      booking.dateLabel = '2030-01-02';
+      booking.timeLabel = '8:00 PM to 10:00 PM';
+      booking.acceptedAt = '2030-01-02T17:30:00+08:00';
+      booking.paymentExpiresAt = '2030-01-02T18:30:00+08:00';
+    }
+    db.slots[0].dateLabel = '2030-01-02';
+    db.slots[0].timeLabel = '8:00 PM to 10:00 PM';
+  });
+  assert.match(await startCheckout('TEST-BOOKING'), /^https:\/\/checkout.paymongo.com\//);
+  providerState = 'paid';
+  await syncPayment('TEST-BOOKING');
+  const booking = (await readDb()).bookings[0];
+  assert.equal(booking.status, 'Confirmed');
+  assert.equal(booking.paymentExpiresAt, '2030-01-02T18:30:00+08:00');
+});
+
 test('deadline closes the provider session before releasing the slot', async () => {
   await startCheckout('TEST-BOOKING');
   await withDbTransaction((db) => { db.bookings[0].paymentExpiresAt = new Date(Date.now() - 1000).toISOString(); });

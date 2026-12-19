@@ -64,3 +64,12 @@ export function getBlockPhase(day: string, timeLabel: string, now: Date) {
   if (hour < start) return "future";
   return hour < start + VENUE_CONFIG.slotDurationHours ? "current" : "past";
 }
+
+/** New public requests close when the preceding two-hour session starts. */
+export function isBookingClosed(day: string, timeLabel: string, now: Date) {
+  const index = VENUE_CONFIG.timeBlocks.indexOf(timeLabel);
+  if (!isVenueDate(day) || index < 0 || !Number.isFinite(now.getTime())) return true;
+  const hour = 8 + index * VENUE_CONFIG.slotDurationHours;
+  const start = Date.parse(`${day}T${String(hour).padStart(2, "0")}:00:00+08:00`);
+  return now.getTime() >= start - VENUE_CONFIG.bookingCutoffMinutes * 60_000;
+}

@@ -22,6 +22,7 @@ export interface VenueConfig {
   operatingHours: string;
   slotDurationHours: number;
   holdMinutes: number;
+  bookingCutoffMinutes: number;
   /** Placeholder until owner confirms final rates */
   rates: {
     status: "PLACEHOLDER";
@@ -54,7 +55,8 @@ export const VENUE_CONFIG: VenueConfig = {
   facilityType: "Covered pickleball courts",
   operatingHours: "8:00 AM to 12:00 AM daily",
   slotDurationHours: 2,
-  holdMinutes: 60,
+  holdMinutes: 5,
+  bookingCutoffMinutes: 120,
   rates: {
     status: "PLACEHOLDER",
     martaPerBlock: "Rates TBD (2-hour block)",

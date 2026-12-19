@@ -6,6 +6,7 @@ import { CreditCard, Wallet, QrCode, LockKeyhole, ArrowUpRight } from "lucide-re
 import { motion } from "motion/react";
 import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import type { PublicBooking } from "@/lib/public-booking";
+import { VENUE_CONFIG } from "@/config/venue";
 
 export interface PaymentAvailability { ready: boolean; testMode: boolean; methods: string[] }
 const choices = [
@@ -55,7 +56,7 @@ export function PaymentCheckout({ booking, availability, secondsLeft, refreshFai
       {opening ? "Opening secure checkout…" : "Pay with PayMongo"}<ArrowUpRight className="size-4" aria-hidden="true" />
     </motion.button>
     <p className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-600"><LockKeyhole className="size-3.5" aria-hidden="true" />Payment details stay with PayMongo.</p>
-    {booking.paymentExpiresAt && <p className="mt-5 text-xs leading-relaxed text-slate-600">Pay before {new Date(booking.paymentExpiresAt).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" })} (Manila time). You have one hour from acceptance, or until the session starts if sooner. Your booking confirms automatically after payment.</p>}
+    {booking.paymentExpiresAt && <p className="mt-5 text-xs leading-relaxed text-slate-600">Pay before {new Date(booking.paymentExpiresAt).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" })} (Manila time). New payment windows last {VENUE_CONFIG.holdMinutes} minutes from acceptance, or until the session starts if sooner. Follow the deadline shown above. Your booking confirms automatically after payment.</p>}
     <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-blue-700 underline underline-offset-4">Need help? Contact the venue</Link>
   </>;
 }

@@ -2,7 +2,7 @@ require('./register-typescript.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { courtSlotStatus } = require('../src/lib/slot-availability.ts');
-const { getBlockPhase } = require('../src/lib/venue-time.ts');
+const { getBlockPhase, isBookingClosed } = require('../src/lib/venue-time.ts');
 
 const day = '2026-12-15';
 const time = '10:00 AM to 12:00 PM';
@@ -42,4 +42,24 @@ test('mixed courts never imply both are occupied or bookable', () => {
   assert.equal(courtSlotStatus(mixed, 'MARTA', time, 'future', false), 'Booked');
   assert.equal(courtSlotStatus([], 'MARTA', time, 'current', false), 'Unavailable');
   assert.equal(courtSlotStatus(slots('Open play'), 'MARTA', time, 'future', false), 'Open play');
+});
+
+test('booking closes exactly two hours before the session in Manila', () => {
+  const evening = '8:00 PM to 10:00 PM';
+  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T17:59:59+08:00')), false);
+  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T18:00:00+08:00')), true);
+  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T19:59:00+08:00')), true);
+  assert.equal(isBookingClosed(day, '10:00 PM to 12:00 AM', new Date('2026-12-15T19:59:00+08:00')), false);
+  assert.equal(isBookingClosed('2026-12-16', '8:00 AM to 10:00 AM', new Date('2026-12-15T23:59:00+08:00')), false);
+  assert.equal(isBookingClosed(day, '8:00 AM to 10:00 AM', new Date('2026-12-15T06:00:00+08:00')), true);
+  assert.equal(isBookingClosed(day, 'invalid', new Date()), true);
+});
+
+test('cutoff disables only unoccupied future slots and preserves occupancy labels', () => {
+  assert.equal(courtSlotStatus(slots('Available'), 'MARTA', time, 'future', false, true), 'Booking closed');
+  assert.equal(courtSlotStatus(slots('Available'), 'BOTH', time, 'future', false, true), 'Booking closed');
+  assert.equal(courtSlotStatus(slots('Booked'), 'MARTA', time, 'future', false, true), 'Booked');
+  assert.equal(courtSlotStatus(slots('Held'), 'MARTA', time, 'future', false, true), 'Payment in process');
+  assert.equal(courtSlotStatus(slots('Open play'), 'MARTA', time, 'future', false, true), 'Open play');
+  assert.equal(courtSlotStatus(slots('Available'), 'MARTA', time, 'current', false, true), 'Vacant');
 });

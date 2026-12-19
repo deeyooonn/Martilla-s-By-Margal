@@ -14,10 +14,10 @@ function fixture() {
     slots: [], blockedDays: {}, matches: [], settings: { gcashQr: 'data:image/png;base64,dGVzdA==', gcashNumber: '[GCash placeholder]' } };
 }
 
-test('acceptance starts a one-hour hold and preserves competing requests', () => {
+test('acceptance starts a five-minute hold and preserves competing requests', () => {
   const db = fixture();
   assert.equal(updateBooking(db, 'first', 'accept', acceptedAt).ok, true);
-  assert.equal(Date.parse(db.bookings[0].paymentExpiresAt) - acceptedAt.getTime(), 3600000);
+  assert.equal(Date.parse(db.bookings[0].paymentExpiresAt) - acceptedAt.getTime(), 300000);
   assert.equal(db.bookings[1].status, 'Pending Approval');
   assert.equal(db.slots[0].status, 'Held');
   assert.equal(updateBooking(db, 'second', 'accept', acceptedAt).ok, false);
@@ -28,7 +28,7 @@ test('repeated acceptance cannot restart the deadline', () => {
   const db = fixture();
   updateBooking(db, 'first', 'accept', acceptedAt);
   const deadline = db.bookings[0].paymentExpiresAt;
-  updateBooking(db, 'first', 'accept', new Date(acceptedAt.getTime() + 600000));
+  updateBooking(db, 'first', 'accept', new Date(acceptedAt.getTime() + 60000));
   assert.equal(db.bookings[0].paymentExpiresAt, deadline);
 });
 
@@ -43,7 +43,7 @@ test('verified payment closes only overlapping queued requests', () => {
   assert.equal(db.slots[0].status, 'Booked');
 });
 
-test('expiry releases the court and allows the next request a fresh hour', () => {
+test('expiry releases the court and allows the next request five minutes', () => {
   const db = fixture();
   updateBooking(db, 'first', 'accept', acceptedAt);
   const deadline = new Date(db.bookings[0].paymentExpiresAt);
@@ -55,7 +55,7 @@ test('expiry releases the court and allows the next request a fresh hour', () =>
   assert.equal(db.slots.length, 0);
   assert.equal(updateBooking(db, 'first', 'confirm', deadline).ok, false);
   assert.equal(updateBooking(db, 'second', 'accept', deadline).ok, true);
-  assert.equal(Date.parse(db.bookings[1].paymentExpiresAt) - deadline.getTime(), 3600000);
+  assert.equal(Date.parse(db.bookings[1].paymentExpiresAt) - deadline.getTime(), 300000);
 });
 
 test('both-court holds release both courts and close competitors on either court', () => {
@@ -77,7 +77,7 @@ test('pending and expired requests cannot be confirmed directly', () => {
 
 test('payment deadline never extends into the booked session', () => {
   const db = fixture();
-  updateBooking(db, 'first', 'accept', new Date('2030-01-02T09:30:00+08:00'));
+  updateBooking(db, 'first', 'accept', new Date('2030-01-02T09:58:00+08:00'));
   assert.equal(db.bookings[0].paymentExpiresAt, new Date('2030-01-02T10:00:00+08:00').toISOString());
 });
 

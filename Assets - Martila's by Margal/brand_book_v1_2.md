@@ -297,7 +297,7 @@ Friendly, clear, upbeat, and practical. We sound like a helpful court host, not 
 - Review heading: `"Review your booking"`
 - Policy acknowledgement checkbox (required): `"I understand that downpayments are non-refundable."`
 - Confirmation: `"You're in! Your booking is confirmed."` plus the reference code.
-- Hold timer: `"Pay within one hour of acceptance, or before the session starts if sooner. If time runs out, the slot opens again."` (`holdMinutes: 60` in venue config)
+- Hold timer: `"Pay within five minutes of acceptance, or before the session starts if sooner. If time runs out, the slot opens again after any payment in progress is resolved."` (`holdMinutes: 5` in venue config)
 - Payment instructions: After acceptance, show PayMongo hosted checkout for the account's enabled card, e-wallet and QR Ph methods. Confirm only from a verified provider payment. Notifications stay in the booking pages; no SMS/email is sent.
 - Competing requests: Keep other requests pending during the accepted customer's hold. After verified payment, remove overlapping requests from the active queue and retain their closed status in history. On expiry, allow the admin to accept another pending request.
 - Hold expired: `"This slot was released because payment wasn't completed. Pick a time to try again."`

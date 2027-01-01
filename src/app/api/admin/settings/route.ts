@@ -4,14 +4,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { readDb, withDbTransaction, type VenueSettingsState } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
-  const denied = requireStaff(req);
+  const denied = await requireStaff(req, true);
   if (denied) return denied;
   const db = await readDb();
   return NextResponse.json({ settings: db.settings });
 }
 
 export async function PATCH(req: NextRequest) {
-  const denied = requireStaff(req);
+  const denied = await requireStaff(req, true);
   if (denied) return denied;
   try {
     const body = (await req.json()) as Partial<VenueSettingsState>;

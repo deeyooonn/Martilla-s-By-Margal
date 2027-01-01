@@ -4,7 +4,7 @@ import { withDbTransaction } from "@/lib/store";
 import { setOpenPlay } from "@/lib/booking-workflow";
 
 export async function POST(req: NextRequest) {
-  const denied = requireStaff(req);
+  const denied = await requireStaff(req);
   if (denied) return denied;
   try {
     const input = await req.json();

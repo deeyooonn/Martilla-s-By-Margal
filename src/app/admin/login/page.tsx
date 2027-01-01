@@ -1,159 +1,35 @@
 "use client";
-
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { GoogleAuthProvider, signInWithPopup, signOut, setPersistence, inMemoryPersistence } from "firebase/auth";
+import { staffAuth } from "@/lib/firebase-client";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-
 export default function AdminLoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
-    setError("");
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (res.ok) {
-        router.replace("/admin");
-      } else {
-        const data = await res.json().catch(() => null);
-        setError(data?.error || "Unable to sign in. Try again.");
-      }
-    } catch {
-      setError("Unable to reach the staff sign-in service. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="min-h-screen flex flex-col bg-paper-50 text-navy-900">
-      <SiteHeader
-        action={
-          <Link href="/" className="outline-action">
-            <ArrowLeft aria-hidden="true" className="size-4 stroke-[1.75]" />
-            Back to home
-          </Link>
-        }
-      />
-
-      <main className="stitch-sign-in flex-1 flex items-center justify-center bg-paper-50 px-6 py-14 md:py-24">
-        <div className="w-full max-w-md surface-panel p-6 md:p-8 flex flex-col gap-6">
-          <div className="flex flex-col gap-1.5">
-            <div>
-              <span className="inline-flex items-center rounded-full bg-blue-700/10 text-blue-700 border border-blue-700/25 px-3 py-1 font-accent italic font-bold uppercase text-xs tracking-wider">
-                Staff Portal
-              </span>
-            </div>
-            <h1 className="font-display text-[26px] md:text-[36px] text-navy-900 pt-1">
-              Admin sign in
-            </h1>
-            <p className="text-sm text-slate-600">
-              MARTA &amp; NILA schedule and payment desk.
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="staff-email" className="text-xs font-medium text-navy-900">
-                Staff email
-              </label>
-              <input
-                id="staff-email"
-                type="email"
-                autoComplete="username"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-concrete-200 bg-surface shadow-sm px-3.5 py-2.5 min-h-[44px] text-sm text-navy-900"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="staff-password"
-                  className="text-xs font-medium text-navy-900"
-                >
-                  Password
-                </label>
-                <span className="text-xs text-slate-600">
-                  Margal Sports Center
-                </span>
-              </div>
-              <div className="relative">
-                <input
-                  id="staff-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-md border border-concrete-200 bg-surface shadow-sm pl-3.5 pr-12 py-2.5 min-h-[44px] text-sm text-navy-900"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="text-action absolute right-1 top-1/2 size-10 min-h-10 -translate-y-1/2 px-0"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4 stroke-[1.75]" />
-                  ) : (
-                    <Eye className="w-4 h-4 stroke-[1.75]" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <p
-                role="alert"
-                className="rounded bg-error-50 text-error-600 px-3 py-2 text-xs"
-              >
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full workspace-action"
-            >
-              <span>{loading ? "Signing in..." : "Sign in"}</span>
-              <ArrowRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-            </button>
-          </form>
-
-          <div className="pt-4 border-t border-concrete-200 flex items-center justify-between gap-2">
-            <span className="text-xs text-slate-600">
-              Authorized court staff only
-            </span>
-            <Link
-              href="/hub"
-              className="text-xs text-blue-700 hover:text-navy-900 underline underline-offset-4"
-            >
-              Player Booking Hub
-            </Link>
-          </div>
-        </div>
-      </main>
-
-      <SiteFooter />
-    </div>
-  );
+ const router = useRouter(); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+ async function login() {
+  if (busy) return; setBusy(true); setError("");
+  const auth = staffAuth();
+  try {
+   await setPersistence(auth, inMemoryPersistence);
+   const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" });
+   const credential = await signInWithPopup(auth, provider);
+   const response = await fetch("/api/admin/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: await credential.user.getIdToken() }) });
+   const result = await response.json();
+   if (!response.ok) throw new Error(result.error);
+   router.replace("/admin"); router.refresh();
+  } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to sign in. Please try again."); }
+  finally { await signOut(auth).catch(() => {}); setBusy(false); }
+ }
+ return <div className="min-h-screen flex flex-col bg-paper-50 text-navy-900">
+  <SiteHeader action={<Link href="/" className="outline-action">Back to home</Link>} />
+  <main className="flex flex-1 items-center justify-center px-5 py-14"><section className="surface-panel w-full max-w-md p-6 sm:p-8">
+   <h1 className="font-display text-3xl">Staff sign in</h1>
+   <p className="mt-3 text-sm text-slate-600">Use the Google account approved by the super admin to manage MARTA and NILA bookings.</p>
+   <button type="button" disabled={busy} onClick={login} className="workspace-action mt-6 w-full">{busy ? "Signing in..." : "Sign in with Google"}</button>
+   {error && <p role="alert" className="mt-4 text-sm text-error-600">{error}</p>}
+   <p className="mt-5 text-xs text-slate-600">New staff? Ask the super admin to add your Google account email first.</p>
+  </section></main><SiteFooter />
+ </div>;
 }

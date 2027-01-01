@@ -4,7 +4,7 @@ import { withDbTransaction } from "@/lib/store";
 import { isVenueDate } from "@/lib/venue-time";
 
 export async function POST(req: NextRequest) {
-  const denied = requireStaff(req);
+  const denied = await requireStaff(req);
   if (denied) return denied;
   try {
     const body = (await req.json()) as { dateLabel?: string };

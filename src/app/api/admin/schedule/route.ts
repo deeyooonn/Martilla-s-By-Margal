@@ -4,7 +4,7 @@ import { getScheduleSlots, readDb } from "@/lib/store";
 import { getVenueDate, isVenueDate } from "@/lib/venue-time";
 
 export async function GET(req: NextRequest) {
-  const denied = requireStaff(req);
+  const denied = await requireStaff(req);
   if (denied) return denied;
   const date = req.nextUrl.searchParams.get("date") || getVenueDate(new Date());
   if (!isVenueDate(date)) return NextResponse.json({ error: "Choose a valid date." }, { status: 400 });

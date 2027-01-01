@@ -4,5 +4,17 @@
     "location": "asia-southeast1",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Martila's Staff Portal",
+        "supportEmail": "diondeguzman0@gmail.com",
+        "authorizedRedirectUris": [
+          "https://martillas.vercel.app",
+          "http://localhost:3000"
+        ]
+      }
+    }
   }
 }

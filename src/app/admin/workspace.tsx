@@ -23,7 +23,7 @@ import { courtSlotStatus } from "@/lib/slot-availability";
 
 type AdminTab = "schedule" | "verifications" | "settings";
 
-export default function AdminWorkspace() {
+export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>("verifications");
   const [scheduleCourt, setScheduleCourt] = useState<"MARTA" | "NILA">("MARTA");
@@ -96,6 +96,7 @@ export default function AdminWorkspace() {
   }, [selectedDay, loadSchedule]);
 
   useEffect(() => {
+    if (!isOwner) return;
     fetch("/api/admin/settings")
       .then((res) => res.json())
       .then((data: { settings?: VenueSettingsState }) => {
@@ -226,8 +227,9 @@ export default function AdminWorkspace() {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         <main className="min-w-0 flex-1 p-4 md:p-8 max-w-3xl w-full mx-auto flex flex-col gap-5">
+          <Link href="/admin/accounts" className="text-action self-start">Staff accounts &amp; ownership</Link>
           <nav aria-label="Staff sections" className="print:hidden flex gap-1 border-b border-concrete-200 pb-3">
-            {([{ id: "verifications", label: "Bookings" }, { id: "schedule", label: "Bookings" }, { id: "settings", label: "Settings" }] as const).map((item) => (
+            {([{ id: "verifications", label: "Bookings" }, { id: "schedule", label: "Schedule" }, { id: "settings", label: "Settings" }] as const).filter(item => isOwner || item.id !== "settings").map((item) => (
               <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id}
                 className={`text-action flex-1 sm:flex-none ${tab === item.id ? "bg-surface text-navy-900" : "text-slate-600"}`}>
                 {item.label}

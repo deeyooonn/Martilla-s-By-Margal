@@ -36,4 +36,4 @@ Remove-Item Env:FIRESTORE_INTEGRATION
 
 The integration test uses a unique `venues/integration_*` namespace and deletes only that namespace afterward. It checks persistence, concurrent acceptance, concurrent walk-ins, rollback, expiry, and queue ordering.
 
-Staff confirmation now reserves courts without online payments. Configure staff credentials before using the admin area.
+Staff confirmation now reserves courts without online payments. Staff sign-in uses Google accounts with server-side roles; see STAFF-ACCESS.md.

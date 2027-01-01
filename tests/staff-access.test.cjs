@@ -1,0 +1,11 @@
+require('./register-typescript.cjs');
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const {initialAccess,bindIdentity,resolveMember,changeAccess}=require('../src/lib/staff-access.ts');
+const owner={email:'owner@gmail.com',uid:'owner',verified:true,provider:'google.com'};
+const staff={email:'staff@gmail.com',uid:'staff',verified:true,provider:'google.com'};
+function fixture(){const s=initialAccess(owner.email);bindIdentity(s,owner);return s;}
+test('only verified Google identities on the access list can sign in',()=>{const s=fixture();assert.throws(()=>bindIdentity(s,staff));assert.throws(()=>bindIdentity(s,{...owner,verified:false}));assert.throws(()=>bindIdentity(s,{...owner,provider:'password'}));assert.throws(()=>bindIdentity(s,{...owner,uid:'different'}));});
+test('owner grants access; staff cannot invite or transfer ownership',()=>{const s=fixture();changeAccess(s,owner,'invite',staff.email);const m=bindIdentity(s,staff);assert.equal(m.role,'staff');assert.throws(()=>changeAccess(s,staff,'invite','other@gmail.com'));assert.throws(()=>changeAccess(s,staff,'transfer',staff.email));});
+test('revocation and re-invitation invalidate old grants',()=>{const s=fixture();changeAccess(s,owner,'invite',staff.email);const old=bindIdentity(s,staff).grant;changeAccess(s,owner,'remove',staff.email);assert.equal(resolveMember(s,staff.uid,staff.email,old),null);changeAccess(s,owner,'invite',staff.email);bindIdentity(s,staff);assert.equal(resolveMember(s,staff.uid,staff.email,old),null);assert.throws(()=>changeAccess(s,owner,'remove',owner.email));});
+test('ownership transfer requires recipient acceptance and preserves one owner',()=>{const s=fixture();changeAccess(s,owner,'transfer',staff.email);bindIdentity(s,staff);assert.equal(s.ownerEmail,owner.email);assert.throws(()=>changeAccess(s,owner,'accept'));changeAccess(s,staff,'accept');assert.equal(s.ownerEmail,staff.email);assert.equal(s.members.filter(x=>x.role==='owner').length,1);assert.throws(()=>changeAccess(s,owner,'invite','new@gmail.com'));changeAccess(s,staff,'remove',owner.email);assert.throws(()=>bindIdentity(s,owner));});
+test('cancelled transfer cannot be accepted',()=>{const s=fixture();changeAccess(s,owner,'transfer',staff.email);bindIdentity(s,staff);changeAccess(s,owner,'cancelTransfer');assert.throws(()=>changeAccess(s,staff,'accept'));});

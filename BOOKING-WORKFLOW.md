@@ -3,4 +3,4 @@ Customers submit a request and copy its reference to the venue Facebook Page. Pe
 
 Rates: ?250/hour before 2 PM, ?350/hour from 2 PM; two-hour sessions cost ?500/?700 per court. Both courts cost twice the single-court rate. Stored custom schedules remain supported.
 
-Staff login credentials must be configured on the deployment. The Facebook Page link is in src/config/venue.ts. Obtain venue approval before publishing this project as an official booking service.
+Staff use approved Google accounts; see STAFF-ACCESS.md. The Facebook Page link is in src/config/venue.ts. Obtain venue approval before publishing this project as an official booking service.

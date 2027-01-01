@@ -52,13 +52,13 @@ export function SessionRates({ schedule }: { schedule: RateSchedule }) {
       </tbody>
     </table>
     <p className="mt-4 text-xs leading-relaxed text-slate-600">
-      {period === "weekday" ? "Monday?Friday." : "Saturday & Sunday."} Rates follow your session start time.
+      {period === "weekday" ? "Monday to Friday." : "Saturday & Sunday."} Rates follow your session start time.
       {nightHour !== null && <> Later rates start at {nightHour % 12 || 12}:00 {nightHour >= 12 ? "PM" : "AM"}.</>}
       {hasMissingPrices && <span className="mt-1 block">? Rates to be announced.</span>}
     </p>
 
     <p className="mt-4 text-sm text-slate-600">Every two-hour court rental includes 30 free minutes of ball machine use.</p>
-    <p className="mt-2 text-xs text-slate-600">Open play rates per hour per court: 8 AM?12 PM ?200; 1 PM?6 PM ?250; 6 PM?midnight ?300. Contact staff for open play arrangements.</p>
+    <p className="mt-2 text-xs text-slate-600">Open play rates per hour per court: 8 AM to 12 PM PHP 200; 1 PM to 6 PM PHP 250; 6 PM to midnight PHP 300. Contact staff for open play arrangements.</p>
     <div className="mt-5 border-t border-concrete-200 pt-4">
       <Link href="/hub" className="landing-text-link inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
         View available sessions <ArrowRight size={16} aria-hidden="true" />

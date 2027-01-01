@@ -58,35 +58,25 @@ export function updateBooking(db: DatabaseState, reference: string, action: "acc
   const target = db.bookings.find((booking) => booking.reference === reference);
   if (!target) return { ok: false, error: "Booking not found." };
   if (action === "cancel") {
-    if (target.checkout && !target.checkout.closed) return { ok: false, error: "Close the PayMongo checkout before cancelling this booking." };
+    if (target.checkout && !target.checkout.closed) return { ok: false, error: "This legacy payment requires staff review before cancellation." };
     if (target.status === "Expired" || target.status === "Declined" || target.status === "Cancelled") return { ok: true };
     target.status = "Cancelled";
     target.statusReason = "The venue cancelled this request. Contact the venue if you need help.";
     db.slots = db.slots.filter((slot) => slot.reference !== reference);
     return { ok: true };
   }
-  if ((action === "accept" && target.status === "Awaiting Payment") || (action === "confirm" && target.status === "Confirmed")) return { ok: true };
+  if (target.status === "Confirmed") return { ok: true };
   if (!isVenueDate(target.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(target.timeLabel) || getBlockPhase(target.dateLabel, target.timeLabel, now) !== "future" || db.blockedDays[target.dateLabel]) return { ok: false, error: "This time is no longer available." };
   const conflict = db.bookings.some((booking) => booking.reference !== reference && overlaps(target, booking) && (booking.status === "Confirmed" || booking.status === "Awaiting Payment"));
   const slotConflict = db.slots.some((slot) => slot.dateLabel === target.dateLabel && slot.timeLabel === target.timeLabel && (target.court === "BOTH" || slot.court === target.court) && slot.reference !== reference && slot.status !== "Available");
   if (conflict || slotConflict) return { ok: false, error: "This slot is already held or confirmed for another customer." };
-  if (action === "accept") {
-    if (!awaitingApproval(target)) return { ok: false, error: "Only a pending request can be accepted." };
-    const blockHour = 8 + VENUE_CONFIG.timeBlocks.indexOf(target.timeLabel) * VENUE_CONFIG.slotDurationHours;
-    const blockStart = Date.parse(`${target.dateLabel}T${String(blockHour).padStart(2, "0")}:00:00+08:00`);
-    target.status = "Awaiting Payment";
-    target.acceptedAt = now.toISOString();
-    target.paymentExpiresAt = new Date(Math.min(now.getTime() + VENUE_CONFIG.holdMinutes * 60000, blockStart)).toISOString();
-    target.statusReason = "Your request was accepted. Complete payment before the deadline to confirm your booking.";
-    occupy(db, target, "Held");
-  } else {
-    if (target.paymentMethod === "PayMongo" || target.checkout) return { ok: false, error: "PayMongo payments are confirmed automatically. Use Check payment to refresh their status." };
-    if (target.status !== "Awaiting Payment") return { ok: false, error: "Accept the request first. Expired holds cannot be confirmed." };
-    target.status = "Confirmed";
-    target.confirmedAt = now.toISOString();
-    target.statusReason = "Payment verified. Your court, date and time are confirmed.";
-    occupy(db, target, "Booked");
-    resolveCompetingRequests(db, target);
-  }
+  if (!awaitingApproval(target)) return { ok: false, error: "Only a pending request can be confirmed." };
+  target.status = "Confirmed";
+  target.acceptedAt = now.toISOString();
+  target.confirmedAt = now.toISOString();
+  delete target.paymentExpiresAt;
+  target.statusReason = "Staff confirmed your booking after your Messenger conversation. No downpayment is required. Pay at the venue.";
+  occupy(db, target, "Booked");
+  resolveCompetingRequests(db, target);
   return { ok: true };
 }

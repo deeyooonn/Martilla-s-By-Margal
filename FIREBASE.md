@@ -36,4 +36,4 @@ Remove-Item Env:FIRESTORE_INTEGRATION
 
 The integration test uses a unique `venues/integration_*` namespace and deletes only that namespace afterward. It checks persistence, concurrent acceptance, concurrent walk-ins, rollback, expiry, and queue ordering.
 
-Connecting Firestore does not configure PayMongo credentials or the one-minute payment reconciliation scheduler. Those remain separate requirements before enabling real payments.
+Staff confirmation now reserves courts without online payments. Configure staff credentials before using the admin area.

@@ -1,3 +1,4 @@
+import { publishedRateSchedule } from "@/config/venue";
 import { usesFirestore } from "@/lib/firestore";
 import { readFirestore, changeFirestore, readFirestoreSettings } from "@/lib/firestore-store";
 import { randomUUID } from "node:crypto";
@@ -62,6 +63,7 @@ export function createSeedState(): DatabaseState {
 function readLocalDb(): DatabaseState {
   const state = fs.existsSync(DB_PATH) ? JSON.parse(fs.readFileSync(DB_PATH, "utf-8")) as DatabaseState : createSeedState();
   state.settings.rateSchedule ??= structuredClone(DEFAULT_RATE_SCHEDULE);
+  state.settings.rateSchedule = publishedRateSchedule(state.settings.rateSchedule);
   expireHolds(state);
   return state;
 }

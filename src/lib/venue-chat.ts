@@ -1,4 +1,4 @@
-﻿import { VENUE_CONFIG } from "@/config/venue";
+import { VENUE_CONFIG } from "@/config/venue";
 
 export type ChatLanguage = "en" | "tl" | "taglish";
 export type ChatLink = "booking" | "rates" | "lookup" | "visit";
@@ -33,42 +33,42 @@ export const CHAT_COPY = {
   en: {
     greeting: "Hi! I can help with rates, schedules, and booking. What would you like to know?",
     prompts: ["What are your opening hours?", "How much is a court?", "Can I get a refund?"],
-    thanks: "You’re welcome!",
+    thanks: "Youâ€™re welcome!",
     hours: `MARTA and NILA are open ${hours}. Each slot runs for two hours.`,
-    rates: "Rates are being finalized. Check Courts & Rates for the latest details.",
+    rates: "Court rental is ?250 per hour before 2 PM and ?350 per hour from 2 PM. Book in two-hour blocks.",
     booking: "Pick a court and time in the Booking Hub. Guest booking is available without an account.",
     lookup: "Open Find my booking to check your reservation. Enter your details there.",
     visit: "The covered courts are at Margal Sports Center.",
-    unknown: "I don’t have that information yet.",
+    unknown: "I donâ€™t have that information yet.",
     private: "Keep phone numbers, booking references, and payment details out of chat. Use the Booking Hub for your reservation.",
-    pending: "Replying…",
-    placeholder: "Ask about the courts…",
+    pending: "Replyingâ€¦",
+    placeholder: "Ask about the courtsâ€¦",
   },
   tl: {
     greeting: "Kumusta po! Maaari ko kayong tulungan sa presyo, iskedyul, at pagpapareserba.",
     thanks: "Walang anuman po!",
     hours: `Bukas po ang MARTA at NILA araw-araw mula 8:00 AM hanggang 12:00 AM. Dalawang oras po ang bawat sesyon.`,
-    rates: "Inaayos pa po ang presyo. Tingnan po ang Courts & Rates para sa mga update.",
+    rates: "?250 kada oras bago mag-2 PM at ?350 kada oras mula 2 PM. Dalawang oras bawat booking.",
     booking: "Pumili po ng court at oras sa Booking Hub. Pwede po kayong mag-book kahit walang account.",
     lookup: "Sa Find my booking po ninyo maaaring tingnan ang reservation at ilagay ang mga detalye.",
     visit: "Nasa Margal Sports Center po ang mga covered court.",
     unknown: "Wala pa po akong impormasyon tungkol diyan.",
     private: "Sa Booking Hub na lang po ilagay ang inyong numero, booking reference, at detalye ng bayad.",
-    pending: "Sumasagot po…",
-    placeholder: "Magtanong po tungkol sa courts…",
+    pending: "Sumasagot poâ€¦",
+    placeholder: "Magtanong po tungkol sa courtsâ€¦",
   },
   taglish: {
     greeting: "Hi po! Pwede kitang tulungan sa rates, schedule, at booking. Ano'ng gusto mong malaman?",
-    thanks: "You’re welcome po!",
+    thanks: "Youâ€™re welcome po!",
     hours: `Open po ang MARTA at NILA ${hours}. Two hours po ang bawat slot.`,
-    rates: "Fina-finalize pa po ang rates. Check po ang Courts & Rates para sa updates.",
+    rates: "?250/hour before 2 PM at ?350/hour from 2 PM. Two hours po bawat booking.",
     booking: "Pili po kayo ng court at time sa Booking Hub. Pwede po ang guest booking kahit walang account.",
     lookup: "Punta po sa Find my booking. Doon po ilagay ang details para ma-check ang reservation.",
     visit: "Nasa Margal Sports Center po ang covered courts.",
     unknown: "Wala pa po akong info tungkol diyan.",
     private: "Sa Booking Hub na lang po ilagay ang phone number, booking reference, at payment details.",
-    pending: "Sumasagot po…",
-    placeholder: "Ask po about the courts…",
+    pending: "Sumasagot poâ€¦",
+    placeholder: "Ask po about the courtsâ€¦",
   },
 } satisfies Record<ChatLanguage, Record<string, string | string[]>>;
 
@@ -94,7 +94,7 @@ export function getVenueReply(input: string, language: ChatLanguage): ChatReply 
     return {
       text: language === "en"
         ? VENUE_CONFIG.policyStatement
-        : "Non-refundable po ang downpayment. Pakisuri po ang petsa, oras, at court bago magbayad.",
+        : "Walang downpayment. I-message po ang staff para mag-confirm o magkansela.",
     };
   }
   if (/\b(?:find|check|lookup|reference)\b.*\bbooking\b|\bbooking reference\b/.test(question)) {

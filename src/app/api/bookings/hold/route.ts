@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
       timeLabel?: string;
       playerName?: string;
       phone?: string;
-      paymentMethod?: "PayMongo";
+      paymentMethod?: "Pay at venue";
       policyAccepted?: boolean;
     };
 
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Please confirm that you understand downpayments are non-refundable.",
+            "Please acknowledge that staff must confirm your request.",
         },
         { status: 400 }
       );
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       timeLabel: body.timeLabel,
       playerName: body.playerName,
       phone: body.phone,
-      paymentMethod: "PayMongo",
+      paymentMethod: "Pay at venue",
       status: "Pending Approval",
     });
 

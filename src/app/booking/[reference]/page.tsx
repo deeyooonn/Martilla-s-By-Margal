@@ -9,12 +9,11 @@ import { ArrowLeft, CircleAlert, Clock3 } from "lucide-react";
 import { HubShell } from "@/components/hub-shell";
 import { VENUE_CONFIG } from "@/config/venue";
 import type { PublicBooking } from "@/lib/public-booking";
-import { PaymentCheckout, type PaymentAvailability } from "@/components/payment-checkout";
 import { formatVenueDay } from "@/lib/venue-time";
 
 type BookingResult =
   | { status: "loading" | "missing" | "error" }
-  | { status: "ready"; booking: PublicBooking; payments: PaymentAvailability };
+  | { status: "ready"; booking: PublicBooking };
 
 export default function BookingConfirmationPage() {
   const { reference } = useParams<{ reference: string }>();
@@ -22,6 +21,7 @@ export default function BookingConfirmationPage() {
 }
 
 function BookingDetails({ reference }: { reference: string }) {
+  const [copied, setCopied] = useState(false);
   const reduceMotion = useShouldReduceMotion();
   const [result, setResult] = useState<BookingResult>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -38,8 +38,8 @@ function BookingDetails({ reference }: { reference: string }) {
       .then(async (response) => {
         if (response.status === 404) return { status: "missing" } as const;
         if (!response.ok) throw new Error("Unable to fetch the booking");
-        const { booking, payments } = (await response.json()) as { booking: PublicBooking; payments: PaymentAvailability };
-        return { status: "ready", booking, payments } as const;
+        const { booking } = (await response.json()) as { booking: PublicBooking };
+        return { status: "ready", booking } as const;
       })
       .then((value) => {
         if (!controller.signal.aborted) { setResult(value); setRefreshFailed(false); }
@@ -61,7 +61,7 @@ function BookingDetails({ reference }: { reference: string }) {
   const cancelled = booking?.status === "Cancelled" || booking?.status === "Expired" || booking?.status === "Declined";
   const awaitingPayment = booking?.status === "Awaiting Payment";
   const secondsLeft = booking?.paymentExpiresAt ? Math.max(0, Math.ceil((Date.parse(booking.paymentExpiresAt) - now) / 1000)) : 0;
-  const heading = confirmed ? "Booking confirmed" : booking?.status === "Expired" ? "Payment time expired" : booking?.status === "Declined" ? "Request declined" : cancelled ? "Booking cancelled" : awaitingPayment ? "Your request is accepted" : "Waiting for the venue";
+  const heading = confirmed ? "Booking confirmed" : booking?.status === "Expired" ? "Request expired" : booking?.status === "Declined" ? "Request declined" : cancelled ? "Booking cancelled" : awaitingPayment ? "Your request is accepted" : "Waiting for the venue";
 
   return (
     <HubShell activeView="lookup">
@@ -101,10 +101,12 @@ function BookingDetails({ reference }: { reference: string }) {
                     </div>
                   ))}
                 </dl>
-                <p role="status" className="mt-4 text-sm leading-relaxed text-slate-600">{booking.statusReason || "Your request is in the queue. Do not pay yet. This page updates automatically when the venue accepts it."}</p>
-                {awaitingPayment && (
+                <p role="status" className="mt-4 text-sm leading-relaxed text-slate-600">{booking.statusReason || "Send this reference to staff on Facebook. This request does not reserve the court until staff confirms it."}</p>
+                {!confirmed && !cancelled && (
                   <section id="payment" className="mt-5 rounded-control border border-concrete-200 bg-paper-50 p-4">
-                    <PaymentCheckout booking={booking} availability={result.status === "ready" ? result.payments : undefined} secondsLeft={secondsLeft} refreshFailed={refreshFailed} />
+                    <p className="text-sm text-slate-600">Copy your reference and send it to the venue in Messenger. Staff will check availability and confirm your request. No downpayment is required.</p>
+                    <button type="button" className="outline-action mt-3" onClick={() => navigator.clipboard.writeText(booking.reference).then(() => setCopied(true)).catch(() => setCopied(false))}>{copied ? "Reference copied" : "Copy reference"}</button>
+                    <a className="outline-action mt-3 ml-2" href={VENUE_CONFIG.facebookUrl} target="_blank" rel="noopener noreferrer">Open venue Facebook Page</a>
                   </section>
                 )}
                 {confirmed && <p className="mt-4 text-sm leading-relaxed text-slate-600">{VENUE_CONFIG.policyStatement}</p>}

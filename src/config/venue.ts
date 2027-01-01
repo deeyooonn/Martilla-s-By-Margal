@@ -13,6 +13,7 @@ export interface CourtConfig {
 }
 
 export interface VenueConfig {
+  facebookUrl: string;
   brandName: string;
   shortName: string;
   tagline: string;
@@ -47,9 +48,10 @@ export interface VenueConfig {
 }
 
 export const VENUE_CONFIG: VenueConfig = {
+  facebookUrl: "https://www.facebook.com/profile.php?id=61590261426314",
   brandName: "Martila's Pickleball Court by Margal",
   shortName: "Martila's",
-  tagline: "Play • Rally • Connect",
+  tagline: "Play â€¢ Rally â€¢ Connect",
   establishedYear: 2026,
   locationLabel: "Margal Sports Center",
   facilityType: "Covered pickleball courts",
@@ -62,7 +64,7 @@ export const VENUE_CONFIG: VenueConfig = {
     martaPerBlock: "Rates TBD (2-hour block)",
     nilaPerBlock: "Rates TBD (2-hour block)",
     bothCourtsPerBlock: "Rates TBD (Both courts, 2-hour block)",
-    downpaymentNote: "Pay after acceptance through PayMongo (card, e-wallet or QR Ph)",
+    downpaymentNote: "No downpayment. Pay at the venue after staff confirms your booking.",
   },
   contact: {
     status: "PLACEHOLDER",
@@ -73,8 +75,8 @@ export const VENUE_CONFIG: VenueConfig = {
     mayaNumber: "[Maya placeholder] 0917 000 0000",
   },
   policyStatement:
-    "Pay only after your request is accepted and before the payment deadline. Confirmed downpayments are non-refundable. Double-check your court, date and time.",
-  policyAckCheckbox: "I will pay only after acceptance and before the deadline. I understand confirmed downpayments are non-refundable.",
+    "Send your reference to staff on Facebook. Your slot is reserved only after staff confirms it. No downpayment is required. Pay at the venue, and notify staff if you need to cancel.",
+  policyAckCheckbox: "I understand this is a request, not a reservation until staff confirms it through Messenger.",
   courts: {
     MARTA: {
       id: "MARTA",
@@ -125,12 +127,12 @@ export interface RateSchedule {
   prices: Record<RateBand, Record<CourtId, number | null>>;
 }
 export const DEFAULT_RATE_SCHEDULE: RateSchedule = {
-  nightStartsAt: null,
+  nightStartsAt: 14,
   prices: {
-    weekdayDay: { MARTA: null, NILA: null, BOTH: null },
-    weekdayNight: { MARTA: null, NILA: null, BOTH: null },
-    weekendDay: { MARTA: null, NILA: null, BOTH: null },
-    weekendNight: { MARTA: null, NILA: null, BOTH: null },
+    weekdayDay: { MARTA: 500, NILA: 500, BOTH: 1000 },
+    weekdayNight: { MARTA: 700, NILA: 700, BOTH: 1400 },
+    weekendDay: { MARTA: 500, NILA: 500, BOTH: 1000 },
+    weekendNight: { MARTA: 700, NILA: 700, BOTH: 1400 },
   },
 };
 export const RATE_BANDS: { id: RateBand; label: string }[] = [
@@ -139,3 +141,7 @@ export const RATE_BANDS: { id: RateBand; label: string }[] = [
   { id: "weekendDay", label: "Weekend / day" },
   { id: "weekendNight", label: "Weekend / night" },
 ];
+
+export function publishedRateSchedule(schedule?: RateSchedule): RateSchedule {
+  return !schedule || Object.values(schedule.prices).every(band => Object.values(band).every(price => price === null)) ? structuredClone(DEFAULT_RATE_SCHEDULE) : schedule;
+}

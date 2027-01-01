@@ -206,7 +206,7 @@ export function HubWorkspace() {
           timeLabel: activeSlot.timeLabel,
           playerName,
           phone,
-          paymentMethod: "PayMongo",
+          paymentMethod: "Pay at venue",
           policyAccepted,
         }),
       });
@@ -350,7 +350,7 @@ export function HubWorkspace() {
 
           {lookupSubmitted && (
             <div className="flex flex-col gap-3" aria-live="polite">
-              <p className="text-xs text-slate-600">Booking statuses update automatically. Open an accepted booking to see its payment options and deadline. Notices appear here and on your booking page only.</p>
+              <p className="text-xs text-slate-600">Send your request reference to staff on Facebook. Only staff confirmation reserves the slot. Status updates appear here and on your booking page.</p>
               {lookupError ? (
                 <p role="alert" className="rounded-card border border-concrete-200 bg-surface p-5 text-sm text-slate-600">
                   Couldn’t search for your booking. Try again in a moment.
@@ -376,7 +376,6 @@ export function HubWorkspace() {
                         {formatVenueDay(b.dateLabel)} · {b.timeLabel}
                       </span>
                       {b.statusReason && <span className="max-w-prose text-sm text-slate-600">{b.statusReason}</span>}
-                      {b.status === "Awaiting Payment" && b.paymentExpiresAt && <span className="text-sm font-medium text-navy-900">Pay with PayMongo · Pay before {new Date(b.paymentExpiresAt).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" })} (Manila time)</span>}
                     </div>
                     <span className="text-xs font-medium px-3 py-1 rounded-md bg-blue-700/10 text-blue-700 border border-blue-700/20">
                       {b.status}
@@ -479,7 +478,7 @@ export function HubWorkspace() {
                   </div>
                 </dl>
 
-                <p className="text-xs text-slate-600">Submit your request first. Pay only after the venue accepts it and shows your payment deadline.</p>
+                <p className="text-xs text-slate-600">Submit your request, then send its reference to staff on Facebook. No downpayment is required.</p>
 
                 <form
                   id="guest-booking-form"
@@ -523,7 +522,7 @@ export function HubWorkspace() {
                   </div>
 
                   <div className="rounded-control border border-concrete-200 bg-paper-50 p-4">
-                    <p className="text-sm font-medium text-navy-900">Pay securely with PayMongo</p>
+                    <p className="text-sm font-medium text-navy-900">Confirm with staff on Messenger</p>
                     <p className="mt-1 text-sm text-slate-600">After acceptance, choose debit / credit card, GCash, Maya or QR Ph at checkout. Available methods depend on the venue’s payment setup. Your booking confirms automatically after payment.</p>
                   </div>
 

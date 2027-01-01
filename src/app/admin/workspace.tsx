@@ -113,7 +113,7 @@ export default function AdminWorkspace() {
   const paymentBookings = showAllBookings ? selectedBookings : pendingBookings;
   const pageCopy = {
     schedule: { title: "Bookings", description: "Choose a day to manage bookings for MARTA and NILA." },
-    verifications: { title: "Payments", description: "Review payments and manage bookings for the selected day." },
+    verifications: { title: "Bookings", description: "Verify Messenger references and manage bookings for the selected day." },
     settings: { title: "Venue settings", description: "Keep your court rates and contact details up to date." },
   }[tab];
 
@@ -227,7 +227,7 @@ export default function AdminWorkspace() {
       <div className="flex-1 flex flex-col min-w-0">
         <main className="min-w-0 flex-1 p-4 md:p-8 max-w-3xl w-full mx-auto flex flex-col gap-5">
           <nav aria-label="Staff sections" className="print:hidden flex gap-1 border-b border-concrete-200 pb-3">
-            {([{ id: "verifications", label: "Payments" }, { id: "schedule", label: "Bookings" }, { id: "settings", label: "Settings" }] as const).map((item) => (
+            {([{ id: "verifications", label: "Bookings" }, { id: "schedule", label: "Bookings" }, { id: "settings", label: "Settings" }] as const).map((item) => (
               <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id}
                 className={`text-action flex-1 sm:flex-none ${tab === item.id ? "bg-surface text-navy-900" : "text-slate-600"}`}>
                 {item.label}
@@ -309,12 +309,12 @@ export default function AdminWorkspace() {
           {tab === "verifications" && (
             <section className="surface-panel divide-y divide-concrete-200">
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <h2 className="font-display text-xl">{showAllBookings ? "Payment history" : "Requests & payments"}</h2>
+                <h2 className="font-display text-xl">{showAllBookings ? "Booking history" : "Booking requests"}</h2>
                 <button type="button" className="outline-action" aria-pressed={showAllBookings} onClick={() => setShowAllBookings((value) => !value)}>
                   {showAllBookings ? "Show pending only" : "View history"}
                 </button>
               </div>
-              <p className="px-4 py-3 text-sm text-slate-600">Oldest requests first. Accept a request to give the customer {VENUE_CONFIG.holdMinutes} minutes to pay. PayMongo confirms successful payments automatically.</p>
+              <p className="px-4 py-3 text-sm text-slate-600">Match the reference sent on Messenger before confirming. Confirmation reserves the court and closes conflicting requests. No downpayment is required.</p>
               {paymentError && <p role="alert" className="p-4 text-sm text-error-600">{paymentError}</p>}
               {paymentBookings.length === 0 && (
                 <div className="px-5 py-12 text-center">
@@ -360,15 +360,14 @@ export default function AdminWorkspace() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {awaitingApproval(b) && <button type="button" disabled={Boolean(savingPayment) || bookings.some((other) => other.reference !== b.reference && overlaps(b, other) && (other.status === "Awaiting Payment" || other.status === "Confirmed"))} onClick={() => handlePaymentAction(b.reference, "accept")} className="workspace-action">Accept request</button>}
-                    {b.status === "Awaiting Payment" && <Link href={`/booking/${b.reference}#payment`} className="text-action">Customer payment page</Link>}
+                    {awaitingApproval(b) && <button type="button" disabled={Boolean(savingPayment) || bookings.some((other) => other.reference !== b.reference && overlaps(b, other) && (other.status === "Awaiting Payment" || other.status === "Confirmed"))} onClick={() => handlePaymentAction(b.reference, "accept")} className="workspace-action">Confirm after Messenger check</button>}
                     {b.status === "Awaiting Payment" && (
                       <button
                         type="button"
-                        disabled={Boolean(savingPayment)} onClick={() => handlePaymentAction(b.reference, b.paymentMethod === "PayMongo" || b.checkout ? "check" : "confirm")}
+                        disabled={Boolean(savingPayment)} onClick={() => handlePaymentAction(b.reference, "confirm")}
                         className="outline-action"
                       >
-                        {b.paymentMethod === "PayMongo" || b.checkout ? "Check payment" : "Confirm legacy payment"}
+                        Confirm request
                       </button>
                     )}
                     {(awaitingApproval(b) || b.status === "Awaiting Payment" || b.status === "Confirmed") && (
@@ -423,8 +422,8 @@ export default function AdminWorkspace() {
                 </fieldset>
               ))}
               <section className="rounded-control border border-concrete-200 p-4">
-                <h3 className="font-display text-lg">PayMongo payments</h3>
-                <p className="mt-2 text-sm text-slate-600">Customers choose their payment method in PayMongo’s secure checkout. Successful payments confirm bookings automatically. Provider credentials and the payment webhook are configured on the server.</p>
+                <h3 className="font-display text-lg">Booking confirmation</h3>
+                <p className="mt-2 text-sm text-slate-600">Confirm the request after checking the reference in Messenger. Customers pay at the venue.</p>
               </section>
               {settingsError && <p role="alert" className="text-sm text-error-600">{settingsError}</p>}
 

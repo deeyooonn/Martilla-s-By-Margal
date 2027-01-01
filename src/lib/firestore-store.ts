@@ -1,3 +1,4 @@
+import { publishedRateSchedule } from "@/config/venue";
 import type { Transaction, DocumentSnapshot } from "@google-cloud/firestore";
 import { getFirestore, venueDocument } from "@/lib/firestore";
 import type { DatabaseState } from "@/lib/store";
@@ -18,11 +19,13 @@ async function load(transaction: Transaction, empty: () => DatabaseState): Promi
   state.bookings = snapshots[0].docs.map((doc) => doc.data()) as DatabaseState["bookings"];
   state.slots = snapshots[1].docs.map((doc) => doc.data()) as DatabaseState["slots"];
   state.matches = snapshots[2].docs.map((doc) => doc.data()) as DatabaseState["matches"];
+  state.settings.rateSchedule = publishedRateSchedule(state.settings.rateSchedule);
   return { state, revision: metadata.data()?.revision || 0 };
 }
 
 export async function readFirestore(empty: () => DatabaseState) {
   const { state } = await getFirestore().runTransaction((transaction) => load(transaction, empty), { readOnly: true });
+  state.settings.rateSchedule = publishedRateSchedule(state.settings.rateSchedule);
   expireHolds(state);
   return state;
 }
@@ -31,7 +34,8 @@ export async function changeFirestore<T>(empty: () => DatabaseState, change: (st
   return getFirestore().runTransaction(async (transaction) => {
     const { state, revision } = await load(transaction, empty);
     const before = clean(state);
-    expireHolds(state);
+    state.settings.rateSchedule = publishedRateSchedule(state.settings.rateSchedule);
+  expireHolds(state);
     // Callbacks must be synchronous and side-effect free: Firestore may retry.
     const result = change(state);
     if (result instanceof Promise) throw new Error("Database callbacks must not perform asynchronous work.");
@@ -57,5 +61,7 @@ export async function changeFirestore<T>(empty: () => DatabaseState, change: (st
 
 export async function readFirestoreSettings(empty: () => DatabaseState) {
   const snapshot: DocumentSnapshot = await venueDocument().collection("config").doc("venue").get();
-  return { ...empty().settings, ...snapshot.data() } as DatabaseState["settings"];
+  const settings = { ...empty().settings, ...snapshot.data() } as DatabaseState["settings"];
+  settings.rateSchedule = publishedRateSchedule(settings.rateSchedule);
+  return settings;
 }

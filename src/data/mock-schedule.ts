@@ -20,7 +20,7 @@ export interface BookingRecord {
   playerName: string;
   phone: string;
   status: "Pending Approval" | "Awaiting Payment" | "Confirmed" | "Pending Verification" | "Cancelled" | "Expired" | "Declined";
-  paymentMethod: "GCash" | "Maya" | "Card" | "PayMongo";
+  paymentMethod: "GCash" | "Maya" | "Card" | "PayMongo" | "Pay at venue";
   amountLabel: string;
   createdAt: string;
   queueOrder?: number;

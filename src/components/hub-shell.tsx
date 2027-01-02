@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { Calendar, Clock, LayoutGrid, Search, ArrowLeft } from "lucide-react";
+import { StaffNavigation } from "@/components/staff-navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { venueClock } from "@/lib/venue-time";
@@ -12,7 +13,7 @@ import { venueClock } from "@/lib/venue-time";
 export type HubView = "schedule" | "rates" | "lookup";
 
 interface HubShellProps {
-  activeView: HubView;
+  activeView: HubView | "staff";
   onSelectView?: (view: HubView) => void;
   children: React.ReactNode;
 }
@@ -78,6 +79,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
       <SiteHeader
         action={clock}
         navigation={
+          <>
           <nav
             aria-label="Mobile Booking Hub views"
             className="grid grid-cols-3 gap-1 px-4 pb-2 lg:hidden"
@@ -121,6 +123,8 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
               );
             })}
           </nav>
+          <StaffNavigation mobile />
+          </>
         }
       />
       <aside className="booking-sidebar hidden lg:flex lg:w-64 lg:flex-col lg:justify-between bg-surface border-r border-concrete-200 p-6 shrink-0">
@@ -181,6 +185,7 @@ export function HubShell({ activeView, onSelectView, children }: HubShellProps) 
               );
             })}
           </nav>
+          <StaffNavigation />
         </div>
 
         <div className="flex flex-col gap-4 pt-6 border-t border-concrete-200">

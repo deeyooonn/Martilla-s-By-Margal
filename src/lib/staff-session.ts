@@ -5,7 +5,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, venueDocument } from "@/lib/firestore";
 import { bindIdentity, initialAccess, resolveMember, type StaffAccess } from "@/lib/staff-access";
 export const STAFF_SESSION_COOKIE = "martilas_staff_session";
-export const STAFF_SESSION_SECONDS = 60 * 60 * 12;
+export const STAFF_SESSION_SECONDS = 60 * 60 * 24 * 30;
 const INITIAL_OWNER = "diondeguzman0@gmail.com";
 export const accessDocument = () => venueDocument().collection("config").doc("staffAccess");
 const sessions = () => venueDocument().collection("staffSessions");

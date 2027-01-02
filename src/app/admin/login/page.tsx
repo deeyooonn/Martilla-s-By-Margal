@@ -18,7 +18,7 @@ export default function AdminLoginPage() {
    const response = await fetch("/api/admin/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: await credential.user.getIdToken() }) });
    const result = await response.json();
    if (!response.ok) throw new Error(result.error);
-   router.replace("/admin"); router.refresh();
+   router.replace("/hub"); router.refresh();
   } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to sign in. Please try again."); }
   finally { await signOut(auth).catch(() => {}); setBusy(false); }
  }
@@ -29,7 +29,7 @@ export default function AdminLoginPage() {
    <p className="mt-3 text-sm text-slate-600">Use the Google account approved by the super admin to manage MARTA and NILA bookings.</p>
    <button type="button" disabled={busy} onClick={login} className="workspace-action mt-6 w-full">{busy ? "Signing in..." : "Sign in with Google"}</button>
    {error && <p role="alert" className="mt-4 text-sm text-error-600">{error}</p>}
-   <p className="mt-5 text-xs text-slate-600">New staff? Ask the super admin to add your Google account email first.</p>
+   <p className="mt-5 text-xs text-slate-600">Stay signed in on this browser for up to 30 days. Sign out on shared devices. New staff must have their email approved first.</p>
   </section></main><SiteFooter />
  </div>;
 }

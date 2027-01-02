@@ -10,7 +10,7 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
+import { HubShell } from "@/components/hub-shell";
 import { ScheduleDatePicker } from "@/components/schedule-date-picker";
 import { publishedContactDetail, VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, RATE_BANDS } from "@/config/venue";
 import {
@@ -23,9 +23,9 @@ import { courtSlotStatus } from "@/lib/slot-availability";
 
 type AdminTab = "schedule" | "verifications" | "settings";
 
-export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
+export default function AdminWorkspace({ isOwner, initialTab = "verifications" }: { isOwner: boolean; initialTab?: AdminTab }) {
   const router = useRouter();
-  const [tab, setTab] = useState<AdminTab>("verifications");
+  const [tab, setTab] = useState<AdminTab>(initialTab);
   const [scheduleCourt, setScheduleCourt] = useState<"MARTA" | "NILA">("MARTA");
   const [today, setToday] = useState("");
   const [dayChoice, setSelectedDay] = useState("");
@@ -222,11 +222,10 @@ export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
   };
 
   return (
-    <div className="venue-canvas min-h-screen flex flex-col text-ink-900">
-      <SiteHeader action={<Link href="/hub" className="text-action">Player hub</Link>} />
+    <HubShell activeView="staff">
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <main className="min-w-0 flex-1 p-4 md:p-8 max-w-3xl w-full mx-auto flex flex-col gap-5">
+        <section className="min-w-0 flex-1 p-4 md:p-8 max-w-3xl w-full mx-auto flex flex-col gap-5">
           <Link href="/admin/accounts" className="text-action self-start">Staff accounts &amp; ownership</Link>
           <nav aria-label="Staff sections" className="print:hidden flex gap-1 border-b border-concrete-200 pb-3">
             {([{ id: "verifications", label: "Bookings" }, { id: "schedule", label: "Schedule" }, { id: "settings", label: "Settings" }] as const).filter(item => isOwner || item.id !== "settings").map((item) => (
@@ -487,7 +486,7 @@ export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
               <button type="button" onClick={handleSignOut} className="text-action text-slate-600">Sign out</button>
             </div>
           )}
-        </main>
+        </section>
       </div>
 
       {/* Walk-in Modal */}
@@ -644,6 +643,6 @@ export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
           </div>
         )}
       </AnimatePresence>
-    </div>
+    </HubShell>
   );
 }

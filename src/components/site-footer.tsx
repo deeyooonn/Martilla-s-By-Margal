@@ -6,9 +6,9 @@ export function SiteFooter({ reserveChatSpace = false }: { reserveChatSpace?: bo
       <nav aria-label="Footer links" className={`mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 px-4 py-1 sm:px-8 ${reserveChatSpace ? "pr-20 sm:pr-52" : ""}`}>
         {[
           ["/contact", "Contact us"],
-          ["/admin", "Staff access"],
+          ["/admin", "Staff sign in"],
         ].map(([href, label]) => (
-          <Link key={href} href={href} className="inline-flex min-h-11 items-center text-sm text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline">
+          <Link key={href} href={href} className="inline-flex min-h-11 items-center text-xs text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline">
             {label}
           </Link>
         ))}

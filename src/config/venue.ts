@@ -56,14 +56,14 @@ export const VENUE_CONFIG: VenueConfig = {
   locationLabel: "Margal Sports Center",
   facilityType: "Covered pickleball courts",
   operatingHours: "8:00 AM to 12:00 AM daily",
-  slotDurationHours: 2,
+  slotDurationHours: 1,
   holdMinutes: 5,
   bookingCutoffMinutes: 120,
   rates: {
     status: "PLACEHOLDER",
-    martaPerBlock: "Rates TBD (2-hour block)",
-    nilaPerBlock: "Rates TBD (2-hour block)",
-    bothCourtsPerBlock: "Rates TBD (Both courts, 2-hour block)",
+    martaPerBlock: "Rates TBD (1-hour block)",
+    nilaPerBlock: "Rates TBD (1-hour block)",
+    bothCourtsPerBlock: "Rates TBD (Both courts, 1-hour block)",
     downpaymentNote: "No downpayment. Pay at the venue after staff confirms your booking.",
   },
   contact: {
@@ -104,14 +104,22 @@ export const VENUE_CONFIG: VenueConfig = {
     },
   },
   timeBlocks: [
-    "8:00 AM to 10:00 AM",
-    "10:00 AM to 12:00 PM",
-    "12:00 PM to 2:00 PM",
-    "2:00 PM to 4:00 PM",
-    "4:00 PM to 6:00 PM",
-    "6:00 PM to 8:00 PM",
-    "8:00 PM to 10:00 PM",
-    "10:00 PM to 12:00 AM",
+    "8:00 AM to 9:00 AM",
+    "9:00 AM to 10:00 AM",
+    "10:00 AM to 11:00 AM",
+    "11:00 AM to 12:00 PM",
+    "12:00 PM to 1:00 PM",
+    "1:00 PM to 2:00 PM",
+    "2:00 PM to 3:00 PM",
+    "3:00 PM to 4:00 PM",
+    "4:00 PM to 5:00 PM",
+    "5:00 PM to 6:00 PM",
+    "6:00 PM to 7:00 PM",
+    "7:00 PM to 8:00 PM",
+    "8:00 PM to 9:00 PM",
+    "9:00 PM to 10:00 PM",
+    "10:00 PM to 11:00 PM",
+    "11:00 PM to 12:00 AM",
   ],
 };
 
@@ -122,17 +130,19 @@ export function publishedContactDetail(value?: string) {
 
 export type RateBand = "weekdayDay" | "weekdayNight" | "weekendDay" | "weekendNight";
 export interface RateSchedule {
+  unitHours?: number;
   /** Manila local hour; null until the owner sets the night boundary. */
   nightStartsAt: number | null;
   prices: Record<RateBand, Record<CourtId, number | null>>;
 }
 export const DEFAULT_RATE_SCHEDULE: RateSchedule = {
+  unitHours: 1,
   nightStartsAt: 14,
   prices: {
-    weekdayDay: { MARTA: 500, NILA: 500, BOTH: 1000 },
-    weekdayNight: { MARTA: 700, NILA: 700, BOTH: 1400 },
-    weekendDay: { MARTA: 500, NILA: 500, BOTH: 1000 },
-    weekendNight: { MARTA: 700, NILA: 700, BOTH: 1400 },
+    weekdayDay: { MARTA: 250, NILA: 250, BOTH: 500 },
+    weekdayNight: { MARTA: 350, NILA: 350, BOTH: 700 },
+    weekendDay: { MARTA: 250, NILA: 250, BOTH: 500 },
+    weekendNight: { MARTA: 350, NILA: 350, BOTH: 700 },
   },
 };
 export const RATE_BANDS: { id: RateBand; label: string }[] = [
@@ -143,5 +153,10 @@ export const RATE_BANDS: { id: RateBand; label: string }[] = [
 ];
 
 export function publishedRateSchedule(schedule?: RateSchedule): RateSchedule {
-  return !schedule || Object.values(schedule.prices).every(band => Object.values(band).every(price => price === null)) ? structuredClone(DEFAULT_RATE_SCHEDULE) : schedule;
+ if (!schedule || Object.values(schedule.prices).every(b => Object.values(b).every(p => p === null))) return structuredClone(DEFAULT_RATE_SCHEDULE);
+ if (schedule.unitHours === 1) return schedule;
+ const converted = structuredClone(schedule);
+ for (const band of Object.values(converted.prices)) for (const court of ["MARTA", "NILA", "BOTH"] as const) if (band[court] !== null) band[court] = Math.round(band[court]! / (schedule.unitHours || 2) * 100) / 100;
+ converted.unitHours = 1;
+ return converted;
 }

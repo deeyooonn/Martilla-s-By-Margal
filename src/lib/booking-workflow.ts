@@ -1,3 +1,4 @@
+import { timesOverlap } from "@/lib/venue-time";
 import type { BookingRecord, ScheduleSlot } from "@/data/mock-schedule";
 import type { DatabaseState } from "@/lib/store";
 import { VENUE_CONFIG } from "@/config/venue";
@@ -11,8 +12,8 @@ export function setOpenPlay(db: DatabaseState, input: { court: string; dateLabel
     return { ok: false, error: "This time is closed or has already ended." };
   }
   const courts: Array<"MARTA" | "NILA"> = input.court === "BOTH" ? ["MARTA", "NILA"] : [input.court as "MARTA" | "NILA"];
-  const matches = (slot: ScheduleSlot) => slot.dateLabel === input.dateLabel && slot.timeLabel === input.timeLabel && courts.includes(slot.court);
-  if (input.enabled && (db.slots.some((slot) => matches(slot) && slot.status !== "Available" && slot.status !== "Open play") || db.bookings.some((booking) => booking.dateLabel === input.dateLabel && booking.timeLabel === input.timeLabel && (booking.court === "BOTH" || courts.includes(booking.court)) && (booking.status === "Confirmed" || booking.status === "Awaiting Payment")))) {
+  const matches = (slot: ScheduleSlot) => slot.dateLabel === input.dateLabel && timesOverlap(slot.timeLabel, input.timeLabel) && courts.includes(slot.court);
+  if (input.enabled && (db.slots.some((slot) => matches(slot) && slot.status !== "Available" && slot.status !== "Open play") || db.bookings.some((booking) => booking.dateLabel === input.dateLabel && timesOverlap(booking.timeLabel, input.timeLabel) && (booking.court === "BOTH" || courts.includes(booking.court)) && (booking.status === "Confirmed" || booking.status === "Awaiting Payment")))) {
     return { ok: false, error: "A selected court is already booked, held or unavailable." };
   }
   db.slots = db.slots.filter((slot) => !(matches(slot) && (slot.status === "Open play" || (input.enabled && slot.status === "Available"))));
@@ -21,7 +22,7 @@ export function setOpenPlay(db: DatabaseState, input: { court: string; dateLabel
 }
 
 export function overlaps(a: BookingRecord, b: BookingRecord) {
-  return a.dateLabel === b.dateLabel && a.timeLabel === b.timeLabel && (a.court === "BOTH" || b.court === "BOTH" || a.court === b.court);
+  return a.dateLabel === b.dateLabel && timesOverlap(a.timeLabel, b.timeLabel) && (a.court === "BOTH" || b.court === "BOTH" || a.court === b.court);
 }
 export function awaitingApproval(booking: BookingRecord) {
   return booking.status === "Pending Approval" || booking.status === "Pending Verification";
@@ -68,7 +69,7 @@ export function updateBooking(db: DatabaseState, reference: string, action: "acc
   if (target.status === "Confirmed") return { ok: true };
   if (!isVenueDate(target.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(target.timeLabel) || getBlockPhase(target.dateLabel, target.timeLabel, now) !== "future" || db.blockedDays[target.dateLabel]) return { ok: false, error: "This time is no longer available." };
   const conflict = db.bookings.some((booking) => booking.reference !== reference && overlaps(target, booking) && (booking.status === "Confirmed" || booking.status === "Awaiting Payment"));
-  const slotConflict = db.slots.some((slot) => slot.dateLabel === target.dateLabel && slot.timeLabel === target.timeLabel && (target.court === "BOTH" || slot.court === target.court) && slot.reference !== reference && slot.status !== "Available");
+  const slotConflict = db.slots.some((slot) => slot.dateLabel === target.dateLabel && timesOverlap(slot.timeLabel, target.timeLabel) && (target.court === "BOTH" || slot.court === target.court) && slot.reference !== reference && slot.status !== "Available");
   if (conflict || slotConflict) return { ok: false, error: "This slot is already held or confirmed for another customer." };
   if (!awaitingApproval(target)) return { ok: false, error: "Only a pending request can be confirmed." };
   target.status = "Confirmed";

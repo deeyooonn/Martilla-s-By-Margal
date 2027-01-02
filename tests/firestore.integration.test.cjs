@@ -15,7 +15,7 @@ test('Firestore persists bookings and serializes competing claims across transac
     assert.equal((await readDb()).bookings.length, 0, 'new databases contain no demo bookings');
     await withDbTransaction((db) => { db.settings.address = 'Integration fixture'; });
     assert.equal((await readSettings()).address, 'Integration fixture');
-    const input = { court: 'MARTA', dateLabel: '2099-01-02', timeLabel: '10:00 AM to 12:00 PM', playerName: 'Integration test', phone: '09170000000', paymentMethod: 'Pay at venue' };
+    const input = { court: 'MARTA', dateLabel: '2099-01-02', timeLabel: '10:00 AM to 11:00 AM', playerName: 'Integration test', phone: '09170000000', paymentMethod: 'Pay at venue' };
     const attempts = await Promise.all([createBookingRecord(input), createBookingRecord(input)]);
     assert.ok(attempts.every((result) => result.ok));
     assert.equal((await readDb()).bookings.length, 2, 'concurrent requests are both retained');

@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
     if (timeIdx === -1 || timeIdx >= VENUE_CONFIG.timeBlocks.length - 1) {
       return NextResponse.json(
-        { error: "No later 2-hour block available on this day." },
+        { error: "No later 1-hour block available on this day." },
         { status: 400 }
       );
     }

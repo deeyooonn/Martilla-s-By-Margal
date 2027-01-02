@@ -285,7 +285,7 @@ export function HubWorkspace() {
         <div className="flex flex-col gap-6">
           <div className="border-b border-concrete-200 pb-4">
             <h1 className="font-display text-3xl leading-tight text-navy-900 sm:text-4xl">Courts &amp; rates</h1>
-            <p className="mt-2 text-sm text-slate-600">Two covered courts at {VENUE_CONFIG.locationLabel}. Each session lasts {VENUE_CONFIG.slotDurationHours} hours.</p>
+            <p className="mt-2 text-sm text-slate-600">Two covered courts at {VENUE_CONFIG.locationLabel}. Each session lasts {VENUE_CONFIG.slotDurationHours} hour.</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

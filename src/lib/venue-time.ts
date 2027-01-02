@@ -58,18 +58,24 @@ export function getBlockPhase(day: string, timeLabel: string, now: Date) {
   if (day < today) return "past";
   if (day > today) return "future";
 
-  const index = VENUE_CONFIG.timeBlocks.indexOf(timeLabel);
-  const start = 8 + index * VENUE_CONFIG.slotDurationHours;
+  const [start, end] = timeRange(timeLabel);
   const hour = Number(venueHour.format(now));
   if (hour < start) return "future";
-  return hour < start + VENUE_CONFIG.slotDurationHours ? "current" : "past";
+  return hour < end ? "current" : "past";
 }
 
 /** New public requests close when the preceding two-hour session starts. */
 export function isBookingClosed(day: string, timeLabel: string, now: Date) {
-  const index = VENUE_CONFIG.timeBlocks.indexOf(timeLabel);
-  if (!isVenueDate(day) || index < 0 || !Number.isFinite(now.getTime())) return true;
-  const hour = 8 + index * VENUE_CONFIG.slotDurationHours;
+  const [hour, end] = timeRange(timeLabel);
+  if (!isVenueDate(day) || !Number.isFinite(hour) || end <= hour || !Number.isFinite(now.getTime())) return true;
   const start = Date.parse(`${day}T${String(hour).padStart(2, "0")}:00:00+08:00`);
   return now.getTime() >= start - VENUE_CONFIG.bookingCutoffMinutes * 60_000;
 }
+
+export function timeRange(label: string): [number, number] {
+ const parts = label.split(" to ");
+ const hour = (part: string) => { const match = part?.match(/^(\d{1,2}):00 (AM|PM)$/); return match ? Number(match[1]) % 12 + (match[2] === "PM" ? 12 : 0) : NaN; };
+ const start = hour(parts[0]); const end = hour(parts[1]) || 24;
+ return [start, end];
+}
+export function timesOverlap(a: string, b: string) { const [as, ae] = timeRange(a); const [bs, be] = timeRange(b); return as < be && bs < ae; }

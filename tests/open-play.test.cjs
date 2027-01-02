@@ -2,8 +2,8 @@ require('./register-typescript.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const workflow = require('../src/lib/booking-workflow.ts');
-const now = new Date('2030-01-02T11:00:00+08:00');
-const input = { court: 'BOTH', dateLabel: '2030-01-02', timeLabel: '10:00 AM to 12:00 PM', enabled: true };
+const now = new Date('2030-01-02T10:30:00+08:00');
+const input = { court: 'BOTH', dateLabel: '2030-01-02', timeLabel: '10:00 AM to 11:00 AM', enabled: true };
 const fixture = () => ({ bookings: [], slots: [], blockedDays: {} });
 
 test('admin can assign current open play to both courts and remove it', () => {
@@ -35,7 +35,7 @@ test('closed dates, ended slots and invalid assignments are rejected', () => {
 
 test('open play prevents accepting a private booking request', () => {
   const db = fixture();
-  const future = { ...input, timeLabel: '2:00 PM to 4:00 PM' };
+  const future = { ...input, timeLabel: '2:00 PM to 3:00 PM' };
   assert.equal(workflow.setOpenPlay(db, future, now).ok, true);
   db.bookings.push({ ...future, court: 'MARTA', reference: 'test', status: 'Pending Approval' });
   assert.equal(workflow.updateBooking(db, 'test', 'accept', now).ok, false);

@@ -17,7 +17,7 @@ export function SessionRates({ schedule }: { schedule: RateSchedule }) {
   return <section className="surface-panel p-4 sm:p-6" aria-labelledby="session-rates-title">
     <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="session-rates-title" className="font-display text-2xl text-navy-900">Session rates</h2>
-      <p className="text-sm text-slate-600">Per 2-hour session</p>
+      <p className="text-sm text-slate-600">Per 1-hour session</p>
     </div>
 
     <div role="group" aria-label="Rate days" className="mb-5 inline-flex rounded-control border border-concrete-200 p-1">
@@ -29,7 +29,7 @@ export function SessionRates({ schedule }: { schedule: RateSchedule }) {
     </div>
 
     <table id="session-rate-table" className="w-full table-fixed text-left text-sm">
-      <caption className="sr-only">{period === "weekday" ? "Weekday" : "Weekend"} rates per 2-hour session</caption>
+      <caption className="sr-only">{period === "weekday" ? "Weekday" : "Weekend"} rates per 1-hour session</caption>
       <thead>
         <tr className="border-b border-concrete-200 text-slate-600">
           <th scope="col" className="w-[42%] pb-3 font-medium">Court</th>

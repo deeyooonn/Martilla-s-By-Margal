@@ -398,7 +398,7 @@ export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
                   Court rates
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
-                  Set the price for each 2-hour session. These rates appear in the player hub.
+                  Set the price for each 1-hour session. These rates appear in the player hub.
                 </p>
               </div>
 
@@ -406,10 +406,10 @@ export default function AdminWorkspace({ isOwner }: { isOwner: boolean }) {
                 Night rate starts at
                 <select value={settings.rateSchedule.nightStartsAt ?? ""} onChange={(event) => setSettings({ ...settings, rateSchedule: { ...settings.rateSchedule, nightStartsAt: event.target.value === "" ? null : Number(event.target.value) } })} className="min-h-11 rounded-control border border-concrete-200 bg-paper-50 px-3">
                   <option value="">Choose a time</option>
-                  {VENUE_CONFIG.timeBlocks.map((time, index) => <option key={time} value={8 + index * 2}>{time.split(" to ")[0]}</option>)}
+                  {VENUE_CONFIG.timeBlocks.map((time, index) => <option key={time} value={8 + index * VENUE_CONFIG.slotDurationHours}>{time.split(" to ")[0]}</option>)}
                 </select>
               </label>
-              <p className="text-sm text-slate-600">Prices in PHP per 2-hour session. Weekends are Saturday and Sunday. The session start time determines the rate.</p>
+              <p className="text-sm text-slate-600">Prices in PHP per 1-hour session. Weekends are Saturday and Sunday. The session start time determines the rate.</p>
               {RATE_BANDS.map((band) => (
                 <fieldset key={band.id} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <legend className="mb-3 text-sm font-medium">{band.label}</legend>

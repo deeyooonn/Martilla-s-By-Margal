@@ -1,3 +1,4 @@
+import { timesOverlap } from "@/lib/venue-time";
 import { publishedRateSchedule } from "@/config/venue";
 import { usesFirestore } from "@/lib/firestore";
 import { readFirestore, changeFirestore, readFirestoreSettings } from "@/lib/firestore-store";
@@ -114,7 +115,7 @@ export function getScheduleSlots(db: DatabaseState, day: string): ScheduleSlot[]
   const courts = ["MARTA", "NILA"] as const;
   return VENUE_CONFIG.timeBlocks.flatMap((timeLabel, index) =>
     courts.map((court) =>
-      stored.find((slot) => slot.court === court && slot.timeLabel === timeLabel) ?? {
+      (() => { const match = stored.find((slot) => slot.court === court && timesOverlap(slot.timeLabel, timeLabel)); return match ? { ...match, timeLabel, id: `${day}-${court}-${index}` } : undefined; })() ?? {
         id: `${day}-${court}-${index}`,
         dateLabel: day,
         timeLabel,

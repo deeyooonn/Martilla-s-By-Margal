@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { readDb } from "@/lib/store";
 import { toPublicBooking } from "@/lib/public-booking";
 

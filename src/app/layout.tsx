@@ -31,7 +31,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Martila's Pickleball Court by Margal — Play • Rally • Connect",
   description:
-    "Two covered pickleball courts—MARTA and NILA—at Margal Sports Center. Open daily 8:00 AM to 12:00 AM in 2-hour blocks.",
+    "Two covered pickleball courts—MARTA and NILA—at Margal Sports Center. Open daily 8:00 AM to 12:00 AM in 1-hour blocks.",
 };
 
 export default function RootLayout({

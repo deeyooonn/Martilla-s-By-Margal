@@ -225,16 +225,7 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
     <HubShell activeView="staff">
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <section className="min-w-0 flex-1 p-4 md:p-8 max-w-3xl w-full mx-auto flex flex-col gap-5">
-          <Link href="/admin/accounts" className="text-action self-start">Staff accounts &amp; ownership</Link>
-          <nav aria-label="Staff sections" className="print:hidden flex gap-1 border-b border-concrete-200 pb-3">
-            {([{ id: "verifications", label: "Bookings" }, { id: "schedule", label: "Schedule" }, { id: "settings", label: "Settings" }] as const).filter(item => isOwner || item.id !== "settings").map((item) => (
-              <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id}
-                className={`text-action flex-1 sm:flex-none ${tab === item.id ? "bg-surface text-navy-900" : "text-slate-600"}`}>
-                {item.label}
-              </button>
-            ))}
-          </nav>
+        <section className="min-w-0 flex-1 max-w-3xl w-full mx-auto flex flex-col gap-5">
           <div className="print:hidden flex items-center justify-between gap-3">
             <h1 className="font-display text-3xl text-navy-900">{pageCopy.title}</h1>
             {tab === "schedule" && (

@@ -77,7 +77,7 @@ export function CourtSchedule({ court, onCourtChange, date, today, onDateChange,
       </div>
       <div className="mb-6 rounded-card bg-surface p-4">
         <ScheduleDatePicker date={date} today={today} onChange={onDateChange} />
-        <p className="mt-3 text-xs text-slate-600">Booking only · No walk-ins. Bookings close {VENUE_CONFIG.bookingCutoffMinutes / 60} hours before each session starts. Ongoing reflects a confirmed booking.</p>
+        <p className="mt-3 text-xs text-slate-600">Booking only · No walk-ins. Bookings close {VENUE_CONFIG.bookingCutoffMinutes / 60} hour{VENUE_CONFIG.bookingCutoffMinutes === 60 ? "" : "s"} before each session starts. Ongoing reflects a confirmed booking.</p>
       </div>
       <div aria-busy={loading}>
         {loading ? <p role="status" className="py-8 text-sm text-slate-600">Checking times…</p>

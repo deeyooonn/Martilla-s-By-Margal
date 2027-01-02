@@ -58,7 +58,7 @@ export const VENUE_CONFIG: VenueConfig = {
   operatingHours: "8:00 AM to 12:00 AM daily",
   slotDurationHours: 1,
   holdMinutes: 5,
-  bookingCutoffMinutes: 120,
+  bookingCutoffMinutes: 60,
   rates: {
     status: "PLACEHOLDER",
     martaPerBlock: "Rates TBD (1-hour block)",

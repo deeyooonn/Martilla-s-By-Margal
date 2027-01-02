@@ -44,14 +44,14 @@ test('mixed courts never imply both are occupied or bookable', () => {
   assert.equal(courtSlotStatus(slots('Open play'), 'MARTA', time, 'future', false), 'Open play');
 });
 
-test('booking closes exactly two hours before the session in Manila', () => {
+test('booking closes exactly one hour before the session in Manila', () => {
   const evening = '8:00 PM to 10:00 PM';
-  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T17:59:59+08:00')), false);
-  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T18:00:00+08:00')), true);
+  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T18:59:59+08:00')), false);
+  assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T19:00:00+08:00')), true);
   assert.equal(isBookingClosed(day, evening, new Date('2026-12-15T19:59:00+08:00')), true);
   assert.equal(isBookingClosed(day, '10:00 PM to 12:00 AM', new Date('2026-12-15T19:59:00+08:00')), false);
   assert.equal(isBookingClosed('2026-12-16', '8:00 AM to 10:00 AM', new Date('2026-12-15T23:59:00+08:00')), false);
-  assert.equal(isBookingClosed(day, '8:00 AM to 10:00 AM', new Date('2026-12-15T06:00:00+08:00')), true);
+  assert.equal(isBookingClosed(day, '8:00 AM to 10:00 AM', new Date('2026-12-15T07:00:00+08:00')), true);
   assert.equal(isBookingClosed(day, 'invalid', new Date()), true);
 });
 

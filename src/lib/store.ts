@@ -148,7 +148,7 @@ export async function createBookingRecord(input: {
   return withDbTransaction<{ ok: true; booking: BookingRecord } | { ok: false; error: string }>((db) => {
   // Recheck inside the transaction: a form or request may cross the cutoff while waiting.
   if (input.prefix !== "WLK" && input.prefix !== "EXT" && isBookingClosed(input.dateLabel, input.timeLabel, new Date())) {
-    return { ok: false, error: `Bookings close ${VENUE_CONFIG.bookingCutoffMinutes / 60} hours before the session starts. Choose a later time.` };
+    return { ok: false, error: `Bookings close ${VENUE_CONFIG.bookingCutoffMinutes / 60} hour${VENUE_CONFIG.bookingCutoffMinutes === 60 ? "" : "s"} before the session starts. Choose a later time.` };
   }
   if (db.blockedDays[input.dateLabel]) {
     return { ok: false, error: "That day is currently blocked for play." };

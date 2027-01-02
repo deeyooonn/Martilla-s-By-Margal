@@ -64,7 +64,7 @@ export function getBlockPhase(day: string, timeLabel: string, now: Date) {
   return hour < end ? "current" : "past";
 }
 
-/** New public requests close when the preceding two-hour session starts. */
+/** New public requests close at the configured lead time before the session. */
 export function isBookingClosed(day: string, timeLabel: string, now: Date) {
   const [hour, end] = timeRange(timeLabel);
   if (!isVenueDate(day) || !Number.isFinite(hour) || end <= hour || !Number.isFinite(now.getTime())) return true;

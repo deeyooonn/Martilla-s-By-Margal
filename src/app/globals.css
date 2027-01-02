@@ -4,9 +4,9 @@
 
 :root {
   color-scheme: light;
-  /* Warm khaki by day, deep ink by night. Brand marks stay fixed. */
+  /* Warm khaki by day, deep espresso by night. Brand marks stay fixed. */
   --theme-light-bg: #E5E1D5;
-  --theme-dark-bg: #12151B;
+  --theme-dark-bg: #191613;
   --surface-bg: var(--theme-light-bg);
   --surface-card: #EEEADF;
   --surface-ink: #373633;
@@ -31,24 +31,24 @@
 .dark {
   color-scheme: dark;
   --surface-bg: var(--theme-dark-bg);
-  --surface-card: #1C222C;
-  --surface-ink: #E0E4EB;
-  --surface-navy: #F1EBDF;
-  --surface-slate: #ABB8CA;
-  --surface-border: #607084;
-  --surface-blue: #A1C8F2;
+  --surface-card: #241F1B;
+  --surface-ink: #DED1C2;
+  --surface-navy: #ECDFCE;
+  --surface-slate: #BCAE9D;
+  --surface-border: #786859;
+  --surface-blue: #A9BED0;
   --surface-held: color-mix(in srgb, var(--surface-card) 86%, var(--color-rally-400));
-  --surface-success-bg: #213B32;
-  --surface-success-text: #B0E0C6;
-  --surface-error-bg: #40292D;
-  --surface-error-text: #FFBAB0;
-  --surface-accent: #DFBE8B;
-  --surface-court-red: #FFBAB0;
-  --workspace-action: #CFAD7A;
-  --workspace-action-ink: #19150F;
-  --cursor-glow-color: #917957;
-  --canvas-gradient-shade: #101318;
-  --canvas-gradient-light: #20252C;
+  --surface-success-bg: #2B382C;
+  --surface-success-text: #BBCEB2;
+  --surface-error-bg: #412D29;
+  --surface-error-text: #E7ACA0;
+  --surface-accent: #D6B68B;
+  --surface-court-red: #E7ACA0;
+  --workspace-action: #C3A179;
+  --workspace-action-ink: #241A12;
+  --cursor-glow-color: #826345;
+  --canvas-gradient-shade: #161310;
+  --canvas-gradient-light: #2C241D;
 }
 
 @theme inline {

@@ -96,22 +96,22 @@
 
 ### Website theme update — December 13, 2026
 
-The owner's revised web direction uses soft khaki in light mode and deep ink in dark mode. These theme roles supersede the original website surface and text assignments below; physical brand colors and court identities remain unchanged. Values are defined centrally in `src/app/globals.css`, with semantic tokens consumed by components.
+The owner's revised web direction uses soft khaki in light mode and deep espresso in dark mode. These theme roles supersede the original website surface and text assignments below; physical brand colors and court identities remain unchanged. Values are defined centrally in `src/app/globals.css`, with semantic tokens consumed by components.
 
 | Website role | Light | Dark |
 |---|---|---|
-| Page / `paper-50` | `#E5E1D5` | `#12151B` |
-| Cards / `surface` | `#EEEADF` | `#1C222C` |
-| Headings / `navy-900` | `#302F2C` | `#F1EBDF` |
-| Body / `ink-900` | `#373633` | `#E0E4EB` |
-| Secondary text / `slate-600` | `#5F5C54` | `#ABB8CA` |
-| Borders / `concrete-200` | `#C4C0B2` | `#607084` |
-| Editorial emphasis / `editorial-accent` | `#645D51` | `#DFBE8B` |
-| Links and MARTA / `blue-700` | `#466276` | `#A1C8F2` |
-| NILA labels / `court-red` | `#90504D` | `#FFBAB0` |
-| Workspace button / text | `#504C45` / `#F0ECDF` | `#CFAD7A` / `#19150F` |
+| Page / `paper-50` | `#E5E1D5` | `#191613` |
+| Cards / `surface` | `#EEEADF` | `#241F1B` |
+| Headings / `navy-900` | `#302F2C` | `#ECDFCE` |
+| Body / `ink-900` | `#373633` | `#DED1C2` |
+| Secondary text / `slate-600` | `#5F5C54` | `#BCAE9D` |
+| Borders / `concrete-200` | `#C4C0B2` | `#786859` |
+| Editorial emphasis / `editorial-accent` | `#645D51` | `#D6B68B` |
+| Links and MARTA / `blue-700` | `#466276` | `#A9BED0` |
+| NILA labels / `court-red` | `#90504D` | `#E7ACA0` |
+| Workspace button / text | `#504C45` / `#F0ECDF` | `#C3A179` / `#241A12` |
 
-Use neutral page backgrounds, restrained accents, and distinct heading/body/secondary text roles. The landing page may use subtle static khaki or ink gradients behind content, alongside the mouse glow; photography stays free of overlays. Use muted amber `#CBA36D` for the primary CTA with fixed dark text `#0B1220`, and keep logo red and brand navy fixed. Error text uses `error-600`; court labels use `court-red`, which adapts for readable dark mode. No blue background washes or bright white panels. Normal text pairs target WCAG AA 4.5:1 in both themes.
+Use neutral page backgrounds, restrained accents, and distinct heading/body/secondary text roles. The landing page may use subtle static khaki or espresso gradients behind content, alongside the mouse glow; photography stays free of overlays. Use muted amber `#CBA36D` for the primary CTA with fixed dark text `#0B1220`, and keep logo red and brand navy fixed. Error text uses `error-600`; court labels use `court-red`, which adapts for readable dark mode. No blue background washes or bright white panels. Normal text pairs target WCAG AA 4.5:1 in both themes.
 
 Guidance: [Color Expert](https://github.com/meodai/skill.color-expert) and [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). The palette follows the owner's described khaki direction; an exact Prime reference URL was not supplied.
 

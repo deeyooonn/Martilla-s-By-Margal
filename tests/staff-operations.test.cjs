@@ -1,0 +1,35 @@
+﻿require('./register-typescript.cjs');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { setOpenPlay, updateBooking } = require('../src/lib/booking-workflow.ts');
+const { toPublicBooking } = require('../src/lib/public-booking.ts');
+const { openPlayRate } = require('../src/lib/rates.ts');
+const { dutyStatus, endDuty } = require('../src/lib/staff-access.ts');
+const now = new Date('2030-01-02T08:00:00+08:00');
+test('open play is priced by posted bands and cancellation restores a scheduled open play slot', () => {
+  assert.equal(openPlayRate('11:00 AM to 12:00 PM'), 200);
+  assert.equal(openPlayRate('12:00 PM to 1:00 PM'), null);
+  assert.equal(openPlayRate('1:00 PM to 2:00 PM'), 250);
+  assert.equal(openPlayRate('6:00 PM to 7:00 PM'), 300);
+  const input = { court: 'MARTA', dateLabel: '2030-01-02', timeLabel: '10:00 AM to 11:00 AM' };
+  const booking = { ...input, kind: 'open-play', reference: 'open', status: 'Pending Approval', playerName: 'Test', phone: '09170000000', facebookUrl: 'https://www.facebook.com/example', recordedBy: 'staff@example.com' };
+  const db = { bookings: [booking, { ...booking, reference:'other' }], blockedDays: {}, slots: [] };
+  assert.equal(updateBooking(db, 'open', 'confirm', now).ok, false);
+  assert.equal(setOpenPlay(db, { ...input, enabled: true }, now).ok, true);
+  assert.equal(updateBooking(db, 'open', 'confirm', now).ok, true);
+  assert.equal(db.slots[0].status, 'Booked');
+  assert.equal(db.bookings[1].status, 'Declined');
+  const publicBooking = toPublicBooking(booking);
+  assert.equal(publicBooking.kind, 'open-play');
+  for (const key of ['playerName', 'phone', 'facebookUrl', 'recordedBy']) assert.equal(key in publicBooking, false);
+  assert.equal(updateBooking(db, 'open', 'cancel', now).ok, true);
+  assert.equal(db.slots[0].status, 'Open play');
+  assert.equal(db.slots[0].reference, undefined);
+});
+test('duty totals accumulate independently of online presence and ending twice is harmless', () => {
+  const member = { dutyStartedAt: 1000, dutyTotalMs: 3000, lastActiveAt: 2000 };
+  assert.deepEqual(dutyStatus(member, 4000), { onDuty: true, recentlyActive: true, totalMs: 6000 });
+  endDuty(member, 4000);
+  endDuty(member, 5000);
+  assert.deepEqual(dutyStatus(member, 300_000), { onDuty: false, recentlyActive: false, totalMs: 6000 });
+});

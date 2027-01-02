@@ -1,3 +1,4 @@
+import { toPublicBooking } from "@/lib/public-booking";
 import { NextRequest, NextResponse } from "next/server";
 import { createBookingRecord, isValidPhMobile } from "@/lib/store";
 import type { CourtId } from "@/config/venue";
@@ -12,6 +13,7 @@ export async function POST(req: NextRequest) {
       phone?: string;
       paymentMethod?: "Pay at venue";
       policyAccepted?: boolean;
+      kind?: "court" | "open-play";
     };
 
     if (!body.court || !body.dateLabel || !body.timeLabel) {
@@ -56,13 +58,14 @@ export async function POST(req: NextRequest) {
       phone: body.phone,
       paymentMethod: "Pay at venue",
       status: "Pending Approval",
+      kind: body.kind === "open-play" ? "open-play" : "court",
     });
 
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: 409 });
     }
 
-    return NextResponse.json({ booking: result.booking }, { status: 201 });
+    return NextResponse.json({ booking: toPublicBooking(result.booking) }, { status: 201 });
   } catch (error) {
     // Keep operational failures observable without logging customer input.
     console.error("Booking persistence failed", error instanceof Error ? { name: error.name, message: error.message } : { name: "UnknownError" });

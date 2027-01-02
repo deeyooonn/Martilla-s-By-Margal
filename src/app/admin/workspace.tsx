@@ -56,8 +56,15 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
 
   // Walk-in dialog
   const [walkInOpen, setWalkInOpen] = useState(false);
+  const [bookingPhone, setBookingPhone] = useState("");
+  const [facebook, setFacebook] = useState("");
+  const [requestProfiles, setRequestProfiles] = useState<Record<string, string>>({});
+  const [bookingKind, setBookingKind] = useState<"court" | "open-play">("court");
+  const [bookingDate, setBookingDate] = useState("");
+  const [bookingSaving, setBookingSaving] = useState(false);
+  const [bookingError, setBookingError] = useState("");
   const [walkInName, setWalkInName] = useState("");
-  const [walkInCourt, setWalkInCourt] = useState<"MARTA" | "NILA">("MARTA");
+  const [walkInCourt, setWalkInCourt] = useState<"MARTA" | "NILA" | "BOTH">("MARTA");
   const [walkInTime, setWalkInTime] = useState<string>(VENUE_CONFIG.timeBlocks[2]);
 
   // Cancel confirmation dialog
@@ -150,7 +157,7 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
     setSavingPayment(reference);
     setPaymentError("");
     try {
-      const res = await fetch("/api/admin/payments/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference, action }) });
+      const res = await fetch("/api/admin/payments/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference, action, facebookUrl: requestProfiles[reference]?.trim() }) });
       const data = await res.json() as { bookings?: BookingRecord[]; error?: string };
       if (data.bookings) setBookings(data.bookings);
       if (!res.ok) throw new Error(data.error || "Unable to update this request.");
@@ -161,23 +168,32 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
   const handleCancelBooking = async () => {
     if (cancelTarget) await handlePaymentAction(cancelTarget.reference, "cancel");
   };
-  const handleAddWalkIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!walkInName.trim()) return;
-    const res = await fetch("/api/admin/bookings/walkin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        court: walkInCourt,
-        dateLabel: selectedDay,
-        timeLabel: walkInTime,
-        playerName: walkInName.trim(),
-      }),
-    });
-    if (res.ok) {
-      await loadSchedule(selectedDay);
+  const handleAddWalkIn = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (bookingSaving) return;
+    setBookingSaving(true);
+    setBookingError("");
+    try {
+      const response = await fetch("/api/admin/bookings/walkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          court: walkInCourt, dateLabel: bookingDate, timeLabel: walkInTime,
+          playerName: walkInName.trim(), phone: bookingPhone, facebookUrl: facebook, kind: bookingKind,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to save the booking.");
+      setSelectedDay(bookingDate);
+      await loadSchedule(bookingDate);
       setWalkInName("");
+      setBookingPhone("");
+      setFacebook("");
       setWalkInOpen(false);
+    } catch (error) {
+      setBookingError(error instanceof Error ? error.message : "Unable to save the booking.");
+    } finally {
+      setBookingSaving(false);
     }
   };
 
@@ -229,7 +245,7 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
           <div className="print:hidden flex items-center justify-between gap-3">
             <h1 className="font-display text-3xl text-navy-900">{pageCopy.title}</h1>
             {tab === "schedule" && (
-              <button type="button" disabled={!selectedDay || blockedDays[selectedDay]} onClick={() => setWalkInOpen(true)} className="workspace-action">
+              <button type="button" disabled={!selectedDay || blockedDays[selectedDay]} onClick={() => { setBookingDate(selectedDay); setBookingError(""); setBookingKind("court"); setWalkInOpen(true); }} className="workspace-action">
                 <Plus className="size-4" aria-hidden="true" /> Add booking
               </button>
             )}
@@ -277,7 +293,7 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
                         </details>
                       ) : (
                         <div className="flex flex-wrap gap-2">
-                          {slot?.status === "Available" && phase === "future" && <button type="button" disabled={scheduleLoadedDay !== selectedDay} className="text-action text-slate-600" aria-label={`Add booking for ${scheduleCourt}, ${time}`} onClick={() => { setWalkInCourt(scheduleCourt); setWalkInTime(time); setWalkInOpen(true); }}>Add booking</button>}
+                          {(slot?.status === "Available" && phase === "future" || slot?.status === "Open play" && phase !== "past") && <button type="button" disabled={scheduleLoadedDay !== selectedDay} className="text-action text-slate-600" aria-label={`Add booking for ${scheduleCourt}, ${time}`} onClick={() => { setWalkInCourt(scheduleCourt); setWalkInTime(time); setBookingDate(selectedDay); setBookingError(""); setBookingKind(slot.status === "Open play" ? "open-play" : "court"); setWalkInOpen(true); }}>Add booking</button>}
                           {phase !== "past" && (slot?.status === "Available" || slot?.status === "Open play") && <button type="button" disabled={savingSlot || scheduleLoadedDay !== selectedDay} className="outline-action text-xs" aria-label={`${slot.status === "Open play" ? "Remove" : "Assign"} open play for ${scheduleCourt}, ${time}`} onClick={() => handleOpenPlay(time, slot.status !== "Open play")}>{slot.status === "Open play" ? "Remove open play" : "Assign open play"}</button>}
                         </div>
                       )}
@@ -298,6 +314,27 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
           )}
 
           {/* TAB 2: VERIFY PAYMENTS */}
+          {tab === "schedule" && <section className="surface-panel overflow-hidden" aria-labelledby="staff-booking-log">
+            <div className="border-b border-concrete-200 p-4">
+              <h2 id="staff-booking-log" className="font-display text-xl">Private booking log</h2>
+              <p className="mt-1 text-sm text-slate-600">{formatVenueDay(selectedDay)} ? Customer details are visible only to signed-in staff.</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-paper-50"><tr>{["Session", "Customer", "Contact", "Session price", "Status"].map(label => <th key={label} scope="col" className="p-3 font-semibold">{label}</th>)}</tr></thead>
+                <tbody className="divide-y divide-concrete-200">
+                  {selectedBookings.map(booking => <tr key={booking.reference}>
+                    <td className="p-3"><span className="whitespace-nowrap">{booking.timeLabel}</span><span className="block text-xs text-slate-600">{booking.court === "BOTH" ? "MARTA + NILA" : booking.court} &middot; {booking.kind === "open-play" ? "Open play" : "Court booking"}</span></td>
+                    <td className="p-3">{booking.playerName}<span className="block text-xs text-slate-600">{booking.reference}</span>{booking.recordedBy && <span className="block text-xs text-slate-600">By {booking.recordedBy}</span>}</td>
+                    <td className="p-3">{booking.phone || "Not provided"}{booking.facebookUrl && <a className="block text-blue-700 underline" href={booking.facebookUrl} target="_blank" rel="noopener noreferrer">Facebook profile</a>}</td>
+                    <td className="whitespace-nowrap p-3 tabular-nums">{booking.amountLabel}</td>
+                    <td className="p-3"><span className={`inline-block rounded-control px-2 py-1 text-xs font-medium ${booking.status === "Confirmed" ? "bg-success-50 text-success-900" : awaitingApproval(booking) ? "bg-held-bg text-ink-900" : "bg-paper-50 text-slate-600"}`}>{booking.status}</span></td>
+                  </tr>)}
+                  {!selectedBookings.length && <tr><td colSpan={5} className="p-4 text-slate-600">No bookings recorded for this date.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </section>}
           {tab === "verifications" && (
             <section className="surface-panel divide-y divide-concrete-200">
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -352,6 +389,9 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {awaitingApproval(b) && <label className="basis-full text-sm">Facebook profile URL (optional)
+                      <input type="url" maxLength={500} className="mt-1 block w-full rounded-control border border-concrete-200 bg-paper-50 p-2" value={requestProfiles[b.reference] || ""} onChange={event => setRequestProfiles(current => ({ ...current, [b.reference]: event.target.value }))} />
+                    </label>}
                     {awaitingApproval(b) && <button type="button" disabled={Boolean(savingPayment) || bookings.some((other) => other.reference !== b.reference && overlaps(b, other) && (other.status === "Awaiting Payment" || other.status === "Confirmed"))} onClick={() => handlePaymentAction(b.reference, "accept")} className="workspace-action">Confirm after Messenger check</button>}
                     {b.status === "Awaiting Payment" && (
                       <button
@@ -474,7 +514,7 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
           )}
           {tab === "settings" && (
             <div className="print:hidden flex flex-wrap gap-3">
-              <button type="button" onClick={handleSignOut} className="text-action text-slate-600">Sign out</button>
+              <button type="button" onClick={handleSignOut} className="outline-action">Sign out</button>
             </div>
           )}
         </section>
@@ -499,7 +539,7 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-              className="relative z-10 w-full max-w-md bg-surface border border-concrete-200 rounded-lg p-6 shadow-xl"
+              className="relative z-10 max-h-[90dvh] overflow-auto w-full max-w-md bg-surface border border-concrete-200 rounded-lg p-6 shadow-xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-concrete-200">
                 <h2 id="walkin-title" className="font-display text-xl text-navy-900">
@@ -532,7 +572,11 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
                     className="w-full rounded-md border border-concrete-200 bg-paper-50 px-3 py-2.5 text-sm text-ink-900"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="text-sm">Mobile number (optional)<input type="tel" value={bookingPhone} onChange={e => setBookingPhone(e.target.value)} className="mt-1 w-full rounded-control border border-concrete-200 bg-paper-50 p-2" /></label>
+                  <label className="text-sm">Facebook profile URL (optional)<input type="url" maxLength={500} value={facebook} onChange={e => setFacebook(e.target.value)} className="mt-1 w-full rounded-control border border-concrete-200 bg-paper-50 p-2" /></label>
+                  <label className="text-sm">Date<input type="date" required min={today} value={bookingDate} onChange={e => setBookingDate(e.target.value)} className="mt-1 w-full rounded-control border border-concrete-200 bg-paper-50 p-2" /></label>
+                  <label className="text-sm">Session type<select value={bookingKind} onChange={e => { const kind = e.target.value as "court" | "open-play"; setBookingKind(kind); if (kind === "open-play" && walkInCourt === "BOTH") setWalkInCourt("MARTA"); }} className="mt-1 w-full rounded-control border border-concrete-200 bg-paper-50 p-2"><option value="court">Court booking</option><option value="open-play">Open play (walk-in)</option></select></label>
                   <div>
                     <label
                       htmlFor="walkin-court"
@@ -544,12 +588,13 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
                       id="walkin-court"
                       value={walkInCourt}
                       onChange={(e) =>
-                        setWalkInCourt(e.target.value as "MARTA" | "NILA")
+                        setWalkInCourt(e.target.value as "MARTA" | "NILA" | "BOTH")
                       }
                       className="w-full rounded-md border border-concrete-200 px-3 py-2.5 text-sm bg-paper-50 text-ink-900"
                     >
                       <option value="MARTA">MARTA</option>
                       <option value="NILA">NILA</option>
+                      {bookingKind === "court" && <option value="BOTH">MARTA + NILA</option>}
                     </select>
                   </div>
                   <div>
@@ -573,11 +618,9 @@ export default function AdminWorkspace({ isOwner, initialTab = "verifications" }
                     </select>
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className="workspace-action"
-                >
-                  Save walk-in
+                {bookingError && <p role="alert" className="text-sm text-error-600">{bookingError}</p>}
+                <button type="submit" disabled={bookingSaving} className="workspace-action">
+                  {bookingSaving ? "Saving..." : "Save booking"}
                 </button>
               </form>
             </motion.div>

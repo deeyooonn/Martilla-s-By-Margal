@@ -11,7 +11,7 @@ import {
   type BookingRecord,
   type ScheduleSlot,
 } from "@/data/mock-schedule";
-import { quoteRate, formatRate } from "@/lib/rates";
+import { quoteRate, formatRate, openPlayRate } from "@/lib/rates";
 import type { PublicBooking } from "@/lib/public-booking";
 import { HubShell, type HubView } from "@/components/hub-shell";
 import { SessionRates } from "@/components/session-rates";
@@ -65,6 +65,7 @@ export function HubWorkspace() {
   const [activeSlot, setActiveSlot] = useState<{
     dateLabel: string;
     timeLabel: string;
+    kind?: "open-play";
     court: CourtId;
   } | null>(null);
   const [playerName, setPlayerName] = useState("");
@@ -177,11 +178,12 @@ export function HubWorkspace() {
     bookingTrigger.current?.focus();
   };
 
-  const handleOpenBooking = (timeLabel: string, court: CourtId) => {
+  const handleOpenBooking = (timeLabel: string, court: CourtId, kind?: "open-play") => {
     if (!selectedDay) return;
     bookingTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setActiveSlot({
       dateLabel: selectedDay,
+      kind,
       timeLabel,
       court,
     });
@@ -204,6 +206,7 @@ export function HubWorkspace() {
           court: activeSlot.court,
           dateLabel: activeSlot.dateLabel,
           timeLabel: activeSlot.timeLabel,
+          kind: activeSlot.kind,
           playerName,
           phone,
           paymentMethod: "Pay at venue",
@@ -467,13 +470,13 @@ export function HubWorkspace() {
                   <div className="py-2.5 flex justify-between">
                     <dt className="text-slate-600">Time</dt>
                     <dd className="font-body text-navy-900 tabular-nums">
-                      {activeSlot.timeLabel}
+                      {activeSlot.timeLabel}{activeSlot.kind === "open-play" && <span className="block text-sm text-blue-700">Open play</span>}
                     </dd>
                   </div>
                   <div className="py-2.5 flex justify-between">
                     <dt className="text-slate-600">Rate</dt>
                     <dd className="font-medium text-slate-600">
-                      {formatRate(quoteRate(rates.rateSchedule, activeSlot.court, activeSlot.dateLabel, activeSlot.timeLabel)?.amount)}
+                      {formatRate(activeSlot.kind === "open-play" ? openPlayRate(activeSlot.timeLabel) : quoteRate(rates.rateSchedule, activeSlot.court, activeSlot.dateLabel, activeSlot.timeLabel)?.amount)}
                     </dd>
                   </div>
                 </dl>

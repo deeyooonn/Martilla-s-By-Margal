@@ -9,6 +9,7 @@ export interface ScheduleSlot {
   court: "MARTA" | "NILA";
   status: SlotStatus;
   bookedBy?: string;
+  restoreOpenPlay?: boolean;
   reference?: string;
 }
 
@@ -18,6 +19,9 @@ export interface BookingRecord {
   dateLabel: string;
   timeLabel: string;
   playerName: string;
+  kind?: "court" | "open-play";
+  facebookUrl?: string;
+  recordedBy?: string;
   phone: string;
   status: "Pending Approval" | "Awaiting Payment" | "Confirmed" | "Pending Verification" | "Cancelled" | "Expired" | "Declined";
   paymentMethod: "GCash" | "Maya" | "Card" | "PayMongo" | "Pay at venue";

@@ -16,5 +16,5 @@ export async function GET(req: NextRequest) {
     bookings: db.bookings,
     slots: getScheduleSlots(db, date),
     blockedDays: db.blockedDays,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

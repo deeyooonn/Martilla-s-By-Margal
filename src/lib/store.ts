@@ -3,8 +3,8 @@ import { publishedRateSchedule } from "@/config/venue";
 import { usesFirestore } from "@/lib/firestore";
 import { readFirestore, changeFirestore, readFirestoreSettings } from "@/lib/firestore-store";
 import { randomUUID } from "node:crypto";
-import { expireHolds, resolveCompetingRequests } from "@/lib/booking-workflow";
-import { quoteRate, formatRate } from "@/lib/rates";
+import { expireHolds, occupy, resolveCompetingRequests } from "@/lib/booking-workflow";
+import { quoteRate, formatRate, openPlayRate } from "@/lib/rates";
 import fs from "fs";
 import path from "path";
 import { VENUE_CONFIG, DEFAULT_RATE_SCHEDULE, type RateSchedule, type CourtId } from "@/config/venue";
@@ -135,11 +135,19 @@ export async function createBookingRecord(input: {
   paymentMethod: BookingRecord["paymentMethod"];
   status?: BookingRecord["status"];
   prefix?: string;
+  kind?: BookingRecord["kind"];
+  facebookUrl?: string;
+  recordedBy?: string;
 }): Promise<{ ok: true; booking: BookingRecord } | { ok: false; error: string }> {
   if (!["MARTA", "NILA", "BOTH"].includes(input.court) || !isVenueDate(input.dateLabel) || !VENUE_CONFIG.timeBlocks.includes(input.timeLabel)) {
     return { ok: false, error: "Choose a valid date and time slot." };
   }
 
+  const openPlay = input.kind === "open-play";
+  const openAmount = openPlayRate(input.timeLabel);
+  if (openPlay && (input.court === "BOTH" || openAmount === null)) {
+    return { ok: false, error: "Choose one court during published open play hours." };
+  }
   const phase = getBlockPhase(input.dateLabel, input.timeLabel, new Date());
   if (phase === "past" || (phase === "current" && input.prefix !== "WLK")) {
     return { ok: false, error: "That time is no longer available. Choose another slot." };
@@ -165,7 +173,7 @@ export async function createBookingRecord(input: {
         s.timeLabel === input.timeLabel &&
         s.court === c
     );
-    if (!slot || slot.status !== "Available") {
+    if (!slot || (openPlay ? slot.status !== "Open play" && !(input.prefix === "WLK" && slot.status === "Available") : slot.status !== "Available")) {
       return {
         ok: false,
         error: "That slot was just booked. Here are the open times.",
@@ -174,6 +182,7 @@ export async function createBookingRecord(input: {
   }
 
   const reference = generateReference(input.prefix ?? "MRT");
+  const amount = openPlay ? openAmount : quoteRate(db.settings.rateSchedule, input.court, input.dateLabel, input.timeLabel)?.amount;
   const booking: BookingRecord = {
     reference,
     court: input.court,
@@ -183,32 +192,19 @@ export async function createBookingRecord(input: {
     phone: input.phone.trim(),
     status: input.status ?? "Pending Approval",
     paymentMethod: input.paymentMethod,
-    amountLabel: formatRate(quoteRate(db.settings.rateSchedule, input.court, input.dateLabel, input.timeLabel)?.amount),
-    quotedAmount: quoteRate(db.settings.rateSchedule, input.court, input.dateLabel, input.timeLabel)?.amount,
+    kind: input.kind,
+    facebookUrl: input.facebookUrl,
+    recordedBy: input.recordedBy,
+    amountLabel: formatRate(amount),
+    quotedAmount: amount ?? undefined,
     createdAt: new Date().toISOString(),
     queueOrder: Math.max(0, ...db.bookings.map((entry) => entry.queueOrder ?? 0)) + 1,
   };
 
   db.bookings = [booking, ...db.bookings];
   if (booking.status === "Confirmed") {
-  const updatedDaySlots = daySlots.map((s): ScheduleSlot => {
-    if (
-      s.dateLabel === input.dateLabel &&
-      s.timeLabel === input.timeLabel &&
-      targetCourts.includes(s.court)
-    ) {
-      return {
-        ...s,
-        status: "Booked",
-        bookedBy: booking.playerName,
-        reference: booking.reference,
-      };
-    }
-    return s;
-  });
-  db.slots = [...db.slots.filter((slot) => slot.dateLabel !== input.dateLabel), ...updatedDaySlots];
-
-  resolveCompetingRequests(db, booking);
+    occupy(db, booking, "Booked");
+    resolveCompetingRequests(db, booking);
   }
   return { ok: true, booking };
   });

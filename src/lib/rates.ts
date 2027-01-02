@@ -1,5 +1,5 @@
 import { VENUE_CONFIG, type CourtId, type RateBand, type RateSchedule } from "@/config/venue";
-import { isVenueDate } from "@/lib/venue-time";
+import { isVenueDate, timeRange } from "@/lib/venue-time";
 
 export function quoteRate(schedule: RateSchedule, court: CourtId, date: string, time: string) {
   const index = VENUE_CONFIG.timeBlocks.indexOf(time);
@@ -27,4 +27,12 @@ export function validRateSchedule(value: unknown): value is RateSchedule {
       return amount === null || (typeof amount === "number" && Number.isFinite(amount) && amount > 0 && amount <= 100000 && Math.abs(amount * 100 - Math.round(amount * 100)) < 0.000001);
     })
   );
+}
+
+export function openPlayRate(time: string) {
+  const [hour] = timeRange(time);
+  if (hour >= 8 && hour < 12) return 200;
+  if (hour >= 13 && hour < 18) return 250;
+  if (hour >= 18 && hour < 24) return 300;
+  return null;
 }

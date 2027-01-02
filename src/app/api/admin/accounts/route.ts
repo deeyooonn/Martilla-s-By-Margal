@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accessDocument, getStaffSession, sameOrigin, STAFF_SESSION_COOKIE } from "@/lib/staff-session";
-import { changeAccess, resolveMember, type StaffAccess } from "@/lib/staff-access";
+import { changeAccess, dutyStatus, resolveMember, type StaffAccess } from "@/lib/staff-access";
 import { getFirestore } from "@/lib/firestore";
 export async function GET(request: NextRequest) {
  const session = await getStaffSession(request.cookies.get(STAFF_SESSION_COOKIE)?.value);
  if (!session) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
  const state = (await accessDocument().get()).data() as StaffAccess;
- return NextResponse.json({ email: session.email, role: session.role, ownerEmail: state.ownerEmail, transferTo: state.transferTo, members: session.role === "owner" ? state.members.map(({ email, role, uid }) => ({ email, role, joined: Boolean(uid) })) : [] }, { headers: { "Cache-Control": "no-store" } });
+ const actor = resolveMember(state, session.uid, session.email, session.grant);
+ if (!actor) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+ const now = Date.now();
+ return NextResponse.json({ email: actor.email, role: actor.role, ownerEmail: state.ownerEmail, transferTo: state.transferTo, duty: dutyStatus(actor, now), members: actor.role === "owner" ? state.members.map(member => ({ email: member.email, role: member.role, joined: Boolean(member.uid), ...dutyStatus(member, now) })) : [] }, { headers: { "Cache-Control": "no-store" } });
 }
 export async function POST(request: NextRequest) {
  if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid origin." }, { status: 403 });

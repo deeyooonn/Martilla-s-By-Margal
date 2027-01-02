@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 export interface StaffIdentity { email: string; uid: string; verified: boolean; provider: string }
-export interface StaffMember { email: string; uid?: string; role: "owner" | "staff"; grant: string }
+export interface StaffMember { email: string; uid?: string; role: "owner" | "staff"; grant: string; lastActiveAt?: number; dutyStartedAt?: number; dutyTotalMs?: number }
 export interface StaffAccess { ownerEmail: string; members: StaffMember[]; transferTo: string | null }
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 export function initialAccess(email: string): StaffAccess {
@@ -38,4 +38,18 @@ export function changeAccess(state: StaffAccess, actor: Pick<StaffIdentity, "uid
   if (!state.members.some(m => m.email === email)) state.members.push({ email, role: "staff", grant: randomUUID() });
   if (action === "transfer") state.transferTo = email;
  } else throw new Error("Unknown account action.");
+}
+
+export function dutyStatus(member: StaffMember, now: number) {
+  return {
+    onDuty: member.dutyStartedAt !== undefined,
+    recentlyActive: member.lastActiveAt !== undefined && now - member.lastActiveAt < 180_000,
+    totalMs: (member.dutyTotalMs ?? 0) + (member.dutyStartedAt === undefined ? 0 : Math.max(0, now - member.dutyStartedAt)),
+  };
+}
+
+export function endDuty(member: StaffMember, now: number) {
+  if (member.dutyStartedAt === undefined) return;
+  member.dutyTotalMs = dutyStatus(member, now).totalMs;
+  delete member.dutyStartedAt;
 }

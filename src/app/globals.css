@@ -4,9 +4,9 @@
 
 :root {
   color-scheme: light;
-  /* Warm khaki by day, warm charcoal by night. Brand marks stay fixed. */
+  /* Warm khaki by day, deep ink by night. Brand marks stay fixed. */
   --theme-light-bg: #E5E1D5;
-  --theme-dark-bg: #2E2E2C;
+  --theme-dark-bg: #12151B;
   --surface-bg: var(--theme-light-bg);
   --surface-card: #EEEADF;
   --surface-ink: #373633;
@@ -31,24 +31,24 @@
 .dark {
   color-scheme: dark;
   --surface-bg: var(--theme-dark-bg);
-  --surface-card: #393937;
-  --surface-ink: #DDDACE;
-  --surface-navy: #E9E4D6;
-  --surface-slate: #BDB9B0;
-  --surface-border: #605E58;
-  --surface-blue: #A1BED3;
+  --surface-card: #1C222C;
+  --surface-ink: #E0E4EB;
+  --surface-navy: #F1EBDF;
+  --surface-slate: #ABB8CA;
+  --surface-border: #607084;
+  --surface-blue: #A1C8F2;
   --surface-held: color-mix(in srgb, var(--surface-card) 86%, var(--color-rally-400));
-  --surface-success-bg: #404B3D;
-  --surface-success-text: #BDCEAC;
-  --surface-error-bg: #51403B;
-  --surface-error-text: #EBB2A6;
-  --surface-accent: #C9BDAB;
-  --surface-court-red: #EBB2A6;
-  --workspace-action: #BDB5A7;
-  --workspace-action-ink: #302E2A;
-  --cursor-glow-color: #B4A28B;
-  --canvas-gradient-shade: #252526;
-  --canvas-gradient-light: #45413C;
+  --surface-success-bg: #213B32;
+  --surface-success-text: #B0E0C6;
+  --surface-error-bg: #40292D;
+  --surface-error-text: #FFBAB0;
+  --surface-accent: #DFBE8B;
+  --surface-court-red: #FFBAB0;
+  --workspace-action: #CFAD7A;
+  --workspace-action-ink: #19150F;
+  --cursor-glow-color: #917957;
+  --canvas-gradient-shade: #101318;
+  --canvas-gradient-light: #20252C;
 }
 
 @theme inline {
@@ -127,10 +127,6 @@
 .court-flashcard[data-court="MARTA"] { --court-edge: var(--surface-blue); }
 .court-flashcard[data-court="NILA"] { --court-edge: var(--surface-court-red); }
 
-.dark .court-flashcard {
-  background: color-mix(in srgb, var(--surface-card) 90%, var(--surface-slate));
-}
-
 .court-flashcard:focus-visible {
   outline-offset: 6px;
 }
@@ -142,16 +138,17 @@
   transition: background-color 180ms ease-out, border-color 180ms ease-out;
 }
 
-.dark .booking-time {
-  background: color-mix(in srgb, var(--surface-card) 88%, var(--surface-slate));
-}
-
 .booking-time:disabled {
   background: color-mix(in srgb, var(--surface-card) 92%, var(--surface-slate));
   border-color: color-mix(in srgb, var(--surface-slate) 50%, var(--surface-border));
   border-style: dashed;
   color: var(--surface-slate);
   box-shadow: none;
+}
+
+:where(.dark) .booking-time:disabled {
+  background: color-mix(in srgb, var(--surface-bg) 75%, var(--surface-card));
+  border-color: var(--surface-border);
 }
 
 .booking-time:focus-visible { outline-offset: 4px; }
@@ -180,6 +177,10 @@
 .slot-status[data-status="Vacant"] {
   background: var(--surface-border);
   color: var(--surface-ink);
+}
+
+.dark .slot-status[data-status="Vacant"] {
+  background: color-mix(in srgb, var(--surface-border) 38%, var(--surface-card));
 }
 
 @media (hover: hover) and (pointer: fine) {
